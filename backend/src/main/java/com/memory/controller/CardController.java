@@ -5,6 +5,7 @@ import com.memory.common.Result;
 import com.memory.dto.Dtos;
 import com.memory.dto.Views;
 import com.memory.service.CardService;
+import com.memory.service.CardQualityService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class CardController {
 
     private final CardService cardService;
+    private final CardQualityService cardQualityService;
 
     @GetMapping
     public Result<PageResult<Views.CardView>> page(@RequestParam(defaultValue = "1") long page,
@@ -57,6 +59,16 @@ public class CardController {
         return Result.ok();
     }
 
+    @GetMapping("/quality-audit")
+    public Result<Views.CardQualityReport> quality() {
+        return Result.ok(cardQualityService.audit());
+    }
+
+    @PostMapping("/quality-cleanup")
+    public Result<Integer> qualityCleanup(@RequestParam(defaultValue = "true") boolean dryRun) {
+        return Result.ok(cardQualityService.cleanup(dryRun));
+    }
+
     @PostMapping("/batch-delete")
     public Result<Integer> batchDelete(@RequestBody Dtos.CardBatchDelete req) {
         return Result.ok(cardService.deleteBatch(req.ids()));
@@ -70,6 +82,11 @@ public class CardController {
     @PostMapping("/reclassify")
     public Result<Integer> reclassify() {
         return Result.ok(cardService.reclassify());
+    }
+
+    @PostMapping("/{id}/wrong")
+    public Result<Views.CardView> markWrong(@PathVariable Long id) {
+        return Result.ok(cardService.markWrong(id));
     }
 
     @PostMapping("/{id}/favorite")

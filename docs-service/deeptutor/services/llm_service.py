@@ -271,7 +271,7 @@ class LLMService:
 
     # ========== 底层 API 调用 ==========
 
-    def chat(self, messages, temperature=0.7, max_tokens=2048):
+    def chat(self, messages, temperature=0.7, max_tokens=2048, reasoning_effort=None):
         """
         底层聊天请求方法，发送messages到LLM并返回响应文本。
 
@@ -292,6 +292,8 @@ class LLMService:
             "temperature": temperature,
             "max_tokens": max_tokens
         }
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
         try:
             resp = requests.post(url, headers=self._headers(), json=payload, timeout=60)
             data = resp.json()

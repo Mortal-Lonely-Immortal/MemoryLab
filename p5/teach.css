@@ -312,3 +312,19 @@ html[data-theme="black"] .rhine-card.is-active {
   html[data-theme="black"] .rhine-card.is-active { transform: none !important; }
   .rhine-card.is-open::after { animation: none; }
 }
+
+/* Merged TEACH + MATERIALS workflow */
+.teach-auto {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 9px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: .3px;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.teach-auto input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+.teach-header-actions { margin-left: auto; display: flex; gap: 5px; align-items: center; }
+.teach-header-actions .btn { padding: 4px 8px; font-size: 9px; }

@@ -3,6 +3,15 @@
   'use strict';
   var API = '/dt-api';
   var state = { section: 'overview', content: null };
+  var figureCache = {};
+var figureRegistry = {};
+var figureKeySeq = 0;
+function registerFigure(f) {
+  if (!f) return '';
+  if (!f.__saveKey) f.__saveKey = 'fig_' + (++figureKeySeq) + '_' + Date.now();
+  figureRegistry[f.__saveKey] = f;
+  return f.__saveKey;
+}
   var CLEAN_PERSONA_NAME = 'memorylab-clean';
   var CLEAN_PERSONA_DESC = 'Memory Lab 简洁讲解风格';
   var CLEAN_PERSONA = [
@@ -17,7 +26,7 @@
     '# 表达规则',
     '1. 默认用简体中文，短句。一句话只表达一个意思。',
     '2. 先给结论，再给理由和证据。技术分析按三步组织：观察到什么，为什么，得到什么结论。',
-    '3. 少用装饰性 Markdown。不要使用加粗、斜体、反引号、美元符号、长破折号、箭头、连续括号。',
+    '3. 少用装饰性 Markdown。不要使用加粗、斜体、反引号、长破折号、箭头、连续括号。公式必须用 LaTeX：行内 $...$，独立公式 $$...$$，前端会用 KaTeX 渲染。',
     '4. 命令、代码、地址可以单独成行。表格只在确实需要比较时使用，列数尽量少。',
     '5. 不堆术语，不空泛，不重复问题，不写“如图所示”。',
     '6. 不确定的内容标为待填或需要验证，不编造数字。',
@@ -25,7 +34,9 @@
     '# 实验报告类',
     '1. 先说明环境差异。',
     '2. 每一项按观察、原因、结论三步写。',
-    '3. 表格只保留必要列。'
+    '3. 表格只保留必要列。',
+    '',
+    '7. When the answer has steps, structure, comparison, or a process, put [[FIGURE:1]] on its own line where a diagram would help. Do not draw it yourself; the system will render it.',
   ].join('\n');
 
   function esc(v) {
@@ -286,15 +297,26 @@
       '<img src="' + esc(safe) + '" alt="' + esc(label) + '" loading="lazy" onerror="this.closest(\'figure\').style.display=\'none\'"></a>' +
       '<figcaption>' + esc(label) + '</figcaption></figure>';
   }
-  function renderChatTextSegment(text) {
+  function renderChatTextFragment(text) {
     var raw = String(text || '');
     var out = '', last = 0, re = /!\[([^\]]*)\]\(([^)\s]+)\)/g, m;
     while ((m = re.exec(raw))) {
       out += esc(raw.slice(last, m.index));
-      out += chatImageFigureHtml(m[2], m[1] || '图片');
+      out += chatImageFigureHtml(m[2], m[1] || 'image');
       last = re.lastIndex;
     }
     out += esc(raw.slice(last));
+    return out;
+  }
+  function renderChatTextSegment(text) {
+    var raw = String(text || '');
+    var out = '', last = 0, re = /\[\[FIGURE:(\d+)(?:\|([^\]]+))?\]\]/g, m;
+    while ((m = re.exec(raw))) {
+      out += renderChatTextFragment(raw.slice(last, m.index));
+      out += figureSlotHtml(m[1], m[2] || '');
+      last = re.lastIndex;
+    }
+    out += renderChatTextFragment(raw.slice(last));
     return out;
   }
   function renderAssistantText(text) {
@@ -308,24 +330,176 @@
     out += renderChatTextSegment(raw.slice(last));
     return out;
   }
+  function figureSlotHtml(id, caption) {
+    var cap = caption ? ' \u00b7 ' + caption : '';
+    return '<div class="dt-figure-slot" data-figure-id="' + esc(id) + '">' +
+      '<span class="dt-figure-loading">FIGURE ' + esc(id) + '</span> generating' + esc(cap) + '</div>';
+  }
+  function tutorFigureHtml(f) {
+    var id = f && f.id != null ? f.id : 1;
+    var cap = (f && f.caption) || ('Figure ' + id);
+    if (f && (f.type === 'html' || f.html)) {
+      var html = String(f.html || '').trim();
+      if (!html) return '';
+      if (!/<html[\s>]/i.test(html)) html = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f5f5f5;}svg{max-width:100%;height:auto;display:block;}</style></head><body>' + html + '</body></html>';
+      if (!/Content-Security-Policy/i.test(html)) {
+        var csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:;">';
+        if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + csp; });
+        else html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + csp + '</head>'; });
+      }
+      var saveKey = registerFigure(f);
+      return '<figure class="dt-figure dt-figure-html" data-figure-id="' + esc(id) + '">' +
+        '<iframe class="dt-figure-frame" sandbox="" loading="lazy" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
+        '<figcaption>' + esc(cap) + '</figcaption>' +
+        '<div class="dt-figure-actions"><button class="dt-mini-btn" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
+    }
+    var code = String((f && f.code) || '').trim();
+    if (!code) return '';
+    return '<figure class="dt-figure" data-figure-id="' + esc(id) + '">' +
+      '<div class="dt-mermaid" data-mermaid="' + esc(code) + '"><pre class="dt-mermaid-src">' + esc(code) + '</pre></div>' +
+      '<figcaption>' + esc(cap) + '</figcaption></figure>';
+  }
+  function tutorFigureBlock(m) {
+    return ((m && m.figures) || []).map(tutorFigureHtml).join('');
+  }
+  function applyTutorFigures(body, m) {
+    var figs = (m && m.figures) || [];
+    if (!figs.length) {
+      if (m && (m.figureState === 'done' || m.figureState === 'error')) {
+        return body.replace(/<div class="dt-figure-slot"[^>]*>[\s\S]*?<\/div>/g, '');
+      }
+      return body;
+    }
+    var used = {};
+    figs.forEach(function (f) {
+      var html = tutorFigureHtml(f);
+      if (!html) return;
+      var id = f && f.id != null ? f.id : 1;
+      var re = new RegExp('<div class="dt-figure-slot" data-figure-id="' + id + '">[\\s\\S]*?<\\/div>');
+      if (re.test(body)) {
+        body = body.replace(re, html);
+        used[id] = true;
+      }
+    });
+    figs.forEach(function (f) {
+      var id = f && f.id != null ? f.id : 1;
+      if (used[id]) return;
+      var html = tutorFigureHtml(f);
+      if (html) body += html;
+    });
+    return body;
+  }
+  function shouldPlanTutorFigures(text) {
+    var t = String(text || '');
+    if (t.length < 160) return false;
+    if (/```mermaid/i.test(t)) return false;
+    if (/\[\[FIGURE:\d+/.test(t)) return true;
+    return /(\u6b65\u9aa4|\u6d41\u7a0b|\u9636\u6bb5|\u7ed3\u6784|\u5c42\u6b21|\u5bf9\u6bd4|\u533a\u522b|\u5173\u7cfb|\u6a21\u578b|\u67b6\u6784|\u673a\u5236|\u5206\u7c7b|\u7ec4\u6210|\u65f6\u5e8f|\u8fc7\u7a0b)/.test(t);
+  }
+  function parseFigureJson(raw) {
+    var text = String(raw || '').replace(/```(?:json|mermaid)?/gi, '').trim();
+    var a = text.indexOf('{'), b = text.lastIndexOf('}');
+    if (a < 0 || b <= a) return [];
+    try {
+      var data = JSON.parse(text.slice(a, b + 1));
+      var arr = data && data.figures;
+      if (!Array.isArray(arr)) return [];
+      var out = [];
+      arr.slice(0, 3).forEach(function (f, i) {
+        if (!f) return;
+        var kind = String(f.type || 'html').toLowerCase();
+        var cap = String(f.caption || ('Figure ' + (i + 1))).slice(0, 80);
+        if (kind === 'html' || kind === 'svg' || f.html) {
+          var html = String(f.html || f.svg || f.code || '').replace(/```(?:html|svg)?/gi, '').trim();
+          if (html && html.length <= 50000) out.push({ id: Number(f.id) || (i + 1), type: 'html', caption: cap, html: html });
+          return;
+        }
+        if (kind !== 'mermaid') return;
+        var code = String(f.code || '').replace(/```(?:mermaid)?/gi, '').trim();
+        if (!code || code.length > 4000) return;
+        out.push({ id: Number(f.id) || (i + 1), type: 'mermaid', caption: cap, code: code });
+      });
+      return out;
+    } catch (e) {
+      return [];
+    }
+  }
+  function finishTutorFigures(msg, figs) {
+    msg.figures = figs || [];
+    msg.figureState = 'done';
+    msg.figures.forEach(function (f) { registerFigure(f); f.__source = String(msg.text || '').slice(0, 8000); });
+    if (msg.figures.length && typeof awardAction === 'function') awardAction('diagram');
+    paintChat();
+  }
+  function figureCacheKey(msg, question) {
+    var raw = String(question || '') + '\n' + String((msg && msg.text) || '');
+    var h = 0;
+    for (var i = 0; i < raw.length; i++) h = ((h << 5) - h + raw.charCodeAt(i)) | 0;
+    return 'fig:' + h + ':' + raw.length;
+  }
+  function requestTutorFigures(msg, force) {
+    if (!msg || msg.role !== 'assistant' || (msg.figureRequested && !force)) return;
+    if (!force && !shouldPlanTutorFigures(msg.text)) return;
+    msg.figureRequested = true;
+    msg.figureState = 'loading';
+    paintChat();
+    var idx = (state.chat.messages || []).indexOf(msg);
+    var question = '';
+    for (var qi = idx - 1; qi >= 0; qi--) {
+      if (state.chat.messages[qi] && state.chat.messages[qi].role === 'user') { question = state.chat.messages[qi].text || ''; break; }
+    }
+    var cacheKey = figureCacheKey(msg, question);
+    if (!force && figureCache[cacheKey]) {
+      finishTutorFigures(msg, figureCache[cacheKey]);
+      return;
+    }
+    var payload = { text: msg.text, title: 'Tutor answer', question: question };
+    mlPostJson('/api/tutor/visualize', payload).then(function (r) {
+      var figs = (r && r.figures) || [];
+      figureCache[cacheKey] = figs;
+      finishTutorFigures(msg, figs);
+    }).catch(function (e) {
+      if (/404|405|not found/i.test(String(e && e.message || e))) {
+        // Old docs service: only pay for the slow chat fallback when the answer
+        // explicitly asks for a figure, or when the learner pressed FIGURE.
+        if (!force && !/\[\[FIGURE:\d+/.test(String(msg.text || '')) && !/(\u56fe|\u753b|\u6d41\u7a0b|\u7ed3\u6784|\u5bf9\u6bd4|\u5173\u7cfb|\u6b65\u9aa4|\u65f6\u5e8f|\u67b6\u6784|\u5c42\u6b21)/.test(String(question || ''))) {
+          msg.figureState = 'none';
+          paintChat();
+          return;
+        }
+        var prompt = 'Use the diagram-design editorial style. Read this tutor answer and design at most 1 self-contained HTML/SVG teaching diagram. Return JSON only, no markdown fences: {"figures":[{"id":1,"type":"html","caption":"short Chinese caption","html":"<!doctype html><html><body>inline SVG</body></html>"}]}. No scripts, no external assets. Answer:\n' + String(msg.text || '').slice(0, 5000);
+        mlPostJson('/api/tutor/chat', { question: prompt, user_id: 1 }).then(function (r) {
+          var figs = parseFigureJson(r && (r.answer || r.content));
+          figureCache[cacheKey] = figs;
+          finishTutorFigures(msg, figs);
+        }).catch(function () {
+          msg.figureState = 'error';
+          paintChat();
+        });
+      } else {
+        msg.figureState = 'error';
+        paintChat();
+      }
+    });
+  }
+  function planTutorFigure(index) {
+    var msg = (state.chat.messages || [])[index];
+    if (!msg || msg.role !== 'assistant') return;
+    msg.figureRequested = false;
+    msg.figureState = 'loading';
+    msg.figures = null;
+    paintChat();
+    requestTutorFigures(msg, true);
+  }
   function renderAssistantBody(m) {
     var original = renderAssistantText(m.text);
-    if (!m.rewrite) return original;
+    if (!m.rewrite) return applyTutorFigures(original, m);
     if (m.rewrite.state === 'loading') {
-      return original + '<div class="dt-rewrite-status">文言文 / 现代白话改写中…</div>';
+      return applyTutorFigures(original, m) + '<div class="dt-rewrite-status">正在生成白话译文…</div>';
     }
-    if (m.rewrite.state === 'error') {
-      return original + '<div class="dt-rewrite-status is-error">改写失败：' + esc(m.rewrite.error || '未知错误') + '</div>';
-    }
-    var classical = m.rewrite.classical || '';
-    var modern = m.rewrite.modern || '';
-    if (!classical || !modern) return original;
-    return '<div class="dt-rewrite">' +
-      '<div class="dt-rewrite-note">先译为文言文，再转现代白话</div>' +
-      '<div class="dt-rewrite-section"><div class="dt-rewrite-label">文言文</div><div class="dt-rewrite-text">' + esc(classical) + '</div></div>' +
-      '<div class="dt-rewrite-section is-modern"><div class="dt-rewrite-label">现代白话</div><div class="dt-rewrite-text">' + esc(modern) + '</div></div>' +
-      '<details class="dt-rewrite-original"><summary>查看原文</summary><div class="dt-rewrite-text">' + original + '</div></details>' +
-      '</div>';
+    // 失败时不把 HTTP/Key/空结果等技术细节暴露给用户，保留原回答兜底。
+    if (m.rewrite.state === 'error' || !m.rewrite.modern) return applyTutorFigures(original, m);
+    return '<div class="dt-rewrite"><div class="dt-rewrite-text">' + esc(m.rewrite.modern) + '</div></div>' + tutorFigureBlock(m);
   }
 
   function requestTutorRewrite(msg) {
@@ -334,12 +508,13 @@
     paintChat();
     mlPostJson('/api/tutor/rewrite', { text: msg.text })
       .then(function (r) {
-        if (!r || !r.classical || !r.modern) throw new Error('改写结果为空');
-        msg.rewrite = { state: 'done', classical: r.classical, modern: r.modern };
+        if (!r || !r.modern) throw new Error('白话译名为空');
+        msg.rewrite = { state: 'done', modern: r.modern };
+        if (typeof awardAction === 'function') awardAction('rewrite');
         paintChat();
       })
       .catch(function (e) {
-        msg.rewrite = { state: 'error', error: e.message || String(e) };
+        msg.rewrite = { state: 'error' };
         paintChat();
       });
   }
@@ -387,6 +562,23 @@
     if (log) log.scrollTop = log.scrollHeight;
   }
 
+  function typesetMath(root) {
+    if (!root || typeof renderMathInElement !== 'function') return;
+    try {
+      renderMathInElement(root, {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        errorColor: '#c46a6a',
+        ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code']
+      });
+    } catch (e) {}
+  }
+
   function paintChat() {
     var log = document.getElementById('dt-chat-log');
     if (!log || !state.chat) return;
@@ -398,6 +590,7 @@
       var cls = m.role === 'user' ? 'user' : (m.role === 'sys' ? 'sys' : '');
       var actions = m.role === 'assistant' && m.text
         ? '<div class="dt-msg-actions"><button class="dt-mini-btn" onclick="DTWorkspace.saveChatToNotebook(' + i + ')">SAVE TO NOTEBOOK 保存</button>' +
+          '<button class="dt-mini-btn" onclick="DTWorkspace.planTutorFigure(' + i + ')">FIGURE 图解</button>' +
           (m.saved ? '<button class="dt-mini-btn" onclick="DTWorkspace.makeCardsFromMessage(' + i + ')">MAKE CARDS 生成卡片</button>' : '') + '</div>'
         : '';
       var atts = m.attachments || [];
@@ -408,6 +601,7 @@
       var body = m.role === 'assistant' ? renderAssistantBody(m) : esc(m.text);
       return '<div class="dt-msg ' + cls + '">' + body + figs + chips + actions + '</div>';
     }).join('');
+    typesetMath(log);
     log.scrollTop = log.scrollHeight;
     scheduleMermaidRender(log);
   }
@@ -667,7 +861,10 @@
       if (d.type === 'done' || (d.metadata && d.metadata.turn_terminal)) {
         state.chat.busy = false; setChatStatus('就绪'); paintChat();
         var doneMsg = state.chat.messages[state.chat.messages.length - 1];
-        if (doneMsg && doneMsg.role === 'assistant') requestTutorRewrite(doneMsg);
+        if (doneMsg && doneMsg.role === 'assistant') {
+          requestTutorRewrite(doneMsg);
+          requestTutorFigures(doneMsg);
+        }
       }
     };
   }
@@ -1363,7 +1560,7 @@
   }
 
 
-  var ingestState = { files: [], categories: [], busy: false, last: null };
+  var ingestState = { files: [], categories: [], docs: [], busy: false, last: null };
   var INGEST_EXT = /\.(pdf|docx?|md|markdown|txt|pptx?|epub)$/i;
   var DOCS_EXT = /\.(pdf|docx?|pptx?)$/i;
 
@@ -1377,7 +1574,7 @@
         '<div class="dt-actions" style="margin-bottom:8px;">' +
           '<button class="btn btn-sm btn-primary" onclick="DTWorkspace.pickIngestFolder()">SELECT FOLDER 选择文件夹</button>' +
           '<button class="btn btn-sm" onclick="DTWorkspace.pickIngestFiles()">SELECT FILES 选择文件</button>' +
-          '<button class="btn btn-sm" onclick="DTWorkspace.openDocsFromIngest()">OPEN DOCS 教程文档</button>' +
+          '<button class="btn btn-sm" onclick="DTWorkspace.openIngestMaterials()">MATERIALS 资料与卡片</button>' +
         '</div>' +
         '<input type="file" id="dt-ingest-files" multiple hidden accept=".pdf,.doc,.docx,.md,.markdown,.txt,.ppt,.pptx,.epub" onchange="DTWorkspace.ingestInputChanged(this)">' +
         '<input type="file" id="dt-ingest-folder" webkitdirectory directory multiple hidden onchange="DTWorkspace.ingestInputChanged(this)">' +
@@ -1389,12 +1586,14 @@
           '<button class="btn btn-sm" id="dt-ingest-import" onclick="DTWorkspace.importIngest()">IMPORT / ARCHIVE 归档</button>' +
           '<button class="btn btn-sm" onclick="DTWorkspace.clearIngest()">CLEAR 清空</button>' +
           '<label class="dt-inline-check"><input type="checkbox" id="dt-ingest-docs" checked> 同步到 DOCS 教程</label>' +
+          '<label class="dt-inline-check"><input type="checkbox" id="dt-ingest-cards" checked> 同步生成卡片</label>' +
         '</div>' +
         '<div class="dt-note" id="dt-ingest-status"></div>' +
         '<div class="dt-note" id="dt-ingest-embed"></div>' +
         '<div id="dt-ingest-count" class="dt-note"></div>' +
         '<div id="dt-ingest-skip" class="dt-ingest-skip"></div>' +
         '<div id="dt-ingest-list"></div>' +
+        '<div id="dt-ingest-materials"></div>' +
       '</div>');
     var drop = document.getElementById('dt-ingest-drop');
     if (drop) {
@@ -1409,6 +1608,7 @@
     }
     renderIngestList();
     checkIngestEmbedding();
+    renderIngestMaterials();
   }
   async function checkIngestEmbedding() {
     var el = document.getElementById('dt-ingest-embed');
@@ -1683,13 +1883,16 @@
     await dtApi('/api/knowledge-bases/' + encodeURIComponent(kb) + '/upload', { method: 'POST', body: fd });
   }
   async function uploadIngestDocs(file) {
-    if (!DOCS_EXT.test(file.name)) return 'skip';
+    if (!DOCS_EXT.test(file.name)) return { status: 'skip', docId: null };
     var fd = new FormData();
     fd.append('file', file.file);
     fd.append('user_id', '1');
     var resp = await fetch('/api/documents/upload', { method: 'POST', body: fd });
-    if (!resp.ok) throw new Error('DOCS HTTP ' + resp.status);
-    return 'ok';
+    var data = await resp.json().catch(function () { return {}; });
+    if (!resp.ok || !data.doc_id) throw new Error(data.error || ('DOCS HTTP ' + resp.status));
+    var proc = await fetch('/api/documents/' + data.doc_id + '/process', { method: 'POST' });
+    if (!proc.ok) throw new Error('DOCS EXTRACT HTTP ' + proc.status);
+    return { status: '已提取', docId: data.doc_id };
   }
   async function addIngestNotebookRecord(nbId, category, file) {
     var summary = '来自资料导入；分类：' + category + '；文件：' + file.relPath + '；大小：' + Math.round(file.size / 1024) + ' KB。';
@@ -1709,6 +1912,8 @@
     ingestState.busy = true;
     var syncDocs = document.getElementById('dt-ingest-docs');
     var doDocs = !!(syncDocs && syncDocs.checked);
+    var syncCards = document.getElementById('dt-ingest-cards');
+    var doCards = !!(syncCards && syncCards.checked);
     var names = [];
     ingestState.files.forEach(function (f) {
       var c = f.category || '未分类';
@@ -1739,8 +1944,17 @@
         f.indexStatus = embeddingReady === false ? '未索引（Embedding 未配置）' : '已提交索引';
         if (doDocs && DOCS_EXT.test(f.name)) {
           f.status = '同步 DOCS…'; renderIngestList();
-          try { f.docsStatus = await uploadIngestDocs(f); }
-          catch (e) { f.docsStatus = '失败'; }
+          try {
+            var docsResult = await uploadIngestDocs(f);
+            f.docsStatus = docsResult.status;
+            if (doCards && docsResult.docId) {
+              f.docsStatus += ' · 卡片生成中';
+              try {
+                var made = await makeIngestCards(docsResult.docId, null, true);
+                f.docsStatus += ' · ' + made + ' 张';
+              } catch (ce) { f.docsStatus += ' · 卡片失败'; }
+            }
+          } catch (e) { f.docsStatus = '失败'; }
         }
         f.status = '写入笔记…'; renderIngestList();
         await addIngestNotebookRecord(t.notebook, cat, f);
@@ -1756,10 +1970,95 @@
     setIngestStatus('归档完成：' + ok + ' 个成功' + (fail ? '，' + fail + ' 个失败' : '') + '。分类已进入 LIBRARY → KNOWLEDGE / NOTEBOOK。' + suffix, fail > 0 || embeddingReady === false);
     toast('资料归档完成：' + ok + ' 成功 / ' + fail + ' 失败', fail ? 'error' : 'success');
     renderIngestList();
+    renderIngestMaterials();
   }
   function openDocsFromIngest() {
-    if (window.loadPage) loadPage('documents');
-    else location.hash = '#documents';
+    var el = document.getElementById('dt-ingest-materials');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function openIngestMaterials() {
+    openDocsFromIngest();
+  }
+
+  async function renderIngestMaterials() {
+    var box = document.getElementById('dt-ingest-materials');
+    if (!box) return;
+    box.innerHTML = card('MATERIALS 资料与卡片', '<div class="dt-note" style="padding:12px 14px;">读取资料列表…</div>');
+    try {
+      var r = await fetch('/api/documents/list?user_id=1');
+      var docs = await r.json();
+      if (!r.ok || !Array.isArray(docs)) throw new Error((docs && docs.error) || ('HTTP ' + r.status));
+      ingestState.docs = docs;
+      var ready = docs.filter(function (d) { return Number(d.total_blocks || 0) > 0; });
+      var body = '<div class="dt-actions" style="padding:10px 12px 0;">' +
+        '<button class="btn btn-sm btn-primary" onclick="DTWorkspace.makeAllIngestCards()">MAKE ALL 全部生成</button>' +
+        '<button class="btn btn-sm" onclick="DTWorkspace.renderIngestMaterials()">REFRESH 刷新</button>' +
+        '<button class="btn btn-sm" onclick="loadPage(\'dt-knowledge\')">KNOWLEDGE 知识库</button>' +
+        '<button class="btn btn-sm" onclick="loadPage(\'dt-notebook\')">NOTEBOOK 笔记</button>' +
+        '<button class="btn btn-sm" onclick="loadPage(\'dt-memory\')">MEMORY 记忆</button>' +
+        '</div>';
+      if (!docs.length) {
+        body += '<div class="dt-empty">还没有资料。上面上传后会自动出现在这里。</div>';
+      } else {
+        body += '<div class="dt-list">' + docs.map(function (d) {
+          var total = Number(d.total_blocks || 0);
+          var simp = Number(d.simplified_blocks || 0);
+          var status = d.status === 'error' ? 'ERROR' : (total === 0 ? 'UPLOADED' : (simp >= total ? 'SIMPLIFIED' : 'EXTRACTED'));
+          var actions = total === 0
+            ? '<button class="btn btn-sm btn-primary" onclick="DTWorkspace.extractIngestDoc(' + d.id + ',this)">EXTRACT 提取</button>'
+            : '<button class="btn btn-sm btn-warning" onclick="DTWorkspace.makeIngestCards(' + d.id + ',this)">MAKE CARDS 生成卡片</button>';
+          return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(d.original_name || ('DOC #' + d.id)) + '</b>' +
+            '<small>' + esc(String(d.file_type || '').toUpperCase()) + ' · ' + total + ' blocks · ' + simp + ' simplified · ' + status + '</small></div>' + actions + '</div>';
+        }).join('') + '</div>';
+      }
+      box.innerHTML = card('MATERIALS 资料与卡片', body);
+    } catch (e) {
+      box.innerHTML = card('MATERIALS 资料与卡片', '<div class="error-state">资料列表读取失败：' + esc(e.message) + '</div>');
+    }
+  }
+
+  async function extractIngestDoc(id, btn) {
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'EXTRACTING...'; }
+    try {
+      var r = await fetch('/api/documents/' + id + '/process', { method: 'POST' });
+      var data = await r.json().catch(function () { return {}; });
+      if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+      toast('提取完成', 'success');
+      await renderIngestMaterials();
+    } catch (e) { toast('提取失败：' + e.message, 'error'); }
+    finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+  }
+
+  async function makeIngestCards(id, btn, quiet) {
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'GENERATING...'; }
+    try {
+      var r = await fetch('/api/documents/' + id + '/cards', { method: 'POST' });
+      var data = await r.json().catch(function () { return {}; });
+      if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+      var made = Number(data.created_cards || 0);
+      if (!quiet) toast('已生成 ' + made + ' 张记忆卡', made ? 'success' : 'info');
+      if (!quiet) await renderIngestMaterials();
+      return made;
+    } catch (e) {
+      if (!quiet) toast('生成失败：' + e.message, 'error');
+      throw e;
+    } finally { if (btn) { btn.disabled = false; btn.textContent = old; } }
+  }
+
+  async function makeAllIngestCards() {
+    var docs = (ingestState.docs || []).filter(function (d) { return Number(d.total_blocks || 0) > 0; });
+    if (!docs.length) { toast('还没有可生成卡片的资料', 'info'); return; }
+    if (!confirm('为 ' + docs.length + ' 份资料生成卡片？\n\n已存在的卡片会自动跳过。')) return;
+    var total = 0, failed = 0;
+    for (var i = 0; i < docs.length; i++) {
+      try { total += await makeIngestCards(docs[i].id, null, true); }
+      catch (e) { failed++; }
+    }
+    toast('已生成 ' + total + ' 张记忆卡' + (failed ? '，' + failed + ' 份失败' : ''), failed ? 'error' : 'success');
+    await renderIngestMaterials();
   }
   window.openIngest = function () {
     if (window.loadPage) loadPage('dt-ingest');
@@ -1840,7 +2139,7 @@
         (kbs.length ? '<div class="dt-list" style="margin-top:10px;">' + kbs.map(function (k) {
           var name = k.name || k.kb_name || k.id;
           return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(name) + '</b><small>' + ((k.statistics && (k.statistics.raw_documents || k.statistics.raw_documents === 0)) ? k.statistics.raw_documents : (k.file_count || 0)) + ' files · ' + esc((k.statistics && k.statistics.rag_provider) || 'default') + '</small></div>' +
-            '<div class="dt-actions"><button class="btn btn-sm" onclick="DTWorkspace.openKb(\'' + esc(name) + '\')">OPEN 详情</button><button class="btn btn-sm" onclick="DTWorkspace.uploadKb(\'' + esc(name) + '\')">UPLOAD</button><button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteKb(\'' + esc(name) + '\')">DEL</button></div></div>';
+            '<div class="dt-actions"><button class="btn btn-sm" onclick="DTWorkspace.openKbFolder(\'' + esc(name) + '\')">FOLDER 文件夹</button><button class="btn btn-sm" onclick="DTWorkspace.openKb(\'' + esc(name) + '\')">OPEN 详情</button><button class="btn btn-sm" onclick="DTWorkspace.uploadKb(\'' + esc(name) + '\')">UPLOAD</button><button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteKb(\'' + esc(name) + '\')">DEL</button></div></div>';
         }).join('') + '</div>' : empty('还没有知识库。上传 PDF/Word/PPT 后可在导师中引用。')) +
       '</div>');
   }
@@ -1856,20 +2155,31 @@
       var files = [];
       try { var fr = await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/files'); files = fr.files || fr.items || (Array.isArray(fr) ? fr : []); } catch (e) {}
       var st = info.statistics || {};
-      var body = '<div class="dt-actions" style="margin-bottom:8px;"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.reindexKb(\'' + esc(name) + '\')">REINDEX 重建索引</button><button class="btn btn-sm" onclick="DTWorkspace.uploadKb(\'' + esc(name) + '\')">UPLOAD 上传</button></div>';
+      var body = '<div class="dt-actions" style="margin-bottom:8px;"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.openKbFolder(\'' + esc(name) + '\')">OPEN FOLDER 打开文件夹</button><button class="btn btn-sm btn-primary" onclick="DTWorkspace.reindexKb(\'' + esc(name) + '\')">REINDEX 重建索引</button><button class="btn btn-sm" onclick="DTWorkspace.uploadKb(\'' + esc(name) + '\')">UPLOAD 上传</button></div>';
       body += '<div class="dt-note">状态：' + esc(info.status || st.status || ready.status || 'ready') + ' · 文档：' + (st.raw_documents != null ? st.raw_documents : files.length) + ' · RAG：' + esc(st.rag_provider || 'default') + (st.rag_initialized === false ? ' · 未初始化' : '') + '</div>';
       if (st.needs_reindex) body += '<div class="dt-note" style="color:var(--accent);">索引需要重建</div>';
       if (prog && (prog.status || prog.progress != null)) body += '<div class="dt-note">任务：' + esc(prog.status || '') + ' ' + esc(prog.message || '') + '</div>';
       body += files.length ? '<div class="dt-list" style="margin-top:8px;">' + files.map(function (x) {
         var fn = x.filename || x.name || x.file || 'file';
-        return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(fn) + '</b><small>' + esc(x.status || x.index_status || 'indexed') + ' · ' + (x.size || x.size_bytes || 0) + ' bytes</small></div><button class="btn btn-sm" onclick="DTWorkspace.previewKbFile(\'' + esc(name) + '\',\'' + esc(fn) + '\')">PREVIEW</button></div>';
+        return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(fn) + '</b><small>' + esc(x.status || x.index_status || 'indexed') + ' · ' + (x.size || x.size_bytes || 0) + ' bytes</small></div><div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.openKbFile(\'' + esc(name) + '\',\'' + esc(fn) + '\',\'open\')">OPEN 打开</button><button class="btn btn-sm" onclick="DTWorkspace.openKbFile(\'' + esc(name) + '\',\'' + esc(fn) + '\',\'select\')">FOLDER 定位</button><button class="btn btn-sm" onclick="DTWorkspace.previewKbFile(\'' + esc(name) + '\',\'' + esc(fn) + '\')">PREVIEW</button></div></div>';
       }).join('') + '</div>' : '<div class="dt-empty">还没有文档。上传 PDF/Word/PPT 后这里显示索引状态。</div>';
       body += '<div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE</button></div>';
       modal('KNOWLEDGE BASE · ' + name, '文档 · 索引 · 重建', body);
     } catch (e) { toast('读取知识库失败：' + e.message, 'error'); }
   }
-  async function reindexKb(name) {
-    try { await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/reindex', { method: 'POST', body: '{}' }); toast('已开始重建索引', 'success'); setTimeout(function () { openKb(name); }, 1000); }
+  async function openKbFolder(name) {
+    try {
+      await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/open-in-explorer',
+        { method: 'POST', body: JSON.stringify({ path: '', mode: 'folder' }) });
+    } catch (e) { toast('打开文件夹失败：' + e.message, 'error'); }
+  }
+  async function openKbFile(name, filename, mode) {
+    try {
+      await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/open-in-explorer',
+        { method: 'POST', body: JSON.stringify({ path: filename, mode: mode || 'open' }) });
+    } catch (e) { toast('打开文件失败：' + e.message, 'error'); }
+  }
+  async function reindexKb(name) {    try { await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/reindex', { method: 'POST', body: '{}' }); toast('已开始重建索引', 'success'); setTimeout(function () { openKb(name); }, 1000); }
     catch (e) { toast('重建失败：' + e.message, 'error'); }
   }
   async function previewKbFile(name, filename) {
@@ -2118,14 +2428,70 @@
     catch (e) { toast('删除失败：' + e.message, 'error'); }
   }
 
+  async function saveFigure(key) {
+    var f = figureRegistry[key];
+    if (!f || !f.html) { toast('这张图解不能保存', 'error'); return; }
+    var title = prompt('图解标题', f.caption || '导师图解');
+    if (title === null) return;
+    title = String(title || '').trim();
+    if (!title) { toast('标题不能为空', 'error'); return; }
+    try {
+      await mlPostJson('/api/tutor/figures', {
+        title: title, caption: f.caption || title, figure_type: 'html',
+        html: String(f.html || ''), source_text: f.__source || ''
+      });
+      toast('已保存到图解笔记', 'success');
+    } catch (e) { toast('保存失败：' + e.message, 'error'); }
+  }
+
+  function savedFigureRows(figs) {
+    if (!figs || !figs.length) return '<div class="dt-empty">还没有保存的图解。生成图后点“保存到笔记”。</div>';
+    return '<div class="dt-list">' + figs.map(function (f) {
+      return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(f.title || '导师图解') + '</b><small>' +
+        esc(f.caption || '') + ' · ' + fmtDate(f.created_at) + '</small></div>' +
+        '<button class="btn btn-sm" onclick="DTWorkspace.openSavedFigure(' + f.id + ')">OPEN 打开</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteSavedFigure(' + f.id + ')">DEL</button></div>';
+    }).join('') + '</div>';
+  }
+
+  async function openSavedFigure(id) {
+    try {
+      var data = await fetch('/api/tutor/figures/' + id).then(function (r) { return r.json(); });
+      var f = data.figure || {};
+      var body = '<div class="dt-saved-figure"><iframe sandbox="" src="/api/tutor/figures/' + id + '/file" title="' + esc(f.title || '导师图解') + '"></iframe></div>' +
+        '<div class="dt-note" style="margin-top:8px;">' + esc(f.caption || '') + '</div>' +
+        '<div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE 关闭</button>' +
+        '<button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteSavedFigure(' + id + ')">DELETE 删除</button></div>';
+      modal(f.title || 'SAVED FIGURE', '已保存的导师图解', body);
+    } catch (e) { toast('读取图解失败：' + e.message, 'error'); }
+  }
+
+  async function deleteSavedFigure(id) {
+    if (!confirm('删除这张图解？')) return;
+    try {
+      await fetch('/api/tutor/figures/' + id, { method: 'DELETE' });
+      toast('图解已删除', 'success');
+      closeModal();
+      go('notebook');
+    } catch (e) { toast('删除失败：' + e.message, 'error'); }
+  }
+
   async function notebook(content) {
-    var data = await dtApi('/api/notebooks');
+    var data = null;
+    try { data = await dtApi('/api/notebooks'); } catch (e) {}
     var list = (data && data.notebooks) || [];
+    var figs = [];
+    try {
+      var fr = await fetch('/api/tutor/figures').then(function (r) { return r.json(); });
+      figs = (fr && fr.figures) || [];
+    } catch (e) {}
     content.innerHTML = card('NOTEBOOKS 笔记本',
       '<div style="padding:12px 14px;"><div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newNotebook()">NEW NOTEBOOK 新建</button><button class="btn btn-sm" onclick="DTWorkspace.go(\'notebook\')">REFRESH 刷新</button></div>' +
       (list.length ? '<div class="dt-list" style="margin-top:10px;">' + list.map(function (n) {
         return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(n.name) + '</b><small>' + (n.record_count || 0) + ' records · ' + esc(n.description || '') + '</small></div><button class="btn btn-sm" onclick="DTWorkspace.openNotebook(\'' + esc(n.id) + '\')">OPEN 打开</button></div>';
-      }).join('') + '</div>' : empty('还没有笔记本。把导师回答、题目和研究记录收进来。')) + '</div>');
+      }).join('') + '</div>' : empty('还没有笔记本。把导师回答、题目和研究记录收进来。')) + '</div>') +
+      card('SAVED FIGURES 图解笔记',
+        '<div style="padding:12px 14px;"><div class="dt-note" style="margin-bottom:8px;">导师生成的 HTML/SVG 图解保存在这里，刷新页面也不会丢。</div>' + savedFigureRows(figs) + '</div>');
   }
   function newNotebook() {
     modal('NEW NOTEBOOK', '为这门课建立一个收集主题。',
@@ -2719,6 +3085,7 @@
           var r = await mlPostJson('/api/tutor/inspect', { text: text, context: context, action: 'explain' });
           currentAnswer = r.answer || '';
           result.innerHTML = '<div class="ml-sel-answer">' + esc(currentAnswer || '没有返回内容') + '</div>';
+          if (currentAnswer && typeof awardAction === 'function') awardAction('explain');
           if (saveRow) saveRow.classList.add('is-ready');
           saveButtons.forEach(function (b) { b.disabled = !currentAnswer; });
         } else if (action === 'search') {
@@ -2834,8 +3201,9 @@
     render: render, renderGroup: renderGroup, renderSection: renderSection, navigate: navigate, go: go, renderTutor: tutor, closeModal: closeModal,
     newKb: newKb, createKb: createKb, uploadKb: uploadKb, deleteKb: deleteKb,
     openSessionHistory: openSessionHistory, openRecycleBin: openRecycleBin, openSession: openSession, renameSession: renameSession, saveSessionTitle: saveSessionTitle, deleteSession: deleteSession, restoreSession: restoreSession,
-    saveChatToNotebook: saveChatToNotebook, makeCardsFromMessage: makeCardsFromMessage, confirmSaveChat: confirmSaveChat, confirmTutorCards: confirmTutorCards, saveTextToNotebook: saveTextToNotebook, confirmSaveText: confirmSaveText,
+    saveChatToNotebook: saveChatToNotebook, planTutorFigure: planTutorFigure, makeCardsFromMessage: makeCardsFromMessage, confirmSaveChat: confirmSaveChat, confirmTutorCards: confirmTutorCards, saveTextToNotebook: saveTextToNotebook, confirmSaveText: confirmSaveText,
     newNotebook: newNotebook, createNotebook: createNotebook, openNotebook: openNotebook,
+    saveFigure: saveFigure, openSavedFigure: openSavedFigure, deleteSavedFigure: deleteSavedFigure,
     newNotebookRecord: newNotebookRecord, createNotebookRecord: createNotebookRecord, deleteNotebookRecord: deleteNotebookRecord, exportNotebook: exportNotebook,
     sendChat: sendChat, newChat: newChat, setChatMode: setChatMode, openChatMode: openChatMode,
     chooseChatAttachments: chooseChatAttachments, chooseChatImages: chooseChatImages, chatFilesSelected: chatFilesSelected, chatImagesSelected: chatImagesSelected, setChatKb: setChatKb, setChatClean: setChatClean,
@@ -2847,8 +3215,8 @@
     newQuestion: newQuestion, createQuestion: createQuestion, openPracticeQuestion: openPracticeQuestion, revealPractice: revealPractice, checkPractice: checkPractice, reviewPractice: reviewPractice,
     newPartner: newPartner, createPartner: createPartner, editPartner: editPartner, savePartner: savePartner, deletePartner: deletePartner,
     openPartnerChat: openPartnerChat, sendPartnerChat: sendPartnerChat,
-    pickIngestFolder: pickIngestFolder, pickIngestFiles: pickIngestFiles, ingestInputChanged: ingestInputChanged, classifyIngest: classifyIngest, importIngest: importIngest, clearIngest: clearIngest, setIngestCategory: setIngestCategory, openDocsFromIngest: openDocsFromIngest,
-    openKb: openKb, reindexKb: reindexKb, previewKbFile: previewKbFile, syncCollectionsToAi: syncCollectionsToAi,
+    pickIngestFolder: pickIngestFolder, pickIngestFiles: pickIngestFiles, ingestInputChanged: ingestInputChanged, classifyIngest: classifyIngest, importIngest: importIngest, clearIngest: clearIngest, setIngestCategory: setIngestCategory, openDocsFromIngest: openDocsFromIngest, openIngestMaterials: openIngestMaterials, renderIngestMaterials: renderIngestMaterials, extractIngestDoc: extractIngestDoc, makeIngestCards: makeIngestCards, makeAllIngestCards: makeAllIngestCards,
+    openKb: openKb, openKbFolder: openKbFolder, openKbFile: openKbFile, reindexKb: reindexKb, previewKbFile: previewKbFile, syncCollectionsToAi: syncCollectionsToAi,
     mountEmbeddingConfig: mountEmbeddingConfig, applyEmbeddingPreset: applyEmbeddingPreset, saveEmbeddingConfig: saveEmbeddingConfig, testEmbeddingConnection: testEmbeddingConnection, rebuildAllIndexes: rebuildAllIndexes, embeddingOneClick: embeddingOneClick, openEmbeddingSettings: openEmbeddingSettings,
     mountModelConfig: mountModelConfig, editModel: editModel, saveModel: saveModel
   };

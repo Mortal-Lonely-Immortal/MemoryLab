@@ -162,6 +162,22 @@ def init_db():
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
     )''')
 
+    # ---- 导师图解笔记 ----
+    c.execute('''CREATE TABLE IF NOT EXISTS tutor_figures (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        note_id INTEGER,
+        title TEXT NOT NULL,
+        caption TEXT,
+        figure_type TEXT DEFAULT 'html',
+        html_content TEXT NOT NULL,
+        file_name TEXT,
+        source_text TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )''')
+    c.execute('CREATE INDEX IF NOT EXISTS idx_tutor_figures_user ON tutor_figures(user_id, created_at)')
+
     # ---- 文档表 ----
     # 记录用户上传的PDF/Word/PPT文件及其处理状态
     c.execute('''CREATE TABLE IF NOT EXISTS documents (

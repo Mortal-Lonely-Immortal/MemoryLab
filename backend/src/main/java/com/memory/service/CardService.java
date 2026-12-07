@@ -152,6 +152,16 @@ public class CardService {
     }
 
     @Transactional
+    public Views.CardView markWrong(Long id) {
+        Card c = require(id);
+        c.setWrong(1);
+        c.setWrongCount((c.getWrongCount() == null ? 0 : c.getWrongCount()) + 1);
+        c.setLastWrongAt(LocalDateTime.now());
+        cardMapper.updateById(c);
+        return toView(c);
+    }
+
+    @Transactional
     public Views.CardView favorite(Long id, boolean favorite) {
         Card c = require(id);
         c.setFavorite(favorite ? 1 : 0);

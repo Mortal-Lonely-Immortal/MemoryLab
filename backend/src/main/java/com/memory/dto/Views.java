@@ -57,4 +57,15 @@ public final class Views {
     public record ImportResult(Long jobId, String status, int totalNotes, int totalCards,
                                int createdCards, int skippedCards, String message) {
     }
+
+    public record QualitySample(Long id, String front, String back, String reason) {
+    }
+
+    public record CardQualityReport(int total, int suspicious, int echo, int shortCount,
+                                    int thin, int cleanable, int reviewed,
+                                    List<QualitySample> samples) {
+    }
+
+    public record ReviewChoices(Long cardId, List<String> options, int correctIndex) {
+    }
 }

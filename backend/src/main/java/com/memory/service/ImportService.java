@@ -239,6 +239,11 @@ public class ImportService {
         if (!seen.add(key)) {
             return 0;
         }
+        // Never persist circular/thin cards produced from headings or
+        // question-only lines. They cannot be reviewed meaningfully.
+        if (CardQuality.reason(front, back) != null) {
+            return 0;
+        }
         Card c = new Card();
         c.setUserId(1L);
         c.setNoteId(note.getId());

@@ -23,9 +23,13 @@ import java.time.LocalDateTime;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -38,24 +42,45 @@ public class ReviewService {
     private final FsrsService fsrsService;
     private final SettingsService settingsService;
 
-    public List<Views.QueueItem> queue(int limit, String mode) {
+    public List<Views.QueueItem> queue(int limit, String mode, Long deckId,
+                                       LocalDateTime createdAfter, LocalDateTime createdBefore,
+                                       boolean createdOnly) {
         SysUser user = settingsService.user();
         LocalDateTime now = LocalDateTime.now();
         int want = Math.max(1, Math.min(limit, 200));
+        List<Long> deckIds = resolveDeckIds(deckId);
+        if (deckIds != null && deckIds.isEmpty()) {
+            return List.of();
+        }
 
-        List<Card> due = "new".equalsIgnoreCase(mode)
-                ? List.of()
-                : cardMapper.selectList(new LambdaQueryWrapper<Card>()
+        if (createdOnly) {
+            return toItems(createdCards(deckIds, createdAfter, createdBefore, want));
+        }
+
+        LambdaQueryWrapper<Card> dueQuery = new LambdaQueryWrapper<Card>()
                 .eq(Card::getUserId, 1L)
                 .ne(Card::getState, 0)
                 .eq(Card::getSuspended, 0)
-                .le(Card::getDueDate, now)
-                .orderByAsc(Card::getDueDate)
-                .last("limit " + Math.min(want, user.getDailyReviewLimit())));
+                .le(Card::getDueDate, now);
+        if (deckIds != null) {
+            dueQuery.in(Card::getDeckId, deckIds);
+        }
+        if (createdAfter != null) {
+            dueQuery.ge(Card::getCreatedAt, createdAfter);
+        }
+        if (createdBefore != null) {
+            dueQuery.lt(Card::getCreatedAt, createdBefore);
+        }
+        dueQuery.orderByAsc(Card::getDueDate)
+                .last("limit " + Math.min(want, user.getDailyReviewLimit()));
+
+        List<Card> due = "new".equalsIgnoreCase(mode)
+                ? List.of()
+                : cardMapper.selectList(dueQuery);
 
         List<Card> fresh = "due".equalsIgnoreCase(mode)
                 ? List.of()
-                : newCards(user, want);
+                : newCards(user, want, deckIds, createdAfter, createdBefore);
 
         Map<Long, Deque<Card>> byDeck = new LinkedHashMap<>();
         for (Card c : due) {
@@ -76,15 +101,146 @@ public class ReviewService {
                 }
             }
         }
+        return toItems(mixed);
+    }
 
-        List<Views.QueueItem> out = new ArrayList<>(mixed.size());
-        for (Card c : mixed) {
+    /**
+     * Reviews cards newly created in a date range, regardless of their FSRS due date.
+     * This is what the REVIEW "昨日新增 / 近 7 天新增" presets use.
+     */
+    public Views.ReviewChoices choices(Long cardId) {
+        Card card = cardMapper.selectById(cardId);
+        if (card == null) {
+            throw new BizException(404, "卡片不存在");
+        }
+        String correct = card.getBack() == null ? "" : card.getBack().trim();
+        if (correct.isEmpty()) {
+            throw new BizException(400, "这张卡没有答案，不能生成选择题");
+        }
+        List<Card> pool = cardMapper.selectList(new LambdaQueryWrapper<Card>()
+                .eq(Card::getUserId, 1L)
+                .eq(Card::getSuspended, 0)
+                .ne(Card::getId, cardId)
+                .isNotNull(Card::getBack)
+                .ne(Card::getBack, ""));
+        LinkedHashSet<String> sameNote = new LinkedHashSet<>();
+        LinkedHashSet<String> sameDeck = new LinkedHashSet<>();
+        LinkedHashSet<String> otherDecks = new LinkedHashSet<>();
+        String correctKey = correct.toLowerCase().replaceAll("[\\s\\p{P}\\p{S}]+", "");
+        for (Card c : pool) {
+            String text = c.getBack() == null ? "" : c.getBack().trim();
+            String key = text.toLowerCase().replaceAll("[\\s\\p{P}\\p{S}]+", "");
+            if (text.isEmpty() || key.equals(correctKey)) continue;
+            if (!usableChoiceText(text)) continue;
+            if (card.getNoteId() != null && card.getNoteId().equals(c.getNoteId())) {
+                sameNote.add(text);
+            } else if (c.getDeckId() != null && c.getDeckId().equals(card.getDeckId())) {
+                sameDeck.add(text);
+            } else {
+                otherDecks.add(text);
+            }
+        }
+        List<String> distractors = new ArrayList<>(sameNote);
+        Collections.shuffle(distractors);
+        List<String> sameDeckPool = new ArrayList<>(sameDeck);
+        Collections.shuffle(sameDeckPool);
+        distractors.addAll(sameDeckPool);
+        List<String> fallbackPool = new ArrayList<>(otherDecks);
+        Collections.shuffle(fallbackPool);
+        distractors.addAll(fallbackPool);
+        List<String> options = new ArrayList<>();
+        options.add(correct);
+        for (String text : distractors) {
+            if (options.size() >= 4) break;
+            options.add(text);
+        }
+        String[] fallback = {"以上说法都不完整", "该知识点与本节无关", "无法确定"};
+        for (String text : fallback) {
+            if (options.size() >= 4) break;
+            if (!options.contains(text)) options.add(text);
+        }
+        Collections.shuffle(options);
+        return new Views.ReviewChoices(cardId, options, options.indexOf(correct));
+    }
+
+    private List<Card> createdCards(List<Long> deckIds, LocalDateTime after,
+                                    LocalDateTime before, int want) {
+        if (deckIds != null && deckIds.isEmpty()) {
+            return List.of();
+        }
+        LocalDateTime start = after == null ? LocalDateTime.now().minusDays(7) : after;
+        LambdaQueryWrapper<Card> q = new LambdaQueryWrapper<Card>()
+                .eq(Card::getUserId, 1L)
+                .eq(Card::getSuspended, 0)
+                .ge(Card::getCreatedAt, start);
+        if (before != null) {
+            q.lt(Card::getCreatedAt, before);
+        }
+        if (deckIds != null) {
+            q.in(Card::getDeckId, deckIds);
+        }
+        q.orderByDesc(Card::getCreatedAt).last("limit " + want);
+        return cardMapper.selectList(q);
+    }
+
+    /**
+     * Resolves a book deck to itself plus its chapters. A chapter deck resolves to itself.
+     * Unknown/deleted deck ids resolve to an empty list, not the whole library.
+     */
+    private List<Long> resolveDeckIds(Long deckId) {
+        if (deckId == null) {
+            return null;
+        }
+        List<Deck> all = deckMapper.selectList(new LambdaQueryWrapper<Deck>()
+                .eq(Deck::getUserId, 1L));
+        Map<Long, List<Long>> children = new LinkedHashMap<>();
+        boolean found = false;
+        for (Deck d : all) {
+            if (d.getId().equals(deckId)) {
+                found = true;
+            }
+            children.computeIfAbsent(d.getParentId(), k -> new ArrayList<>()).add(d.getId());
+        }
+        if (!found) {
+            return List.of();
+        }
+        List<Long> out = new ArrayList<>();
+        Set<Long> seen = new HashSet<>();
+        Deque<Long> queue = new ArrayDeque<>();
+        queue.add(deckId);
+        while (!queue.isEmpty()) {
+            Long id = queue.pollFirst();
+            if (!seen.add(id)) {
+                continue;
+            }
+            out.add(id);
+            for (Long child : children.getOrDefault(id, List.of())) {
+                queue.addLast(child);
+            }
+        }
+        return out;
+    }
+
+    private static boolean usableChoiceText(String text) {
+        String t = text == null ? "" : text.trim();
+        if (t.length() < 30 || t.length() > 260) return false;
+        if (t.matches("^(readelf|objdump|gcc|gdb|nm|file|make|sed|grep|cat|ls|cd|echo)\\b.*")) return false;
+        if (t.matches("^[0-9一二三四五六七八九十]+[.、].*")) return false;
+        if (t.matches("^[（(][0-9一二三四五六七八九十]+[）).、].*")) return false;
+        if (t.startsWith("第") && t.contains("章")) return false;
+        return true;
+    }
+
+    private List<Views.QueueItem> toItems(List<Card> cards) {
+        List<Views.QueueItem> out = new ArrayList<>(cards.size());
+        for (Card c : cards) {
             out.add(new Views.QueueItem(CardService.toView(c), fsrsService.preview(c)));
         }
         return out;
     }
 
-    private List<Card> newCards(SysUser user, int want) {
+    private List<Card> newCards(SysUser user, int want, List<Long> deckIds,
+                                LocalDateTime createdAfter, LocalDateTime createdBefore) {
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
         long learnedToday = reviewLogMapper.selectCount(new LambdaQueryWrapper<ReviewLog>()
                 .eq(ReviewLog::getUserId, 1L)
@@ -102,13 +258,22 @@ public class ReviewService {
                 .orderByAsc(Deck::getId));
         Map<Long, Deque<Card>> byDeck = new LinkedHashMap<>();
         for (Deck d : decks) {
-            List<Card> cards = cardMapper.selectList(new LambdaQueryWrapper<Card>()
+            if (deckIds != null && !deckIds.contains(d.getId())) {
+                continue;
+            }
+            LambdaQueryWrapper<Card> q = new LambdaQueryWrapper<Card>()
                     .eq(Card::getUserId, 1L)
                     .eq(Card::getDeckId, d.getId())
                     .eq(Card::getState, 0)
-                    .eq(Card::getSuspended, 0)
-                    .orderByAsc(Card::getId)
-                    .last("limit " + n));
+                    .eq(Card::getSuspended, 0);
+            if (createdAfter != null) {
+                q.ge(Card::getCreatedAt, createdAfter);
+            }
+            if (createdBefore != null) {
+                q.lt(Card::getCreatedAt, createdBefore);
+            }
+            q.orderByAsc(Card::getId).last("limit " + n);
+            List<Card> cards = cardMapper.selectList(q);
             if (!cards.isEmpty()) {
                 byDeck.put(d.getId(), new ArrayDeque<>(cards));
             }

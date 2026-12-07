@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.format.annotation.DateTimeFormat;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
@@ -24,9 +26,21 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @GetMapping("/queue")
-    public Result<List<Views.QueueItem>> queue(@RequestParam(defaultValue = "20") int limit,
-                                               @RequestParam(defaultValue = "mixed") String mode) {
-        return Result.ok(reviewService.queue(limit, mode));
+    public Result<List<Views.QueueItem>> queue(
+            @RequestParam(defaultValue = "20") int limit,
+            @RequestParam(defaultValue = "mixed") String mode,
+            @RequestParam(required = false) Long deckId,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime createdAfter,
+            @RequestParam(required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime createdBefore,
+            @RequestParam(defaultValue = "false") boolean createdOnly) {
+        return Result.ok(reviewService.queue(limit, mode, deckId, createdAfter, createdBefore, createdOnly));
+    }
+
+    @GetMapping("/{cardId}/choices")
+    public Result<Views.ReviewChoices> choices(@PathVariable Long cardId) {
+        return Result.ok(reviewService.choices(cardId));
     }
 
     @PostMapping("/{cardId}")

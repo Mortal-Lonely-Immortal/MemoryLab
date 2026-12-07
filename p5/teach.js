@@ -14,7 +14,8 @@
     busy: false,
     studyDocId: null,
     studyStartedAt: 0,
-    timer: null
+    timer: null,
+    autoCards: true
   };
 
   function $(id) { return document.getElementById(id); }
@@ -69,18 +70,19 @@
   // ------------------------------------------------------------
   function renderTeach(main) {
     teachStopTimer(false);
+    try { var savedAuto = localStorage.getItem('memoryLabTeachAutoCards'); if (savedAuto !== null) teachState.autoCards = savedAuto === '1'; } catch (e) {}
     main.innerHTML =
       '<div class="teach-page">' +
         '<div class="teach-hero">' +
           '<div><div class="teach-hero-kicker">TEACHING LAB / LEARN V7</div>' +
-            '<h1>TEACH <em>教学</em></h1>' +
-            '<p>把资料变成能学、能看、能复习的内容 · INPUT → SIMPLIFY → FOCUS</p></div>' +
+            '<h1>TEACH <em>教学 / 资料</em></h1>' +
+            '<p>上传资料 → 简化 → 直接生成卡片 → 阅读复习 · 一个页面完成</p></div>' +
           '<div class="teach-hero-mark">L7</div>' +
         '</div>' +
         '<div class="teach-grid" id="teach-grid">' +
           '<div class="teach-col">' +
             '<section class="p5-card teach-panel">' +
-              '<div class="p5-card-header">01 INPUT 资料输入</div>' +
+              '<div class="p5-card-header">01 INPUT 上传资料</div>' +
               '<div class="teach-panel-body">' +
                 '<div class="teach-drop" id="teach-drop" role="button" tabindex="0" onclick="teachPickFiles()">' +
                   '<div class="teach-drop-icon">↓</div>' +
@@ -91,6 +93,7 @@
                   '<button class="btn btn-sm btn-primary" onclick="teachPickFiles()">选择文件</button>' +
                   '<button class="btn btn-sm" onclick="teachPickFolder()">选择文件夹</button>' +
                 '</div>' +
+                '<label class="teach-auto"><input type="checkbox" id="teach-auto-cards"' + (teachState.autoCards ? ' checked' : '') + ' onchange="teachAutoCardsChanged(this.checked)"> 上传后自动生成卡片</label>' +
                 '<input type="file" id="teach-file-input" multiple accept=".pdf,.docx,.ppt,.pptx" style="display:none" onchange="teachHandleFiles(this.files)">' +
                 '<input type="file" id="teach-folder-input" webkitdirectory directory multiple style="display:none" onchange="teachHandleFiles(this.files)">' +
                 '<div class="teach-upload-log" id="teach-upload-log">等待资料...</div>' +
@@ -100,10 +103,10 @@
           '</div>' +
           '<div class="teach-col">' +
             '<section class="p5-card teach-panel">' +
-              '<div class="p5-card-header">02 SIMPLIFIED 简化资料</div>' +
+              '<div class="p5-card-header">02 MATERIALS 资料与卡片<span class="teach-header-actions"><button class="btn btn-sm" onclick="teachGenerateAllCards()">MAKE ALL 全部生成</button></span></div>' +
               '<div class="teach-panel-body">' +
                 '<div class="teach-doc-list" id="teach-doc-list"><div class="teach-empty">读取资料列表...</div></div>' +
-                '<div class="teach-note">“本软件观看”会打开下面的阅读器和番茄钟；“外部观看”由系统默认应用打开原文件。PDF 可在 Edge 内预览，Word/PPT 通常会下载后用 Office/WPS 打开。</div>' +
+                '<div class="teach-note">资料行可以直接点“生成卡片”，不用再切到别的板块。生成后可继续打开阅读器复习。</div>' +
               '</div>' +
             '</section>' +
           '</div>' +
@@ -267,6 +270,15 @@
           if (!proc.ok) throw new Error(pdata.error || ('提取失败 HTTP ' + proc.status));
           ok++;
           teachLog('READY ' + f.name + ' · ' + (pdata.blocks ? pdata.blocks.length : 0) + ' 块', 'ok');
+          if (teachState.autoCards) {
+            teachLog('CARDS ' + f.name + ' · 自动生成中...', 'ok');
+            try {
+              var made = await teachCreateCards(data.doc_id);
+              teachLog('CARDS ' + f.name + ' · ' + made + ' 张', 'ok');
+            } catch (ce) {
+              teachLog('CARDS FAIL ' + f.name + ' · ' + (ce.message || ce), 'bad');
+            }
+          }
         } catch (e) {
           fail++;
           teachLog('FAIL ' + f.name + ' · ' + (e.message || e), 'bad');
@@ -314,6 +326,7 @@
       if (total === 0) buttons += '<button class="btn btn-sm btn-primary" onclick="teachExtractDoc(' + d.id + ')">EXTRACT 提取</button>';
       if (total > 0 && !ready) buttons += '<button class="btn btn-sm btn-primary" onclick="teachSimplifyDoc(' + d.id + ')">AI SIMPLIFY 简化</button>';
       if (total > 0) {
+        buttons += '<button class="btn btn-sm btn-warning" onclick="teachGenerateCardsFor(' + d.id + ',this)">MAKE CARDS 生成卡片</button>';
         buttons += '<button class="btn btn-sm btn-success" onclick="teachOpenStudy(' + d.id + ')">IN APP 本软件观看</button>';
         buttons += '<button class="btn btn-sm" onclick="teachOpenExternal(' + d.id + ')">EXTERNAL 外部观看</button>';
       }
@@ -435,17 +448,55 @@
     } catch (e) {}
   }
 
-  async function teachGenerateCards() {
-    if (!teachState.studyDocId) return;
+  async function teachCreateCards(id) {
+    var data = await api('POST', '/documents/' + id + '/cards', {}, 120000);
+    if (data.error) throw new Error(data.error);
+    return Number(data.created_cards || 0);
+  }
+
+  async function teachGenerateCardsFor(id, btn) {
+    var old = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = 'GENERATING...'; }
     try {
-      var data = await api('POST', '/documents/' + teachState.studyDocId + '/cards');
-      if (data.error) throw new Error(data.error);
-      if ((data.created_cards || 0) > 0 && typeof awardPersona === 'function') {
+      var made = await teachCreateCards(id);
+      if (made > 0 && typeof awardPersona === 'function') {
         awardPersona('knowledge', 1);
         awardPersona('dexterity', 2);
       }
-      toast('已生成 ' + (data.created_cards || 0) + ' 张记忆卡', 'success');
-    } catch (e) { toast('生成失败：' + e.message, 'error'); }
+      toast('已生成 ' + made + ' 张记忆卡', made ? 'success' : 'info');
+      await loadTeachDocs();
+    } catch (e) {
+      toast('生成失败：' + e.message, 'error');
+    } finally {
+      if (btn) { btn.disabled = false; btn.textContent = old; }
+    }
+  }
+
+  async function teachGenerateAllCards() {
+    var docs = (teachState.docs || []).filter(function (d) { return Number(d.total_blocks || 0) > 0; });
+    if (!docs.length) { toast('还没有可生成卡片的资料', 'info'); return; }
+    if (!confirm('为 ' + docs.length + ' 份资料生成卡片？\n\n已存在的卡片会自动跳过。')) return;
+    var total = 0, failed = 0;
+    for (var i = 0; i < docs.length; i++) {
+      try { total += await teachCreateCards(docs[i].id); }
+      catch (e) { failed++; }
+    }
+    if (total > 0 && typeof awardPersona === 'function') {
+      awardPersona('knowledge', 1);
+      awardPersona('dexterity', 2);
+    }
+    toast('已生成 ' + total + ' 张记忆卡' + (failed ? '，' + failed + ' 份失败' : ''), failed ? 'error' : 'success');
+    await loadTeachDocs();
+  }
+
+  function teachAutoCardsChanged(on) {
+    teachState.autoCards = !!on;
+    try { localStorage.setItem('memoryLabTeachAutoCards', on ? '1' : '0'); } catch (e) {}
+  }
+
+  async function teachGenerateCards() {
+    if (!teachState.studyDocId) return;
+    await teachGenerateCardsFor(teachState.studyDocId);
   }
 
   // ------------------------------------------------------------
@@ -654,6 +705,9 @@
   window.teachCloseStudy = teachCloseStudy;
   window.teachOpenExternal = teachOpenExternal;
   window.teachGenerateCards = teachGenerateCards;
+  window.teachGenerateCardsFor = teachGenerateCardsFor;
+  window.teachGenerateAllCards = teachGenerateAllCards;
+  window.teachAutoCardsChanged = teachAutoCardsChanged;
   window.teachTimerStart = teachTimerStart;
   window.teachTimerPause = teachTimerPause;
   window.teachTimerReset = teachTimerReset;

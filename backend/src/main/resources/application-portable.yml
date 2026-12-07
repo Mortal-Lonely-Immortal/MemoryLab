@@ -5,7 +5,7 @@ spring:
   main:
     lazy-initialization: true
   datasource:
-    url: jdbc:h2:file:${MEMORYLAB_DATA:./data}/memory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=FALSE
+    url: jdbc:h2:tcp://127.0.0.1:19092/memory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=FALSE
     username: sa
     password:
     driver-class-name: org.h2.Driver
