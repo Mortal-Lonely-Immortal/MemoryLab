@@ -5622,5 +5622,32 @@ window.addEventListener('beforeunload', function() {
   };
 })();
 </script>
+<script>
+(function () {
+  var shown = false;
+  function showDbReadOnly() {
+    if (shown || document.getElementById('ml-db-readonly-banner')) return;
+    shown = true;
+    var el = document.createElement('div');
+    el.id = 'ml-db-readonly-banner';
+    el.textContent = '数据库只读，请恢复备份';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#b00020;color:#fff;padding:12px 18px;text-align:center;font:700 14px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.25);';
+    document.body.appendChild(el);
+  }
+  async function checkDb() {
+    try {
+      var r = await fetch('/api/v1/system/db-status', { cache: 'no-store' });
+      if (!r.ok) return;
+      var j = await r.json();
+      if (j && j.data && j.data.readOnly) showDbReadOnly();
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkDb);
+  else checkDb();
+  setTimeout(checkDb, 1500);
+  setInterval(checkDb, 10000);
+})();
+</script>
 </body>
 </html>

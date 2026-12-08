@@ -394,7 +394,63 @@ class LLMService:
 
         return "抱歉，处理您的问题时循环次数过多，请简化问题后重试。"
 
+    @staticmethod
+    def _strip_markdown_tables(text):
+        """Remove Markdown tables from model output, keeping the facts as prose."""
+        if not text:
+            return text
+        import re
+        out = []
+        for line in str(text).splitlines():
+            t = line.strip()
+            if t.startswith("|") and t.count("|") >= 2:
+                cells = [c.strip() for c in t.strip("|").split("|")]
+                if cells and all(re.fullmatch(r":?-{2,}:?", c) for c in cells if c):
+                    continue
+                cells = [c for c in cells if c]
+                if cells:
+                    out.append("；".join(cells) + "。")
+                continue
+            out.append(line)
+        return "\n".join(out)
+
+    def format_answer(self, text):
+        """Public post-processing for short answers outside ask_tutor()."""
+        return self._strip_markdown_tables(text)
+
+    _VISUAL_RE = __import__("re").compile(r"\[\[FIGURE:\d+(?:\|[^\]]+)?\]\]|!\[[^\]]*\]\([^)\s]+\)")
+
+    def preserve_visuals(self, original, modern):
+        """Keep figure slots and Markdown images that the LLM rewrite dropped."""
+        out = str(modern or "")
+        for visual in self._VISUAL_RE.findall(str(original or "")):
+            if visual not in out:
+                out = out.rstrip() + "\n\n" + visual
+        return out
+
+    def _rewrite_through_classical(self, text):
+        """Rewrite an answer through Classical Chinese, return only modern Chinese."""
+        if not text or not str(text).strip():
+            return text
+        draft = str(text).strip()
+        classical = self.chat([
+            {"role": "system", "content": "你是古文改写器。把材料改写成简洁文言文，保留全部事实、数字、公式和结论；只输出文言文，不要解释。"},
+            {"role": "user", "content": draft},
+        ], temperature=0.2, max_tokens=2048)
+        modern = self.chat([
+            {"role": "system", "content": "你是白话文译者。把文言文译成自然、准确的现代白话文；只输出白话文，不要表格，不要解释翻译过程。"},
+            {"role": "user", "content": classical},
+        ], temperature=0.2, max_tokens=2048)
+        return self.preserve_visuals(draft, self._strip_markdown_tables(modern))
+
     def ask_tutor(self, question, chat_history=None):
+        """AI tutor answer: no tables; rewrite through Classical Chinese, return modern only."""
+        draft = self._ask_tutor_raw(question, chat_history)
+        if not draft or str(draft).startswith("⚠️"):
+            return draft
+        return self._rewrite_through_classical(draft)
+
+    def _ask_tutor_raw(self, question, chat_history=None):
         """
         AI导师模式：以专业耐心的导师身份回答学生问题。
 
@@ -435,7 +491,9 @@ class LLMService:
             "- 学生问教材内容时，优先调用 search_textbook，而不是凭记忆回答\n"
             "- 学生问'我学过什么'/'我的进度'时，调用对应工具查真实数据\n"
             "- 普通聊天（如问候、学习方法咨询）不需要调工具\n"
-            "- 工具结果来自数据库，请基于实际数据回答，不要编造"
+            "- 工具结果来自数据库，请基于实际数据回答，不要编造\n"
+            "- 禁止使用 Markdown 表格；需要比较时改用短段落或分号句\n"
+            "- 先在内部把答案写成文言文，再译回白话文；只输出白话文，不展示文言文"
         )
         messages = [{"role": "system", "content": system_prompt}]
         if chat_history:

@@ -1,20 +1,31 @@
 package com.memory.controller;
 
+import com.memory.common.DatabaseHealthService;
 import com.memory.common.Result;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ApplicationContext;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/system")
 public class SystemController {
 
     private final ApplicationContext context;
+    private final DatabaseHealthService databaseHealthService;
 
-    public SystemController(ApplicationContext context) {
+    public SystemController(ApplicationContext context, DatabaseHealthService databaseHealthService) {
         this.context = context;
+        this.databaseHealthService = databaseHealthService;
+    }
+
+    @GetMapping("/db-status")
+    public Result<Map<String, Object>> dbStatus() {
+        return Result.ok(databaseHealthService.status());
     }
 
     @PostMapping("/shutdown")

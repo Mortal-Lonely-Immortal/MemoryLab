@@ -2,6 +2,8 @@ package com.memory.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.memory.common.BizException;
+import com.memory.common.DatabaseBackupService;
+import com.memory.common.DatabaseHealthService;
 import com.memory.dto.Views;
 import com.memory.entity.Card;
 import com.memory.entity.Deck;
@@ -36,12 +38,22 @@ public class ImportService {
     private final CardMapper cardMapper;
     private final DeckMapper deckMapper;
     private final ImportJobMapper importJobMapper;
+    private final DatabaseBackupService backupService;
+    private final DatabaseHealthService databaseHealthService;
 
     public Views.ImportResult importDocx(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new IllegalArgumentException("请选择 docx 文件");
         }
         String filename = file.getOriginalFilename() == null ? "handbook.docx" : file.getOriginalFilename();
+        try {
+            backupService.backup("import");
+        } catch (Exception e) {
+            if (DatabaseHealthService.isReadOnlyError(e)) {
+                throw new BizException(503, "数据库只读，请恢复备份");
+            }
+            throw new BizException(503, "导入前自动备份失败，已停止导入：" + e.getMessage());
+        }
         ImportJob job = new ImportJob();
         job.setUserId(1L);
         job.setFilename(filename);
@@ -104,6 +116,9 @@ public class ImportService {
             job.setErrorMsg(error.length() > 480 ? error.substring(0, 480) : error);
             job.setFinishedAt(LocalDateTime.now());
             importJobMapper.updateById(job);
+            if (DatabaseHealthService.isReadOnlyError(e)) {
+                throw new BizException(503, "数据库只读，请恢复备份");
+            }
             throw new BizException(500, "导入失败：" + job.getErrorMsg());
         }
     }

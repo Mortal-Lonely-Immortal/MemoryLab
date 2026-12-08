@@ -27,14 +27,14 @@ function registerFigure(f) {
     '1. 默认用简体中文，短句。一句话只表达一个意思。',
     '2. 先给结论，再给理由和证据。技术分析按三步组织：观察到什么，为什么，得到什么结论。',
     '3. 少用装饰性 Markdown。不要使用加粗、斜体、反引号、长破折号、箭头、连续括号。公式必须用 LaTeX：行内 $...$，独立公式 $$...$$，前端会用 KaTeX 渲染。',
-    '4. 命令、代码、地址可以单独成行。表格只在确实需要比较时使用，列数尽量少。',
+    '4. 命令、代码、地址可以单独成行。禁止使用 Markdown 表格；需要比较时改用短段落。',
     '5. 不堆术语，不空泛，不重复问题，不写“如图所示”。',
-    '6. 不确定的内容标为待填或需要验证，不编造数字。',
+    '6. 不确定的内容标为待填或需要验证，不编造数字。\n7. 先在内部把答案写成文言文，再译回白话文；只输出白话文，不展示文言文，不使用表格。',
     '',
     '# 实验报告类',
     '1. 先说明环境差异。',
     '2. 每一项按观察、原因、结论三步写。',
-    '3. 表格只保留必要列。',
+    '3. 禁止表格；实验报告也改用段落。',
     '',
     '7. When the answer has steps, structure, comparison, or a process, put [[FIGURE:1]] on its own line where a diagram would help. Do not draw it yourself; the system will render it.',
   ].join('\n');
@@ -319,8 +319,24 @@ function registerFigure(f) {
     out += renderChatTextFragment(raw.slice(last));
     return out;
   }
+  function stripMarkdownTables(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var out = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      var t = line.trim();
+      if (t.charAt(0) === '|' && (t.match(/\|/g) || []).length >= 2) {
+        var cells = t.replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (x) { return x.trim(); }).filter(Boolean);
+        if (cells.length && cells.every(function (x) { return /^:?-{2,}:?$/.test(x); })) continue;
+        if (cells.length) out.push(cells.join('；') + '。');
+        continue;
+      }
+      out.push(line);
+    }
+    return out.join('\n');
+  }
   function renderAssistantText(text) {
-    var raw = String(text || '');
+    var raw = stripMarkdownTables(String(text || ''));
     var out = '', last = 0, re = /```mermaid\s*\n([\s\S]*?)```/gi, m;
     while ((m = re.exec(raw))) {
       out += renderChatTextSegment(raw.slice(last, m.index));
@@ -495,11 +511,24 @@ function registerFigure(f) {
     var original = renderAssistantText(m.text);
     if (!m.rewrite) return applyTutorFigures(original, m);
     if (m.rewrite.state === 'loading') {
-      return applyTutorFigures(original, m) + '<div class="dt-rewrite-status">正在生成白话译文…</div>';
+      return '<div class="dt-rewrite-status">正在生成白话译文…</div>' + tutorFigureBlock(m);
     }
     // 失败时不把 HTTP/Key/空结果等技术细节暴露给用户，保留原回答兜底。
     if (m.rewrite.state === 'error' || !m.rewrite.modern) return applyTutorFigures(original, m);
-    return '<div class="dt-rewrite"><div class="dt-rewrite-text">' + esc(m.rewrite.modern) + '</div></div>' + tutorFigureBlock(m);
+    // 白话正文也要走图解槽位解析；否则 [[FIGURE:1]] 和已生成图解会被纯文本分支丢掉。
+    var modernBody = applyTutorFigures(renderAssistantText(m.rewrite.modern), m);
+    return '<div class="dt-rewrite"><div class="dt-rewrite-text">' + modernBody + '</div></div>';
+  }
+
+  function preserveVisualTokens(original, modern) {
+    var out = String(modern || '');
+    var re = /\[\[FIGURE:\d+(?:\|[^\]]+)?\]\]|!\[[^\]]*\]\([^)\s]+\)/g;
+    var m;
+    var src = String(original || '');
+    while ((m = re.exec(src))) {
+      if (out.indexOf(m[0]) < 0) out = out.replace(/\s*$/, '') + '\n\n' + m[0];
+    }
+    return out;
   }
 
   function requestTutorRewrite(msg) {
@@ -509,7 +538,7 @@ function registerFigure(f) {
     mlPostJson('/api/tutor/rewrite', { text: msg.text })
       .then(function (r) {
         if (!r || !r.modern) throw new Error('白话译名为空');
-        msg.rewrite = { state: 'done', modern: r.modern };
+        msg.rewrite = { state: 'done', modern: preserveVisualTokens(msg.text, r.modern) };
         if (typeof awardAction === 'function') awardAction('rewrite');
         paintChat();
       })

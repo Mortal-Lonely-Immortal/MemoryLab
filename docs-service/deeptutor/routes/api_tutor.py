@@ -137,10 +137,10 @@ def inspect_selection():
         "不要寒暄，不要展开成长篇。"
     )
     try:
-        answer = llm.chat([
-            {"role": "system", "content": "你是中文学习导师。只输出简洁解释，不寒暄，不展开长篇。"},
+        answer = llm.format_answer(llm.chat([
+            {"role": "system", "content": "你是中文学习导师。只输出简洁的白话解释，不寒暄，不展开长篇；禁止表格。"},
             {"role": "user", "content": prompt},
-        ], temperature=0.2, max_tokens=420)
+        ], temperature=0.2, max_tokens=420))
     except Exception as e:
         return jsonify({"error": f"解释失败：{str(e)}"}), 500
     return jsonify({"text": text, "answer": answer})
@@ -360,10 +360,9 @@ def cards_from_tutor():
 
 @tutor_bp.route('/rewrite', methods=['POST'])
 def rewrite_tutor_answer():
-    """把导师回答改写成现代白话；只返回 final modern text。
+    """Two-stage rewrite: draft -> Classical Chinese -> modern Chinese.
 
-    只做一遍“原文 → 现代白话”，不再让前端看到文言文中间结果。
-    推理模型先尝试 reasoning_effort=none；空结果或错误时重试一次。
+    Only the final modern Chinese is returned. Markdown tables are removed.
     """
     data = request.get_json(silent=True) or {}
     text = str(data.get('text') or '').strip()
@@ -381,30 +380,32 @@ def rewrite_tutor_answer():
         if attempt == 0:
             kwargs["reasoning_effort"] = "none"
         try:
-            raw = llm.chat([
-                {"role": "system", "content": "你只输出白话译文，不要解释、不要标题、不要代码块。"},
-                {"role": "user", "content": (
-                    "把下面导师回答改写成清晰、自然、准确的现代白话文。\n"
-                    "保留公式、数字、英文术语、代码和专有名词；不增加原文没有的信息。\n"
-                    "只输出白话正文。\n\n" + text
-                )},
+            classical_raw = llm.chat([
+                {"role": "system", "content": "你是古文改写器。把导师回答改写成简洁文言文，保留公式、数字、英文术语、代码和专有名词；禁止表格；只输出文言文，不要解释。"},
+                {"role": "user", "content": "把下面内容改写成文言文：\n\n" + text},
             ], **kwargs)
+            classical = _clean_rewrite_text(classical_raw)
+            if not classical or _is_llm_error(classical):
+                last = classical or '<empty classical>'
+                continue
+            modern_raw = llm.chat([
+                {"role": "system", "content": "你是白话文译者。把文言文译成自然、准确的现代白话文；保留公式、数字、英文术语、代码和专有名词；禁止表格；只输出白话正文，不要解释翻译过程。"},
+                {"role": "user", "content": "把下面文言文译成白话文：\n\n" + classical},
+            ], **kwargs)
+            candidate = _clean_rewrite_text(modern_raw)
+            if candidate and not _is_llm_error(candidate):
+                modern = llm.format_answer(candidate)
+                break
+            last = candidate or '<empty modern>'
         except Exception as e:
             last = f"{type(e).__name__}: {e}"
             current_app.logger.warning("rewrite attempt %s exception: %s", attempt + 1, last[:400])
-            continue
-        candidate = _clean_rewrite_text(raw)
-        if candidate and not _is_llm_error(candidate):
-            modern = candidate
-            break
-        last = candidate or '<empty>'
-        current_app.logger.warning("rewrite attempt %s returned empty/error: %s", attempt + 1, str(last)[:400])
 
     if not modern:
         current_app.logger.warning("rewrite failed after retries: %s", str(last)[:400])
         return jsonify({"error": "白话改写暂时不可用，请稍后重试"}), 502
+    modern = llm.preserve_visuals(text, modern)
     return jsonify({"modern": modern})
-
 
 def _clean_rewrite_text(raw):
     if not isinstance(raw, str):

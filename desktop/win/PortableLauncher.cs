@@ -200,8 +200,22 @@ namespace MemoryLabPortable
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
-            Log("closing");
             if (closing) return;
+            if (e.CloseReason == CloseReason.UserClosing)
+            {
+                DialogResult answer = MessageBox.Show(
+                    "确定退出 MemoryLab？正在运行的服务会按顺序停止，H2 最后关闭。",
+                    "MemoryLab",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2);
+                if (answer != DialogResult.Yes)
+                {
+                    e.Cancel = true;
+                    return;
+                }
+            }
+            Log("closing");
             closing = true;
             StopAll();
         }
@@ -808,7 +822,29 @@ namespace MemoryLabPortable
             }
             if (ownDocs) Kill(docs);
             if (ownBackend && backend != null && !backend.HasExited) Kill(backend);
-            ownNginx = ownDocs = ownBackend = ownDeepTutor = false;
+
+            // H2 is deliberately last: Spring must finish its shutdown before H2 closes.
+            if (ownH2)
+            {
+                Log("stopping H2 last");
+                StopWithTimeout(h2, 10000);
+            }
+            ownNginx = ownDocs = ownBackend = ownDeepTutor = ownH2 = false;
+        }
+
+        private void StopWithTimeout(Process p, int timeoutMs)
+        {
+            if (p == null || p.HasExited) return;
+            try
+            {
+                if (!p.WaitForExit(timeoutMs))
+                {
+                    Log("process did not exit in time; forcing stop");
+                    p.Kill();
+                    p.WaitForExit(3000);
+                }
+            }
+            catch { }
         }
 
         private static void Kill(Process p)
