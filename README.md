@@ -251,3 +251,15 @@ Persona 5 / Persona 3 © ATLUS / SEGA。本项目是非商业 fan project，与 
 - [Markdown 版](docs/MemoryLab-新手使用手册-1.0.13.md)
 
 适合第一次使用的用户：解压、启动、配置 API Key、复习、上传教材、扫描 PDF OCR、备份和常见问题。
+
+## Frontend runtime: OpenUI
+
+The root frontend is now **OpenUI + React 19** (`openui-app/`), built with Vite. It replaces the primary P5 interaction/state layer while keeping the existing Spring Boot and DeepTutor APIs.
+
+- Root app: `openui-app/`
+- Packaged root: `desktop/dist/MemoryLab-1.0.15-win64/app/`
+- Full previous P5 app: `desktop/dist/MemoryLab-1.0.15-win64/app/legacy/`
+- Pre-migration backup: `backups/p5-before-openui-20261208-2124`
+- Rollback tag: `pre-openui-20261208-2124`
+- Build/deploy details: `openui-app/README.md`
+
