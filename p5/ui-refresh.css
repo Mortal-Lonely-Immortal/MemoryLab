@@ -1,0 +1,567 @@
+/* ============================================================
+   MemoryLab · OpenUI-inspired surface refinement
+   ------------------------------------------------------------
+   Sources:
+   - OpenUI theme/token model: MIT, thesysdev/openui
+     (neutral surface ladder, semantic text/tokens, component states)
+   - awesome-design-md / Raycast analysis:
+     near-black canvas, hairline borders, Inter-like UI type,
+     restrained accent, command-surface cards.
+   - awesome-design-md / Vercel analysis for the white/daylight
+     counterpart (paper canvas, ink, hairline, blue action).
+
+   This file is additive. It only styles existing elements through
+   html.ui-refresh; no selectors or handlers own application logic.
+   ============================================================ */
+
+html.ui-refresh {
+  --oui-font-sans: Inter, "Segoe UI Variable", "Segoe UI", "Microsoft YaHei",
+    "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+  --oui-font-mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular",
+    Consolas, "Liberation Mono", monospace;
+  --oui-font-display: var(--font-display);
+
+  --oui-bg: #07080a;
+  --oui-surface: #0d0d0d;
+  --oui-surface-2: #121212;
+  --oui-surface-3: #161616;
+  --oui-border: rgba(255, 255, 255, 0.09);
+  --oui-border-strong: rgba(255, 255, 255, 0.17);
+  --oui-text: #f4f4f6;
+  --oui-text-secondary: #cdcdcd;
+  --oui-text-muted: #9c9c9d;
+  --oui-text-faint: #6a6b6c;
+  --oui-accent: #e60012;
+  --oui-accent-soft: rgba(230, 0, 18, 0.14);
+  --oui-accent-ring: rgba(230, 0, 18, 0.3);
+  --oui-success: #59d499;
+  --oui-warning: #ffc533;
+  --oui-danger: #ff6161;
+
+  --oui-space-1: 4px;
+  --oui-space-2: 8px;
+  --oui-space-3: 12px;
+  --oui-space-4: 16px;
+  --oui-space-5: 24px;
+  --oui-radius-sm: 5px;
+  --oui-radius: 8px;
+  --oui-radius-lg: 12px;
+  --oui-shadow-sm: 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 8px 24px rgba(0, 0, 0, 0.24);
+
+  --bg: var(--oui-bg);
+  --surface: var(--oui-surface);
+  --card: var(--oui-surface-2);
+  --panel-deep: var(--oui-surface);
+  --panel-soft: var(--oui-surface-2);
+  --border: var(--oui-border);
+  --border-strong: var(--oui-border-strong);
+  --text: var(--oui-text);
+  --text-dim: var(--oui-text-secondary);
+  --text-muted: var(--oui-text-muted);
+  --font-body: var(--oui-font-sans);
+  --font-mono: var(--oui-font-mono);
+}
+
+html.ui-refresh[data-theme="white"] {
+  --oui-bg: #eef5f9;
+  --oui-surface: #f8fcff;
+  --oui-surface-2: #ffffff;
+  --oui-surface-3: #f2f9fd;
+  --oui-border: #d3e3ee;
+  --oui-border-strong: #aac8d8;
+  --oui-text: #0a1230;
+  --oui-text-secondary: #33445f;
+  --oui-text-muted: #61738d;
+  --oui-text-faint: #8394ad;
+  --oui-accent: #1b57ff;
+  --oui-accent-soft: rgba(27, 87, 255, 0.1);
+  --oui-accent-ring: rgba(27, 87, 255, 0.24);
+  --oui-shadow-sm: 0 1px 0 rgba(10, 18, 48, 0.03),
+    0 8px 24px rgba(27, 61, 89, 0.07);
+  --bg: var(--oui-bg);
+  --surface: var(--oui-surface);
+  --card: var(--oui-surface-2);
+  --panel-deep: var(--oui-surface);
+  --panel-soft: var(--oui-surface-3);
+  --border: var(--oui-border);
+  --border-strong: var(--oui-border-strong);
+  --text: var(--oui-text);
+  --text-dim: var(--oui-text-secondary);
+  --text-muted: var(--oui-text-muted);
+}
+
+html.ui-refresh body {
+  font-family: var(--oui-font-sans);
+  background: var(--oui-bg);
+  color: var(--oui-text);
+  text-rendering: optimizeLegibility;
+}
+
+html.ui-refresh ::selection {
+  background: var(--oui-text);
+  color: var(--oui-bg);
+}
+
+html.ui-refresh :focus-visible {
+  outline: 2px solid var(--oui-accent);
+  outline-offset: 2px;
+}
+
+html.ui-refresh ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html.ui-refresh ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html.ui-refresh ::-webkit-scrollbar-thumb {
+  background: var(--oui-border-strong);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+  border-radius: 999px;
+}
+html.ui-refresh ::-webkit-scrollbar-thumb:hover {
+  background: var(--oui-text-faint);
+  border: 3px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------ */
+/* Navigation: command-bar rhythm, calmer inactive labels       */
+/* ------------------------------------------------------------ */
+html.ui-refresh .p5-nav {
+  gap: 2px;
+  padding: 10px clamp(14px, 2.4vw, 30px);
+  border-bottom: 1px solid var(--oui-border);
+  -webkit-backdrop-filter: blur(18px) saturate(120%);
+  backdrop-filter: blur(18px) saturate(120%);
+}
+html.ui-refresh .p5-nav .logo {
+  margin-right: 18px;
+  color: var(--oui-text);
+  text-shadow: 2px 2px 0 #000, 0 0 20px var(--oui-accent-soft);
+}
+html.ui-refresh .nav-tab {
+  border-width: 1px;
+  border-color: var(--oui-border);
+  background: var(--oui-surface);
+  color: var(--oui-text-muted);
+  font-family: var(--oui-font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  line-height: 1;
+  padding: 10px 15px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+html.ui-refresh .nav-tab:hover {
+  color: var(--oui-text);
+  background: var(--oui-surface-2);
+  border-color: var(--oui-border-strong);
+}
+html.ui-refresh .nav-tab.active {
+  color: #fff;
+  background: var(--oui-accent);
+  border-color: var(--oui-accent);
+  box-shadow: 0 0 0 1px var(--oui-accent), 0 8px 24px var(--oui-accent-soft);
+}
+html.ui-refresh .nav-deep-group .nav-tab {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+/* ------------------------------------------------------------ */
+/* Page rhythm and surfaces                                     */
+/* ------------------------------------------------------------ */
+html.ui-refresh .main {
+  max-width: 1480px;
+  padding: 64px clamp(18px, 2.6vw, 38px) 56px;
+}
+html.ui-refresh .p5-card,
+html.ui-refresh .review-card,
+html.ui-refresh .dt-panel,
+html.ui-refresh .modal-card,
+html.ui-refresh .card-row {
+  border-width: 1px;
+  border-color: var(--oui-border);
+  background: linear-gradient(180deg, var(--oui-surface-2), var(--oui-surface));
+  box-shadow: var(--oui-shadow-sm);
+}
+html.ui-refresh .p5-card:hover,
+html.ui-refresh .card-row:hover {
+  border-color: var(--oui-border-strong);
+}
+html.ui-refresh .p5-card::after {
+  top: -1px;
+  left: 26px;
+  width: 32px;
+  height: 2px;
+  background: var(--oui-accent);
+}
+html.ui-refresh .p5-card-header {
+  font-family: var(--oui-font-sans);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--oui-text-secondary);
+}
+html.ui-refresh .p5-card-header::before {
+  background: var(--oui-accent);
+}
+
+/* Existing P5 cards keep their cut corner identity, but use a
+   quieter hairline and a consistent surface ladder. */
+html.ui-refresh .review-card {
+  border: 1px solid var(--oui-border);
+}
+html.ui-refresh .review-wrap {
+  gap: 18px;
+}
+html.ui-refresh .review-meta,
+html.ui-refresh .pager,
+html.ui-refresh .cards-bulkbar {
+  font-family: var(--oui-font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--oui-text-muted);
+}
+html.ui-refresh .review-front {
+  font-family: var(--oui-font-sans);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.45;
+}
+html.ui-refresh .review-back {
+  border-top: 1px solid var(--oui-border);
+  color: var(--oui-text-secondary);
+  line-height: 1.85;
+}
+html.ui-refresh .review-back-label {
+  color: var(--oui-accent);
+  letter-spacing: 0.1em;
+}
+html.ui-refresh .review-recall-input {
+  border: 1px solid var(--oui-border-strong);
+  border-radius: var(--oui-radius);
+  background: var(--oui-surface-2);
+  color: var(--oui-text);
+  font-family: var(--oui-font-sans);
+  line-height: 1.7;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+html.ui-refresh .review-recall-input:focus {
+  border-color: var(--oui-accent);
+  box-shadow: 0 0 0 3px var(--oui-accent-ring);
+}
+html.ui-refresh .review-recall-answer {
+  border-width: 1px;
+  border-color: var(--oui-border);
+  border-radius: var(--oui-radius-sm);
+  background: var(--oui-surface);
+}
+html.ui-refresh .review-recall-label,
+html.ui-refresh .review-recall-hint {
+  color: var(--oui-text-muted);
+  font-family: var(--oui-font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.02em;
+}
+
+/* ------------------------------------------------------------ */
+/* Controls: OpenUI-like neutral fill + one visible focus ring  */
+/* ------------------------------------------------------------ */
+html.ui-refresh .btn {
+  min-height: 34px;
+  border-width: 1px;
+  border-color: var(--oui-border-strong);
+  border-radius: var(--oui-radius-sm);
+  background: var(--oui-surface-2);
+  color: var(--oui-text-secondary);
+  font-family: var(--oui-font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transition: background 0.15s ease, border-color 0.15s ease,
+    color 0.15s ease, transform 0.1s ease;
+}
+html.ui-refresh .btn:hover {
+  background: var(--oui-surface-3);
+  border-color: var(--oui-text-muted);
+  color: var(--oui-text);
+}
+html.ui-refresh .btn:active {
+  transform: translateY(1px);
+}
+html.ui-refresh .btn-primary {
+  background: var(--oui-accent);
+  border-color: var(--oui-accent);
+  color: #fff;
+}
+html.ui-refresh .btn-primary:hover {
+  background: var(--oui-accent);
+  border-color: var(--oui-accent);
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--oui-accent-ring);
+}
+html.ui-refresh .btn-sm {
+  min-height: 28px;
+  padding: 4px 10px;
+}
+html.ui-refresh .btn:disabled,
+html.ui-refresh .btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+html.ui-refresh input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html.ui-refresh select,
+html.ui-refresh textarea {
+  border: 1px solid var(--oui-border);
+  border-radius: var(--oui-radius-sm);
+  background: var(--oui-surface);
+  color: var(--oui-text);
+  font-family: var(--oui-font-sans);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+html.ui-refresh input::placeholder,
+html.ui-refresh textarea::placeholder {
+  color: var(--oui-text-faint);
+}
+html.ui-refresh input:focus,
+html.ui-refresh select:focus,
+html.ui-refresh textarea:focus {
+  border-color: var(--oui-accent);
+  box-shadow: 0 0 0 3px var(--oui-accent-ring);
+  outline: none;
+}
+
+/* ------------------------------------------------------------ */
+/* Lists, tags, status chips                                    */
+/* ------------------------------------------------------------ */
+html.ui-refresh .card-row {
+  border-left: 2px solid transparent;
+  border-radius: var(--oui-radius-sm);
+  padding: 12px 14px;
+  margin-bottom: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+html.ui-refresh .card-row:hover {
+  border-left-color: var(--oui-accent);
+  background: var(--oui-surface-3);
+}
+html.ui-refresh .card-row .meta {
+  font-family: var(--oui-font-mono);
+  font-size: 10.5px;
+  color: var(--oui-text-muted);
+}
+html.ui-refresh .card-group-title {
+  border-left-width: 3px;
+  border-left-color: var(--oui-accent);
+  background: var(--oui-surface-2);
+  color: var(--oui-text-secondary);
+  font-family: var(--oui-font-sans);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+html.ui-refresh .cards-bulkbar {
+  border-width: 1px;
+  border-color: var(--oui-border);
+  background: var(--oui-surface);
+  color: var(--oui-text-muted);
+}
+
+/* ------------------------------------------------------------ */
+/* DeepTutor chat surface: quieter bubbles, readable body      */
+/* ------------------------------------------------------------ */
+html.ui-refresh .dt-chat,
+html.ui-refresh .chat-container {
+  background: var(--oui-surface);
+  border-color: var(--oui-border);
+}
+html.ui-refresh .dt-msg {
+  font-family: var(--oui-font-sans);
+  font-size: 13px;
+  line-height: 1.75;
+}
+html.ui-refresh .dt-msg.assistant,
+html.ui-refresh .chat-msg.assistant {
+  background: var(--oui-surface-2);
+  border: 1px solid var(--oui-border);
+  border-left: 2px solid var(--oui-accent);
+  border-radius: var(--oui-radius);
+  color: var(--oui-text-secondary);
+}
+html.ui-refresh .dt-msg.user,
+html.ui-refresh .chat-msg.user {
+  background: var(--oui-surface-3);
+  border: 1px solid var(--oui-border);
+  border-radius: var(--oui-radius);
+  color: var(--oui-text);
+}
+html.ui-refresh .dt-msg-figure,
+html.ui-refresh .dt-figure,
+html.ui-refresh .dt-figure-html {
+  border: 1px solid var(--oui-border);
+  border-radius: var(--oui-radius);
+  overflow: hidden;
+  background: var(--oui-surface-2);
+}
+html.ui-refresh .dt-rewrite {
+  border-color: var(--oui-border);
+  background: var(--oui-surface-2);
+}
+html.ui-refresh .dt-rewrite-text {
+  font-size: 13px;
+  line-height: 1.8;
+}
+html.ui-refresh .dt-chat-input,
+html.ui-refresh .dt-composer {
+  border-color: var(--oui-border);
+  background: var(--oui-surface);
+}
+
+/* ------------------------------------------------------------ */
+/* Modals / overlays                                            */
+/* ------------------------------------------------------------ */
+html.ui-refresh .modal-overlay {
+  background: rgba(0, 0, 0, 0.68);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+html.ui-refresh .modal-card {
+  border-radius: var(--oui-radius-lg);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+/* ------------------------------------------------------------ */
+/* Small-screen rhythm                                          */
+/* ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  html.ui-refresh .main {
+    padding: 54px 14px 40px;
+  }
+  html.ui-refresh .p5-nav {
+    padding: 8px 12px;
+  }
+  html.ui-refresh .nav-tab {
+    padding: 9px 11px;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+  }
+  html.ui-refresh .review-wrap {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.ui-refresh *,
+  html.ui-refresh *::before,
+  html.ui-refresh *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   Preserve the P5 review "paper" identity while applying the
+   refined surface/typography layer around it.
+   ------------------------------------------------------------ */
+html.ui-refresh[data-theme="black"] .review-meta {
+  background: #f7f4ee;
+  color: #0c0c0c;
+  border: 1px solid #0c0c0c;
+  box-shadow: 3px 3px 0 var(--oui-accent);
+  padding: 8px 14px;
+  opacity: 1;
+}
+html.ui-refresh[data-theme="black"] .review-meta span { color: #0c0c0c; }
+html.ui-refresh[data-theme="black"] .review-meta span:last-child { color: var(--oui-accent); }
+
+html.ui-refresh[data-theme="black"] .review-card {
+  background: #f7f4ee;
+  color: #0c0c0c;
+  border: 1px solid #0c0c0c;
+  box-shadow: 6px 6px 0 var(--oui-accent), 0 18px 50px rgba(0, 0, 0, 0.28);
+}
+html.ui-refresh[data-theme="black"] .review-front { color: #0c0c0c; }
+html.ui-refresh[data-theme="black"] .review-back { color: #222; border-top-color: rgba(12, 12, 12, 0.22); }
+html.ui-refresh[data-theme="black"] .review-recall-label,
+html.ui-refresh[data-theme="black"] .review-recall-hint { color: #555; }
+html.ui-refresh[data-theme="black"] .review-recall-input {
+  background: #fffdf8;
+  color: #0c0c0c;
+  border-color: #c9c1b4;
+}
+html.ui-refresh[data-theme="black"] .review-recall-input:focus { border-color: var(--oui-accent); }
+html.ui-refresh[data-theme="black"] .review-recall-answer {
+  background: #fffdf8;
+  color: #0c0c0c;
+  border-color: #c9c1b4;
+}
+html.ui-refresh[data-theme="black"] .review-actions .btn {
+  background: transparent;
+  color: #6b6b6b;
+  border-color: #c9c9c9;
+}
+html.ui-refresh[data-theme="black"] .review-actions .btn:hover {
+  color: #0c0c0c;
+  border-color: var(--oui-accent);
+}
+html.ui-refresh[data-theme="black"] .review-rail {
+  background: #0c0c0c;
+  border: 1px solid #f7f4ee;
+  box-shadow: 6px 6px 0 var(--oui-accent);
+}
+
+html.ui-refresh[data-theme="white"] .review-meta {
+  color: #33445f;
+  border-color: #c9d9e6;
+  box-shadow: 3px 3px 0 var(--oui-accent);
+}
+html.ui-refresh[data-theme="white"] .review-card {
+  background: #fff;
+  color: #0a1230;
+  border: 1px solid #c9d9e6;
+  box-shadow: 6px 6px 0 var(--oui-accent), 0 18px 50px rgba(27, 61, 89, 0.12);
+}
+html.ui-refresh[data-theme="white"] .review-front { color: #0a1230; }
+html.ui-refresh[data-theme="white"] .review-back { color: #0a1230; border-top-color: #c9d9e6; }
+html.ui-refresh[data-theme="white"] .review-recall-label,
+html.ui-refresh[data-theme="white"] .review-recall-hint { color: #61738d; }
+html.ui-refresh[data-theme="white"] .review-recall-input,
+html.ui-refresh[data-theme="white"] .review-recall-answer {
+  background: #f8fcff;
+  color: #0a1230;
+  border-color: #c9d9e6;
+}
+html.ui-refresh[data-theme="white"] .review-rail {
+  border: 1px solid #c9d9e6;
+  box-shadow: 6px 6px 0 var(--oui-accent);
+}
+
+/* Secondary reading surfaces: lift the repeated card text off the
+   near-black canvas without changing any row structure. */
+html.ui-refresh .card-row .front {
+  color: var(--oui-text-secondary);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+html.ui-refresh .card-row .card-class {
+  color: var(--oui-text-faint);
+  font-size: 10px;
+}
+html.ui-refresh .card-row .meta {
+  color: var(--oui-text-muted);
+}
+html.ui-refresh .pager {
+  color: var(--oui-text-muted);
+}
+html.ui-refresh .empty-state,
+html.ui-refresh .empty-state p {
+  color: var(--oui-text-muted);
+}
+html.ui-refresh .empty-state h3 {
+  color: var(--oui-text-secondary);
+}

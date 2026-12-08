@@ -55,3 +55,14 @@
 - 注册遮罩
 - 学习计划、艾宾浩斯复习、番茄钟（统一由 FSRS 复习承担）
 - 五角星雷达、天气大数字等纯装饰页（导师页保留日期板）
+
+## UI Refresh：OpenUI + awesome-design-md
+
+从 `p5/ui-refresh.css` 开始，界面增加一层附加视觉系统，不替换页面结构或交互：
+
+- OpenUI 提供 token/组件结构参考：背景 → surface → elevated surface 的层级、primary/secondary/faint 文本角色、hairline 边框、单一 accent、统一控件高度和 focus ring。
+- awesome-design-md 的 Raycast 分析提供近乎纯黑的画布、细边框、克制强调色和 command surface 的密度；Vercel 分析提供白天主题的纸面、ink 文本和细边框。
+- P5 的核心识别继续保留：斜切导航和按钮、纸卡、红色偏移阴影、练字式大标题。
+- 允许在导航和浮层上使用细边框、轻微层级阴影和背景模糊；不再给纸卡加柔和投影或玻璃拟态，不引入粉彩渐变和第二强调色。
+- 白色 P3 主题同步使用同一套 token 结构，只换明暗与 accent。
+
