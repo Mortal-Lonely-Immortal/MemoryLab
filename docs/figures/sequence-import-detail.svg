@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1627" viewBox="0 0 1800 1627">
+<rect width="100%" height="100%" fill="white"/>
+<ellipse cx="130.00" cy="62.00" rx="10.00" ry="10.00" fill="white" stroke="#1B2B3A" stroke-width="1.5"/>
+<line x1="130.00" y1="72.00" x2="130.00" y2="108.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="110.00" y1="86.00" x2="150.00" y2="86.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="130.00" y1="108.00" x2="114.00" y2="132.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="130.00" y1="108.00" x2="146.00" y2="132.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<text x="130.00" y="148.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">学习者</text>
+<line x1="130.00" y1="150.00" x2="130.00" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="294.67" y="58.00" width="184.00" height="58.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<text x="386.67" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">P5 前端</text>
+<line x1="386.67" y1="145.00" x2="386.67" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="551.33" y="58.00" width="184.00" height="58.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<text x="643.33" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">Flask 文档服务</text>
+<line x1="643.33" y1="145.00" x2="643.33" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="808.00" y="58.00" width="184.00" height="58.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<text x="900.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ImportController</text>
+<line x1="900.00" y1="145.00" x2="900.00" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="1064.67" y="58.00" width="184.00" height="58.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<text x="1156.67" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ImportService</text>
+<line x1="1156.67" y1="145.00" x2="1156.67" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="1321.33" y="58.00" width="184.00" height="58.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<text x="1413.33" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">Mapper / MyBatis</text>
+<line x1="1413.33" y1="145.00" x2="1413.33" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="1578.00" y="58.00" width="184.00" height="58.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<text x="1670.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">H2 / MySQL</text>
+<line x1="1670.00" y1="145.00" x2="1670.00" y2="1577.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="123.00" y="213.00" width="14.00" height="1308.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="379.67" y="213.00" width="14.00" height="1308.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="636.33" y="273.00" width="14.00" height="1188.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="893.00" y="415.00" width="14.00" height="986.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="1149.67" y="475.00" width="14.00" height="866.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="1406.33" y="535.00" width="14.00" height="746.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="1663.00" y="595.00" width="14.00" height="686.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<line x1="130.00" y1="225.00" x2="386.67" y2="225.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="386.67,225.00 378.67,229.00 378.67,221.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="217.44" y="196.68" width="81.78" height="24.65" fill="white"/>
+<text x="258.33" y="209.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">1  生成卡片</text>
+<line x1="386.67" y1="285.00" x2="643.33" y2="285.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="643.33,285.00 635.33,289.00 635.33,281.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="358.17" y="256.68" width="313.66" height="24.65" fill="white"/>
+<text x="515.00" y="269.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">2  POST /documents/{id}/cards</text>
+<polyline points="650.33,345.00 705.33,345.00 705.33,379.00 653.33,379.00" fill="none" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="653.33,379.00 661.33,375.00 661.33,383.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="642.82" y="349.68" width="145.02" height="24.65" fill="white"/>
+<text x="715.33" y="362.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">3  组装结构化 DOCX</text>
+<line x1="643.33" y1="427.00" x2="900.00" y2="427.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="900.00,427.00 892.00,431.00 892.00,423.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="625.38" y="398.68" width="292.58" height="24.65" fill="white"/>
+<text x="771.67" y="411.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">4  POST /api/v1/import/docx</text>
+<line x1="900.00" y1="487.00" x2="1156.67" y2="487.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1156.67,487.00 1148.67,491.00 1148.67,483.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="924.20" y="458.68" width="208.26" height="24.65" fill="white"/>
+<text x="1028.33" y="471.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">5  importDocx(file)</text>
+<line x1="1156.67" y1="547.00" x2="1413.33" y2="547.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1413.33,547.00 1405.33,551.00 1405.33,543.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1170.33" y="518.67" width="229.34" height="24.65" fill="white"/>
+<text x="1285.00" y="531.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">6  insertJob(PARSING)</text>
+<line x1="1413.33" y1="607.00" x2="1670.00" y2="607.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1670.00,607.00 1662.00,611.00 1662.00,603.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1421.73" y="578.67" width="239.88" height="24.65" fill="white"/>
+<text x="1541.67" y="591.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">6.1  INSERT import_job</text>
+<line x1="1670.00" y1="667.00" x2="1413.33" y2="667.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1413.33,667.00 1421.33,663.00 1421.33,671.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1500.78" y="638.67" width="81.78" height="24.65" fill="white"/>
+<text x="1541.67" y="651.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">6.2  OK</text>
+<line x1="1413.33" y1="727.00" x2="1156.67" y2="727.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1156.67,727.00 1164.67,723.00 1164.67,731.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1228.30" y="698.67" width="113.40" height="24.65" fill="white"/>
+<text x="1285.00" y="711.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">6.3  jobId</text>
+<line x1="1156.67" y1="787.00" x2="1413.33" y2="787.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1413.33,787.00 1405.33,791.00 1405.33,783.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1201.95" y="758.67" width="166.10" height="24.65" fill="white"/>
+<text x="1285.00" y="771.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">7  insert(note)</text>
+<line x1="1413.33" y1="847.00" x2="1670.00" y2="847.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1670.00,847.00 1662.00,851.00 1662.00,843.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1453.35" y="818.67" width="176.64" height="24.65" fill="white"/>
+<text x="1541.67" y="831.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">7.1  INSERT note</text>
+<line x1="1670.00" y1="907.00" x2="1413.33" y2="907.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1413.33,907.00 1421.33,903.00 1421.33,911.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1500.78" y="878.67" width="81.78" height="24.65" fill="white"/>
+<text x="1541.67" y="891.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">7.2  OK</text>
+<line x1="1156.67" y1="967.00" x2="1413.33" y2="967.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1413.33,967.00 1405.33,971.00 1405.33,963.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1201.95" y="938.67" width="166.10" height="24.65" fill="white"/>
+<text x="1285.00" y="951.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">8  insert(card)</text>
+<line x1="1413.33" y1="1027.00" x2="1670.00" y2="1027.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1670.00,1027.00 1662.00,1031.00 1662.00,1023.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1453.35" y="998.67" width="176.64" height="24.65" fill="white"/>
+<text x="1541.67" y="1011.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">8.1  INSERT card</text>
+<line x1="1670.00" y1="1087.00" x2="1413.33" y2="1087.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1413.33,1087.00 1421.33,1083.00 1421.33,1091.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1500.78" y="1058.67" width="81.78" height="24.65" fill="white"/>
+<text x="1541.67" y="1071.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">8.2  OK</text>
+<line x1="1156.67" y1="1147.00" x2="1413.33" y2="1147.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1413.33,1147.00 1405.33,1151.00 1405.33,1143.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1186.14" y="1118.67" width="197.72" height="24.65" fill="white"/>
+<text x="1285.00" y="1131.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">9  updateJob(DONE)</text>
+<line x1="1413.33" y1="1207.00" x2="1670.00" y2="1207.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1670.00,1207.00 1662.00,1211.00 1662.00,1203.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1421.73" y="1178.67" width="239.88" height="24.65" fill="white"/>
+<text x="1541.67" y="1191.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">9.1  UPDATE import_job</text>
+<line x1="1670.00" y1="1267.00" x2="1413.33" y2="1267.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1413.33,1267.00 1421.33,1263.00 1421.33,1271.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1500.78" y="1238.67" width="81.78" height="24.65" fill="white"/>
+<text x="1541.67" y="1251.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">9.2  OK</text>
+<line x1="1156.67" y1="1327.00" x2="900.00" y2="1327.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="900.00,1327.00 908.00,1323.00 908.00,1331.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="940.01" y="1298.67" width="176.64" height="24.65" fill="white"/>
+<text x="1028.33" y="1311.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">10  ImportResult</text>
+<line x1="900.00" y1="1387.00" x2="643.33" y2="1387.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="643.33,1387.00 651.33,1383.00 651.33,1391.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="704.43" y="1358.67" width="134.48" height="24.65" fill="white"/>
+<text x="771.67" y="1371.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">11  200 JSON</text>
+<line x1="643.33" y1="1447.00" x2="386.67" y2="1447.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="386.67,1447.00 394.67,1443.00 394.67,1451.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="421.41" y="1418.67" width="187.18" height="24.65" fill="white"/>
+<text x="515.00" y="1431.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">12  created_cards</text>
+<line x1="386.67" y1="1507.00" x2="130.00" y2="1507.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="130.00,1507.00 138.00,1503.00 138.00,1511.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="185.82" y="1478.67" width="145.02" height="24.65" fill="white"/>
+<text x="258.33" y="1491.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">13  进入 REVIEW</text>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1500" viewBox="0 0 2300 1500">
+<rect width="100%" height="100%" fill="white"/>
+<text x="1150.00" y="40.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="25" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">复习、统计与设置服务类图（按真实依赖）</text>
+<rect x="50.00" y="90.00" width="360.00" height="166.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="50.00" y1="138.00" x2="410.00" y2="138.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="230.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ReviewController</text>
+<text x="230.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;controller&gt;&gt;</text>
+<text x="59.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- reviewService : ReviewService</text>
+<line x1="50.00" y1="166.00" x2="410.00" y2="166.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="59.00" y="174.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ queue(...) : Result</text>
+<text x="59.00" y="197.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ choices(id) : Result</text>
+<text x="59.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ review(id, req) : Result</text>
+<rect x="50.00" y="390.00" width="360.00" height="166.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="50.00" y1="438.00" x2="410.00" y2="438.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="230.00" y="408.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">StatsController</text>
+<text x="230.00" y="428.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;controller&gt;&gt;</text>
+<text x="59.00" y="446.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- statsService : StatsService</text>
+<line x1="50.00" y1="466.00" x2="410.00" y2="466.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="59.00" y="474.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ overview() : Result</text>
+<text x="59.00" y="497.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ heatmap(int) : Result</text>
+<text x="59.00" y="520.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ forecast(int) : Result</text>
+<rect x="500.00" y="90.00" width="440.00" height="258.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="500.00" y1="138.00" x2="940.00" y2="138.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="720.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ReviewService</text>
+<text x="720.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="509.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<text x="509.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deckMapper : DeckMapper</text>
+<text x="509.00" y="192.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- reviewLogMapper : ReviewLogMapper</text>
+<text x="509.00" y="215.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- dailyStatMapper : DailyStatMapper</text>
+<text x="509.00" y="238.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- fsrsService : FsrsService</text>
+<text x="509.00" y="261.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- settingsService : SettingsService</text>
+<line x1="500.00" y1="281.00" x2="940.00" y2="281.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="509.00" y="289.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ queue(...) : List&lt;QueueItem&gt;</text>
+<text x="509.00" y="312.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ review(id, req) : ReviewResult</text>
+<rect x="500.00" y="390.00" width="440.00" height="212.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="500.00" y1="438.00" x2="940.00" y2="438.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="720.00" y="408.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">StatsService</text>
+<text x="720.00" y="428.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="509.00" y="446.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<text x="509.00" y="469.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- reviewLogMapper : ReviewLogMapper</text>
+<text x="509.00" y="492.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- dailyStatMapper : DailyStatMapper</text>
+<line x1="500.00" y1="512.00" x2="940.00" y2="512.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="509.00" y="520.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ overview() : Overview</text>
+<text x="509.00" y="543.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ heatmap(int) : List</text>
+<text x="509.00" y="566.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ forecast(int) : List</text>
+<rect x="1050.00" y="90.00" width="400.00" height="189.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="1050.00" y1="138.00" x2="1450.00" y2="138.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1250.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">FsrsService</text>
+<text x="1250.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="1059.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- userMapper : SysUserMapper</text>
+<text x="1059.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- paramMapper : FsrsParamMapper</text>
+<text x="1059.00" y="192.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- objectMapper : ObjectMapper</text>
+<line x1="1050.00" y1="212.00" x2="1450.00" y2="212.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1059.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ scheduler() : FsrsScheduler</text>
+<text x="1059.00" y="243.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ requireCard(Card) : Card</text>
+<rect x="1050.00" y="400.00" width="380.00" height="120.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="1050.00" y1="448.00" x2="1430.00" y2="448.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1240.00" y="418.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">SettingsService</text>
+<text x="1240.00" y="438.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="1059.00" y="456.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- userMapper : SysUserMapper</text>
+<line x1="1050.00" y1="476.00" x2="1430.00" y2="476.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1059.00" y="484.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ user() : SysUser</text>
+<rect x="1600.00" y="90.00" width="380.00" height="120.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="1600.00" y1="138.00" x2="1980.00" y2="138.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1790.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">ReviewLogMapper</text>
+<text x="1790.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;interface&gt;&gt;</text>
+<text x="1609.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«interface» extends BaseMapper&lt;ReviewLog&gt;</text>
+<line x1="1600.00" y1="166.00" x2="1980.00" y2="166.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1609.00" y="174.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ insert(ReviewLog)</text>
+<rect x="1600.00" y="400.00" width="380.00" height="120.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="1600.00" y1="448.00" x2="1980.00" y2="448.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1790.00" y="418.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">DailyStatMapper</text>
+<text x="1790.00" y="438.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;interface&gt;&gt;</text>
+<text x="1609.00" y="456.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«interface» extends BaseMapper&lt;DailyStat&gt;</text>
+<line x1="1600.00" y1="476.00" x2="1980.00" y2="476.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1609.00" y="484.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ selectList(...)</text>
+<line x1="410.00" y1="180.00" x2="500.00" y2="180.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="410.00,180.00 410.00,188.00 424.00,180.00 410.00,172.00" fill="#1B2B3A" stroke="#33475B" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="444.18" y="162.03" width="21.64" height="15.95" fill="white"/>
+<text x="455.00" y="170.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">字段</text>
+<line x1="410.00" y1="470.00" x2="500.00" y2="470.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="410.00,470.00 410.00,478.00 424.00,470.00 410.00,462.00" fill="#1B2B3A" stroke="#33475B" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="444.18" y="452.02" width="21.64" height="15.95" fill="white"/>
+<text x="455.00" y="460.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">字段</text>
+<line x1="940.00" y1="300.00" x2="1050.00" y2="220.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1050.00,220.00 1045.88,227.94 1041.18,221.47" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="953.49" y="243.03" width="83.02" height="15.95" fill="white"/>
+<text x="995.00" y="251.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">FsrsService</text>
+<line x1="940.00" y1="350.00" x2="1050.00" y2="480.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1050.00,480.00 1041.78,476.48 1047.89,471.31" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="939.85" y="398.02" width="110.30" height="15.95" fill="white"/>
+<text x="995.00" y="406.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">SettingsService</text>
+<rect x="1360.44" y="321.30" width="179.12" height="17.40" fill="white"/>
+<text x="1450.00" y="330.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#6D7F93" text-anchor="middle" dominant-baseline="central">Mapper 字段见服务左侧；箭头从略避免交叉</text>
+<rect x="141.36" y="1370.58" width="717.28" height="18.85" fill="white"/>
+<text x="500.00" y="1380.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：截图中的 ReviewService 同时持有 CardMapper/ReviewLogMapper/DailyStatMapper；StatsService 只读聚合。</text>
+</svg>

@@ -47,3 +47,12 @@ docs-service/umi-ocr/
 docs-service/uploads/
 desktop/win/MemoryLab-new*.exe
 __pycache__/
+
+# local runtime backups / portable build artifacts
+backups/
+desktop/win/*.exe
+deep-tutor/data-writable/
+deep-tutor/clean-stale-launcher.ps1
+docs/SESSION_HANDOFF.md
+修复H2权限.cmd
+重建H2数据库.cmd

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1150" viewBox="0 0 1800 1150">
+<rect width="100%" height="100%" fill="white"/>
+<text x="900.00" y="40.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="26" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">AI 导师与知识库类图</text>
+<rect x="60.00" y="110.00" width="380.00" height="172.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="60.00" y1="156.00" x2="440.00" y2="156.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="250.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">TutorController</text>
+<text x="250.00" y="147.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;controller&gt;&gt;</text>
+<text x="70.00" y="164.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- tutorService : TutorService</text>
+<line x1="60.00" y1="185.00" x2="440.00" y2="185.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="70.00" y="194.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ chat(payload) : Result</text>
+<text x="70.00" y="219.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ figure(payload) : Result</text>
+<text x="70.00" y="244.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ rewrite(payload) : Result</text>
+<rect x="520.00" y="110.00" width="380.00" height="197.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="520.00" y1="156.00" x2="900.00" y2="156.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="710.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">TutorService</text>
+<text x="710.00" y="147.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="530.00" y="164.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- llmClient : LlmClient</text>
+<text x="530.00" y="189.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- knowledgeService : KnowledgeService</text>
+<line x1="520.00" y1="210.00" x2="900.00" y2="210.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="530.00" y="219.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ answer(question) : Answer</text>
+<text x="530.00" y="244.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ planFigure(text) : Figure</text>
+<text x="530.00" y="269.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ rewrite(text) : String</text>
+<rect x="1000.00" y="100.00" width="340.00" height="197.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="1000.00" y1="146.00" x2="1340.00" y2="146.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1170.00" y="118.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">LlmClient</text>
+<text x="1170.00" y="137.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;component&gt;&gt;</text>
+<text x="1010.00" y="154.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- baseUrl : String</text>
+<text x="1010.00" y="179.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- apiKey : String</text>
+<text x="1010.00" y="204.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- model : String</text>
+<line x1="1000.00" y1="225.00" x2="1340.00" y2="225.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1010.00" y="234.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ chat(messages) : String</text>
+<text x="1010.00" y="259.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ embed(text) : Vector</text>
+<rect x="1000.00" y="480.00" width="340.00" height="197.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="1000.00" y1="526.00" x2="1340.00" y2="526.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1170.00" y="498.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">KnowledgeBase</text>
+<text x="1170.00" y="517.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;entity&gt;&gt;</text>
+<text x="1010.00" y="534.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- name : String</text>
+<text x="1010.00" y="559.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- rawDir : Path</text>
+<text x="1010.00" y="584.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- provider : String</text>
+<line x1="1000.00" y1="605.00" x2="1340.00" y2="605.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1010.00" y="614.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ listFiles() : List&lt;File&gt;</text>
+<text x="1010.00" y="639.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ reindex() : void</text>
+<rect x="1000.00" y="840.00" width="340.00" height="197.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="1000.00" y1="886.00" x2="1340.00" y2="886.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1170.00" y="858.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">DocumentChunk</text>
+<text x="1170.00" y="877.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;index&gt;&gt;</text>
+<text x="1010.00" y="894.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- chunkId : Long</text>
+<text x="1010.00" y="919.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- kbName : String</text>
+<text x="1010.00" y="944.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- text : String</text>
+<text x="1010.00" y="969.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- vector : float[]</text>
+<line x1="1000.00" y1="990.00" x2="1340.00" y2="990.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1010.00" y="999.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ similarity(q) : double</text>
+<rect x="520.00" y="500.00" width="380.00" height="222.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="520.00" y1="546.00" x2="900.00" y2="546.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="710.00" y="518.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">TutorFigure</text>
+<text x="710.00" y="537.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;entity&gt;&gt;</text>
+<text x="530.00" y="554.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- id : Long</text>
+<text x="530.00" y="579.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- title : String</text>
+<text x="530.00" y="604.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- html : String</text>
+<text x="530.00" y="629.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">- sourceText : String</text>
+<line x1="520.00" y1="650.00" x2="900.00" y2="650.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="530.00" y="659.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ save() : void</text>
+<text x="530.00" y="684.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#26384A" text-anchor="start" dominant-baseline="central">+ render() : String</text>
+<line x1="440.00" y1="300.00" x2="520.00" y2="300.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round"/>
+<polygon points="520.00,300.00 511.00,304.50 511.00,295.50" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="467.94" y="280.57" width="24.12" height="18.85" fill="white"/>
+<text x="480.00" y="290.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">调用</text>
+<line x1="900.00" y1="300.00" x2="1000.00" y2="300.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round"/>
+<polygon points="1000.00,300.00 991.00,304.50 991.00,295.50" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="937.94" y="280.57" width="24.12" height="18.85" fill="white"/>
+<text x="950.00" y="290.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">请求</text>
+<line x1="1170.00" y1="440.00" x2="1170.00" y2="480.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round"/>
+<polygon points="1170.00,480.00 1165.50,471.00 1174.50,471.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1157.94" y="440.57" width="24.12" height="18.85" fill="white"/>
+<text x="1170.00" y="450.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">检索</text>
+<line x1="900.00" y1="580.00" x2="1000.00" y2="580.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round"/>
+<polygon points="1000.00,580.00 991.00,584.50 991.00,575.50" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="937.94" y="560.58" width="24.12" height="18.85" fill="white"/>
+<text x="950.00" y="570.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">存图</text>
+<line x1="1170.00" y1="820.00" x2="1170.00" y2="840.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round"/>
+<polygon points="1170.00,840.00 1165.50,831.00 1174.50,831.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1157.94" y="810.58" width="24.12" height="18.85" fill="white"/>
+<text x="1170.00" y="820.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">索引</text>
+</svg>

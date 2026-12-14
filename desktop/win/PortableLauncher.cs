@@ -1,8 +1,9 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.Compression;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -37,6 +38,14 @@ namespace MemoryLabPortable
                 {
                     PortableForm form = new PortableForm();
                     form.RunHeadlessUpdate(args[updateArg + 1]);
+                    form.Dispose();
+                    return;
+                }
+                int shutdownArg = Array.IndexOf(args, "--shutdown");
+                if (shutdownArg >= 0)
+                {
+                    PortableForm form = new PortableForm();
+                    form.StopAllForCli();
                     form.Dispose();
                     return;
                 }
@@ -198,13 +207,19 @@ namespace MemoryLabPortable
             FormClosing += OnFormClosing;
         }
 
+        public void StopAllForCli()
+        {
+            Log("shutdown requested from command line");
+            StopAll();
+        }
+
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
             if (closing) return;
             if (e.CloseReason == CloseReason.UserClosing)
             {
                 DialogResult answer = MessageBox.Show(
-                    "确定退出 MemoryLab？正在运行的服务会按顺序停止，H2 最后关闭。",
+                    "确定退出 MemoryLab？所有本地服务和进程会停止，端口会释放，SQLite 最后关闭。",
                     "MemoryLab",
                     MessageBoxButtons.YesNo,
                     MessageBoxIcon.Question,
@@ -283,7 +298,6 @@ namespace MemoryLabPortable
             string[] files =
             {
                 Path.Combine(baseDir, "runtime", "bin", "java.exe"),
-                Path.Combine(baseDir, "runtime", "h2.jar"),
                 Path.Combine(baseDir, "backend", "memory-app.jar"),
                 Path.Combine(baseDir, "docs-next", "MemoryLabDocs.exe"),
                 Path.Combine(baseDir, "nginx", "nginx.exe"),
@@ -307,29 +321,21 @@ namespace MemoryLabPortable
             string deepTutorDir = Path.Combine(baseDir, "deep-tutor");
             string deepTutorExe = Path.Combine(deepTutorDir, ".venv", "Scripts", "deeptutor.exe");
             bool needDeepTutor = !Up(DeepTutorHealth) && File.Exists(deepTutorExe);
-            string dbUrl = "jdbc:h2:tcp://127.0.0.1:19092/memory;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_ON_EXIT=FALSE";
+            string sqliteDb = Path.Combine(baseDir, "data", "sqlite", "memorylab.db");
 
-            // H2 embedded can fall back to a read-only file after an unclean
-            // JVM exit.  Keep a small local TCP server as the single writer so
-            // card imports and reviews stay writable.
+            // Portable mode uses a single-process SQLite file owned by the app.
+            // No separate H2 server process and no high-integrity DB file.
             if (needBackend)
             {
-                if (!PortOpen(19092))
-                {
-                    StartProcess("powershell.exe",
-                        "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"" +
-                        Path.Combine(baseDir, "start-h2.ps1") + "\"",
-                        baseDir,
-                        null);
-                    WaitPort(19092, 20000);
-                    Thread.Sleep(2000);
-                }
+                Directory.CreateDirectory(Path.Combine(baseDir, "data", "sqlite"));
                 backend = StartProcess(Path.Combine(baseDir, "runtime", "bin", "java.exe"),
                     "-Xms128m -Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Djava.io.tmpdir=\"" + Path.Combine(baseDir, "data", "tmp") +
                     "\" -jar \"" + Path.Combine(baseDir, "backend", "memory-app.jar") +
-                    "\" --spring.profiles.active=portable --server.port=18081 --spring.datasource.url=" + dbUrl,
+                    "\" --spring.profiles.active=sqlite --server.port=18081",
                     baseDir,
-                    new string[,] {
+                    new Dictionary<string, string>
+                    {
+                        { "SQLITE_DB", sqliteDb },
                         { "MEMORYLAB_DATA", Path.Combine(baseDir, "data", "db") }
                     });
                 ownBackend = true;
@@ -340,7 +346,7 @@ namespace MemoryLabPortable
                 docs = StartProcess(Path.Combine(baseDir, "docs-next", "MemoryLabDocs.exe"),
                     "",
                     Path.Combine(baseDir, "docs-next"),
-                    new string[,]
+                    new Dictionary<string, string>
                     {
                         { "DOCS_DATA_DIR", Path.Combine(baseDir, "data", "docs") },
                         { "DOCS_UPLOAD_FOLDER", Path.Combine(baseDir, "data", "docs", "uploads") },
@@ -370,7 +376,11 @@ namespace MemoryLabPortable
                 deepTutor = StartProcess("cmd.exe",
                     "/c \"" + deepTutorScript + "\"",
                     deepTutorDir,
-                    new string[,] { { "DEEPTUTOR_HOME", Path.Combine(baseDir, "data", "deeptutor") }, { "PATH", path } });
+                    new Dictionary<string, string>
+                    {
+                        { "DEEPTUTOR_HOME", Path.Combine(baseDir, "data", "deeptutor") },
+                        { "PATH", path }
+                    });
                 ownDeepTutor = true;
             }
 
@@ -609,7 +619,7 @@ namespace MemoryLabPortable
             }
         }
 
-        private Process StartProcess(string file, string args, string workDir, string[,] env)
+        private Process StartProcess(string file, string args, string workDir, IDictionary<string, string> env)
         {
             ProcessStartInfo info = new ProcessStartInfo();
             info.FileName = file;
@@ -619,9 +629,9 @@ namespace MemoryLabPortable
             info.CreateNoWindow = true;
             if (env != null)
             {
-                for (int i = 0; i < env.GetLength(0); i++)
+                foreach (KeyValuePair<string, string> pair in env)
                 {
-                    info.EnvironmentVariables[env[i, 0]] = env[i, 1];
+                    info.EnvironmentVariables[pair.Key] = pair.Value;
                 }
             }
             Process p = Process.Start(info);
@@ -765,11 +775,60 @@ namespace MemoryLabPortable
             return null;
         }
 
+        private string AppRoot()
+        {
+            string root = Path.GetFullPath(baseDir);
+            if (!root.EndsWith("\\")) root += "\\";
+            return root;
+        }
+
+        private bool IsAppPath(string path)
+        {
+            if (string.IsNullOrEmpty(path)) return false;
+            try { return Path.GetFullPath(path).StartsWith(AppRoot(), StringComparison.OrdinalIgnoreCase); }
+            catch { return false; }
+        }
+
+        private void KillAppServiceProcesses()
+        {
+            string[] names = { "python", "node", "java", "nginx", "memorylabdocs", "deeptutor" };
+            foreach (Process p in Process.GetProcesses())
+            {
+                if (p.Id == Process.GetCurrentProcess().Id) continue;
+                try
+                {
+                    string name = p.ProcessName.ToLowerInvariant();
+                    if (Array.IndexOf(names, name) < 0) continue;
+                    string path = p.MainModule.FileName;
+                    if (!IsAppPath(path)) continue;
+                    Kill(p);
+                }
+                catch { }
+            }
+        }
+
+        private void KillPortIfApp(int port)
+        {
+            int pid = PortPid(port);
+            if (pid <= 0 || pid == Process.GetCurrentProcess().Id) return;
+            try
+            {
+                using (Process p = Process.GetProcessById(pid))
+                {
+                    if (p.HasExited) return;
+                    bool ours = true;
+                    try { ours = IsAppPath(p.MainModule.FileName); } catch { ours = true; }
+                    if (ours) Kill(p);
+                }
+            }
+            catch { KillPort(port); }
+        }
+
         private void StopAll()
         {
-            // Let Spring close H2 cleanly. Killing the JVM directly can leave the
-            // H2 file in a read-only state on the next launch.
-            if (ownBackend)
+            Log("stopping all services and releasing ports");
+            // Let Spring close the SQLite handle cleanly before force-killing.
+            if (ownBackend || PortOpen(18081))
             {
                 try
                 {
@@ -784,51 +843,73 @@ namespace MemoryLabPortable
                 catch { }
             }
 
+            // Nginx: stop gracefully when possible, then fall back to process cleanup.
             try
             {
-                if (ownNginx)
+                string nginxDir = Path.Combine(baseDir, "nginx");
+                if (ownNginx || PortOpen(18082))
                 {
-                    string nginxDir = Path.Combine(baseDir, "nginx");
                     try
                     {
-                        ProcessStartInfo info = new ProcessStartInfo(Path.Combine(nginxDir, "nginx.exe"),
-                            "-p . -s stop");
+                        ProcessStartInfo info = new ProcessStartInfo(Path.Combine(nginxDir, "nginx.exe"), "-p . -s stop");
                         info.WorkingDirectory = nginxDir;
                         info.UseShellExecute = false;
                         info.CreateNoWindow = true;
-                        using (Process p = Process.Start(info))
-                        {
-                            if (p != null) p.WaitForExit(3000);
-                        }
+                        using (Process p = Process.Start(info)) { if (p != null) p.WaitForExit(3000); }
                     }
                     catch { }
                     Kill(nginx);
                 }
             }
             catch { }
-            if (ownDeepTutor)
+
+            // DeepTutor may have been started by an earlier instance. Always run
+            // its stop command with the production home, then kill leftovers.
+            if (ownDeepTutor || PortOpen(8001) || PortOpen(3782))
             {
                 try
                 {
-                    ProcessStartInfo info = new ProcessStartInfo("cmd.exe",
-                        "/c \"" + Path.Combine(baseDir, "deep-tutor", "stop-deeptutor.cmd") + "\"");
-                    info.WorkingDirectory = Path.Combine(baseDir, "deep-tutor");
-                    info.UseShellExecute = false;
-                    info.CreateNoWindow = true;
-                    using (Process p = Process.Start(info)) { if (p != null) p.WaitForExit(8000); }
+                    string stopScript = Path.Combine(baseDir, "deep-tutor", "stop-deeptutor.cmd");
+                    if (File.Exists(stopScript))
+                    {
+                        ProcessStartInfo info = new ProcessStartInfo("cmd.exe", "/c \"" + stopScript + "\"");
+                        info.WorkingDirectory = Path.Combine(baseDir, "deep-tutor");
+                        info.UseShellExecute = false;
+                        info.CreateNoWindow = true;
+                        info.EnvironmentVariables["DEEPTUTOR_HOME"] = Path.Combine(baseDir, "data", "deeptutor");
+                        using (Process p = Process.Start(info)) { if (p != null) p.WaitForExit(8000); }
+                    }
                 }
                 catch { }
                 Kill(deepTutor);
             }
+
             if (ownDocs) Kill(docs);
             if (ownBackend && backend != null && !backend.HasExited) Kill(backend);
 
-            // H2 is deliberately last: Spring must finish its shutdown before H2 closes.
+            // Legacy H2 process, if an old launcher left one behind.
             if (ownH2)
             {
-                Log("stopping H2 last");
+                Log("stopping legacy H2");
                 StopWithTimeout(h2, 10000);
             }
+
+            // The launcher may not own services from a previous run, and DeepTutor
+            // detaches python/node children. Clean every service process under this
+            // installation and every known service port, then verify release.
+            int[] ports = { 8001, 3782, 18081, 18082, 15002 };
+            for (int attempt = 0; attempt < 3; attempt++)
+            {
+                KillAppServiceProcesses();
+                foreach (int port in ports) KillPortIfApp(port);
+                Thread.Sleep(500);
+            }
+            foreach (int port in ports)
+            {
+                if (PortOpen(port)) Log("port still open after shutdown: " + port);
+            }
+            Log("all services stopped");
+
             ownNginx = ownDocs = ownBackend = ownDeepTutor = ownH2 = false;
         }
 

@@ -194,9 +194,15 @@ public class MethodLabService {
         Set<Long> used = new HashSet<>();
         Set<Long> dropped = new HashSet<>();
         List<Long> keep = new ArrayList<>();
+        List<Long> planIds = recent.stream().map(WeeklyPlan::getId).toList();
+        Map<Long, List<WeeklyPlanItem>> itemsByPlan = planIds.isEmpty()
+                ? Map.of()
+                : itemMapper.selectList(new LambdaQueryWrapper<WeeklyPlanItem>()
+                        .in(WeeklyPlanItem::getPlanId, planIds))
+                .stream()
+                .collect(Collectors.groupingBy(WeeklyPlanItem::getPlanId));
         for (WeeklyPlan p : recent) {
-            for (WeeklyPlanItem item : itemMapper.selectList(new LambdaQueryWrapper<WeeklyPlanItem>()
-                    .eq(WeeklyPlanItem::getPlanId, p.getId()))) {
+            for (WeeklyPlanItem item : itemsByPlan.getOrDefault(p.getId(), List.of())) {
                 if (item.getMethodId() == null) {
                     continue;
                 }
@@ -212,8 +218,10 @@ public class MethodLabService {
         }
 
         List<MethodDtos.PlanItemRequest> out = new ArrayList<>();
+        Set<Long> selected = new HashSet<>();
         for (Long id : keep) {
-            if (out.size() < 3 && out.stream().noneMatch(i -> id.equals(i.methodId()))) {
+            if (out.size() >= 3) break;
+            if (selected.add(id)) {
                 out.add(new MethodDtos.PlanItemRequest(id, null, 5));
             }
         }
@@ -224,20 +232,17 @@ public class MethodLabService {
                 .stream()
                 .sorted(Comparator.comparingInt(m -> evidenceRank(m.getEvidenceLevel())))
                 .toList();
-        for (LearningMethod m : active) {
-            if (out.size() >= 3) {
-                break;
-            }
-            if (!used.contains(m.getId()) && !dropped.contains(m.getId())
-                    && out.stream().noneMatch(i -> m.getId().equals(i.methodId()))) {
-                out.add(new MethodDtos.PlanItemRequest(m.getId(), null, 5));
-            }
-        }
-        for (LearningMethod m : active) {
-            if (out.size() >= 3) {
-                break;
-            }
-            if (out.stream().noneMatch(i -> m.getId().equals(i.methodId()))) {
+
+        // Prefer unused methods, then fall back to any active method. The stable
+        // sort keeps evidence rank within each group and removes the duplicated
+        // second pass that the old code used.
+        List<LearningMethod> ordered = new ArrayList<>(active);
+        ordered.sort(Comparator.comparingInt(
+                m -> used.contains(m.getId()) || dropped.contains(m.getId()) ? 1 : 0));
+
+        for (LearningMethod m : ordered) {
+            if (out.size() >= 3) break;
+            if (selected.add(m.getId())) {
                 out.add(new MethodDtos.PlanItemRequest(m.getId(), null, 5));
             }
         }
@@ -280,7 +285,11 @@ public class MethodLabService {
     private Double avgOf(Long itemId) {
         List<MethodLog> logs = logMapper.selectList(new LambdaQueryWrapper<MethodLog>()
                 .eq(MethodLog::getItemId, itemId));
-        if (logs.isEmpty()) {
+        return averageScore(logs);
+    }
+
+    private static Double averageScore(List<MethodLog> logs) {
+        if (logs == null || logs.isEmpty()) {
             return null;
         }
         double avg = logs.stream().mapToInt(MethodLog::getScore).average().orElse(0);
@@ -291,15 +300,33 @@ public class MethodLabService {
         List<WeeklyPlanItem> items = itemMapper.selectList(new LambdaQueryWrapper<WeeklyPlanItem>()
                 .eq(WeeklyPlanItem::getPlanId, plan.getId())
                 .orderByAsc(WeeklyPlanItem::getId));
+        List<Long> itemIds = items.stream().map(WeeklyPlanItem::getId).toList();
+        List<MethodLog> allLogs = itemIds.isEmpty()
+                ? List.of()
+                : logMapper.selectList(new LambdaQueryWrapper<MethodLog>()
+                        .in(MethodLog::getItemId, itemIds)
+                        .orderByAsc(MethodLog::getItemId)
+                        .orderByAsc(MethodLog::getLogDate));
+        Map<Long, List<MethodLog>> logsByItem = allLogs.stream()
+                .collect(Collectors.groupingBy(MethodLog::getItemId));
+        Set<Long> methodIds = items.stream()
+                .map(WeeklyPlanItem::getMethodId)
+                .filter(java.util.Objects::nonNull)
+                .collect(Collectors.toSet());
+        Map<Long, LearningMethod> methods = methodIds.isEmpty()
+                ? Map.of()
+                : methodMapper.selectList(new LambdaQueryWrapper<LearningMethod>()
+                        .in(LearningMethod::getId, methodIds))
+                .stream()
+                .collect(Collectors.toMap(LearningMethod::getId, Function.identity()));
+
         LocalDate today = LocalDate.now();
         List<MethodViews.PlanItemView> itemViews = new ArrayList<>();
         Set<LocalDate> allDays = new HashSet<>();
         double sum = 0;
         int n = 0;
         for (WeeklyPlanItem item : items) {
-            List<MethodLog> logs = logMapper.selectList(new LambdaQueryWrapper<MethodLog>()
-                    .eq(MethodLog::getItemId, item.getId())
-                    .orderByAsc(MethodLog::getLogDate));
+            List<MethodLog> logs = logsByItem.getOrDefault(item.getId(), List.of());
             List<MethodViews.LogView> logViews = new ArrayList<>();
             Integer todayScore = null;
             for (MethodLog log : logs) {
@@ -310,13 +337,13 @@ public class MethodLabService {
                     todayScore = log.getScore();
                 }
             }
-            LearningMethod method = item.getMethodId() == null ? null : methodMapper.selectById(item.getMethodId());
+            LearningMethod method = item.getMethodId() == null ? null : methods.get(item.getMethodId());
             String name = method != null ? method.getName()
                     : (item.getCustomName() == null ? "未命名方法" : item.getCustomName());
             String category = method == null ? "other" : method.getCategory();
             String desc = method == null ? null : method.getDescription();
             String evidence = method == null ? "MEDIUM" : method.getEvidenceLevel();
-            Double avg = item.getAvgScore() != null ? item.getAvgScore() : avgOf(item.getId());
+            Double avg = item.getAvgScore() != null ? item.getAvgScore() : averageScore(logs);
             if (avg != null) {
                 sum += avg;
                 n++;

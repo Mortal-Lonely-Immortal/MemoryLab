@@ -36,6 +36,7 @@ public class DocxImporter {
     private static final Pattern TEXTBOOK = Pattern.compile("^教材\\d+");
     private static final Pattern CHAPTER_IN_TEXT = Pattern.compile("第\\s*(\\d+)\\s*章");
     private static final Pattern CHAPTER_HEADING = Pattern.compile("^第\\s*(\\d+)\\s*章");
+    private static final Pattern NAVIGATION = Pattern.compile("^第 \\d+ 章[\\s　].{0,40}$");
 
     public List<ParsedNote> parse(InputStream in) throws Exception {
         try (XWPFDocument doc = new XWPFDocument(in)) {
@@ -195,7 +196,7 @@ public class DocxImporter {
         if (t.startsWith("附录")) {
             return "A";
         }
-        if (t.matches("^A[.．].*")) {
+        if (t.startsWith("A.") || t.startsWith("A．")) {
             return "A";
         }
         return null;

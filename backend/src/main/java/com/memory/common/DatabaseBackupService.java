@@ -16,8 +16,8 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Creates a consistent H2 backup with BACKUP TO before migrations/imports.
- * BACKUP TO is safe while the database is open; copying the .mv.db file is not.
+ * Creates a consistent database backup before migrations/imports.
+ * H2 uses BACKUP TO; SQLite uses VACUUM INTO. Both are safe while open.
  */
 @Slf4j
 @Service
@@ -31,23 +31,33 @@ public class DatabaseBackupService {
     private final DataSource dataSource;
 
     public Path backup(String reason) {
+        String product;
         try (var connection = dataSource.getConnection()) {
-            String product = connection.getMetaData().getDatabaseProductName();
-            if (!"H2".equalsIgnoreCase(product)) {
-                log.info("H2 backup skipped for database product {}", product);
-                return null;
-            }
+            product = connection.getMetaData().getDatabaseProductName();
         } catch (Exception e) {
             throw new IllegalStateException("无法检测数据库类型：" + e.getMessage(), e);
+        }
+        boolean h2 = "H2".equalsIgnoreCase(product);
+        boolean sqlite = product != null && product.toLowerCase().contains("sqlite");
+        if (!h2 && !sqlite) {
+            log.info("backup skipped for database product {}", product);
+            return null;
         }
         try {
             Path dir = Paths.get("data", "backups").toAbsolutePath().normalize();
             Files.createDirectories(dir);
             String safeReason = reason == null ? "manual" : reason.replaceAll("[^a-zA-Z0-9_-]", "_");
-            Path file = dir.resolve("memory-" + LocalDateTime.now().format(TS) + "-" + safeReason + ".zip");
+            Path file = dir.resolve("memory-" + LocalDateTime.now().format(TS) + "-" + safeReason
+                    + (sqlite ? ".db" : ".zip"));
             String sqlPath = file.toString().replace('\\', '/').replace("'", "''");
-            jdbc.execute("BACKUP TO '" + sqlPath + "'");
-            log.info("H2 backup created: {}", file);
+            if (sqlite) {
+                Files.deleteIfExists(file);
+                jdbc.execute("VACUUM INTO '" + sqlPath + "'");
+                log.info("SQLite backup created: {}", file);
+            } else {
+                jdbc.execute("BACKUP TO '" + sqlPath + "'");
+                log.info("H2 backup created: {}", file);
+            }
             prune(dir);
             return file;
         } catch (IOException e) {
@@ -66,7 +76,7 @@ public class DatabaseBackupService {
                 Files.deleteIfExists(files.get(i));
             }
         } catch (IOException e) {
-            log.warn("prune old H2 backups failed: {}", e.getMessage());
+            log.warn("prune old backups failed: {}", e.getMessage());
         }
     }
 }

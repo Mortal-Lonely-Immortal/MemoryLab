@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<rect width="100%" height="100%" fill="white"/>
+<rect x="24.00" y="24.00" width="1552.00" height="952.00" fill="#F7F9FC" stroke="#B7C3CF" stroke-width="1.2"/>
+<rect x="24.00" y="24.00" width="1552.00" height="64.00" fill="#10243B" stroke="#10243B" stroke-width="0"/>
+<text x="52.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="22" fill="white" text-anchor="start" dominant-baseline="central" font-weight="bold">Memory Lab</text>
+<text x="360.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#9FB4C8" text-anchor="middle" dominant-baseline="central">REVIEW</text>
+<text x="470.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#9FB4C8" text-anchor="middle" dominant-baseline="central">CARDS</text>
+<text x="570.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#9FB4C8" text-anchor="middle" dominant-baseline="central">STATS</text>
+<text x="670.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#9FB4C8" text-anchor="middle" dominant-baseline="central">LAB</text>
+<text x="760.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#9FB4C8" text-anchor="middle" dominant-baseline="central">LIBRARY</text>
+<text x="1548.00" y="56.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="white" text-anchor="end" dominant-baseline="central" font-weight="bold">LIBRARY · 知识库与资料</text>
+<rect x="45.00" y="112.00" width="900.00" height="760.00" fill="white" stroke="#C9D6E3" stroke-width="1.2"/>
+<text x="61.00" y="136.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="('#FDF1DC', '#A9762A', '#6B4410')" text-anchor="start" dominant-baseline="central" font-weight="bold">知识库列表</text>
+<rect x="65.00" y="150.00" width="150.00" height="36.00" rx="7" ry="7" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="140.00" y="168.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">+ 新建知识库</text>
+<rect x="230.00" y="150.00" width="130.00" height="36.00" rx="7" ry="7" fill="#F7FAFD" stroke="#8FA6BC" stroke-width="1.2"/>
+<text x="295.00" y="168.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#8FA6BC" text-anchor="middle" dominant-baseline="central" font-weight="bold">刷新</text>
+<rect x="65.00" y="215.00" width="860.00" height="74.00" fill="#F7FAFD" stroke="#D6E2EF" stroke-width="1"/>
+<text x="85.00" y="240.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="#1B2B3A" text-anchor="start" dominant-baseline="central">Memory Lab 概念库</text>
+<text x="85.00" y="265.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">4 files · llamaindex</text>
+<rect x="600.00" y="233.00" width="140.00" height="36.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="670.00" y="251.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER 文件夹</text>
+<rect x="750.00" y="233.00" width="150.00" height="36.00" rx="7" ry="7" fill="#F7FAFD" stroke="#8FA6BC" stroke-width="1.2"/>
+<text x="825.00" y="251.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#8FA6BC" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN 详情</text>
+<rect x="65.00" y="305.00" width="860.00" height="74.00" fill="#F7FAFD" stroke="#D6E2EF" stroke-width="1"/>
+<text x="85.00" y="330.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="#1B2B3A" text-anchor="start" dominant-baseline="central">操作系统</text>
+<text x="85.00" y="355.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">12 files · llamaindex</text>
+<rect x="600.00" y="323.00" width="140.00" height="36.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="670.00" y="341.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER 文件夹</text>
+<rect x="750.00" y="323.00" width="150.00" height="36.00" rx="7" ry="7" fill="#F7FAFD" stroke="#8FA6BC" stroke-width="1.2"/>
+<text x="825.00" y="341.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#8FA6BC" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN 详情</text>
+<rect x="65.00" y="395.00" width="860.00" height="74.00" fill="#F7FAFD" stroke="#D6E2EF" stroke-width="1"/>
+<text x="85.00" y="420.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="#1B2B3A" text-anchor="start" dominant-baseline="central">计算机网络</text>
+<text x="85.00" y="445.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">8 files · llamaindex</text>
+<rect x="600.00" y="413.00" width="140.00" height="36.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="670.00" y="431.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER 文件夹</text>
+<rect x="750.00" y="413.00" width="150.00" height="36.00" rx="7" ry="7" fill="#F7FAFD" stroke="#8FA6BC" stroke-width="1.2"/>
+<text x="825.00" y="431.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#8FA6BC" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN 详情</text>
+<rect x="65.00" y="485.00" width="860.00" height="74.00" fill="#F7FAFD" stroke="#D6E2EF" stroke-width="1"/>
+<text x="85.00" y="510.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="#1B2B3A" text-anchor="start" dominant-baseline="central">深度学习</text>
+<text x="85.00" y="535.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">6 files · llamaindex</text>
+<rect x="600.00" y="503.00" width="140.00" height="36.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="670.00" y="521.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER 文件夹</text>
+<rect x="750.00" y="503.00" width="150.00" height="36.00" rx="7" ry="7" fill="#F7FAFD" stroke="#8FA6BC" stroke-width="1.2"/>
+<text x="825.00" y="521.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#8FA6BC" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN 详情</text>
+<rect x="970.00" y="112.00" width="585.00" height="760.00" fill="white" stroke="#C9D6E3" stroke-width="1.2"/>
+<text x="986.00" y="136.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="('#EDF3F0', '#3F7A5E', '#1E4A2E')" text-anchor="start" dominant-baseline="central" font-weight="bold">详情 / 上传</text>
+<text x="990.00" y="170.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="20" fill="#1B2B3A" text-anchor="start" dominant-baseline="central">Memory Lab 概念库</text>
+<text x="990.00" y="205.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">4 个文档 · 索引 ready</text>
+<rect x="990.00" y="235.00" width="150.00" height="36.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1065.00" y="253.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN FOLDER</text>
+<rect x="1155.00" y="235.00" width="120.00" height="36.00" rx="7" ry="7" fill="#EAF9F1" stroke="#2E7D32" stroke-width="1.2"/>
+<text x="1215.00" y="253.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E7D32" text-anchor="middle" dominant-baseline="central" font-weight="bold">UPLOAD</text>
+<line x1="990.00" y1="290.00" x2="1535.00" y2="290.00" stroke="#DCE6F0" stroke-width="1" stroke-linecap="round"/>
+<text x="990.00" y="320.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">concept-1795.md</text>
+<rect x="1280.00" y="302.00" width="80.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1320.00" y="317.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN</text>
+<rect x="1370.00" y="302.00" width="90.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#5D6D7E" stroke-width="1.2"/>
+<text x="1415.00" y="317.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER</text>
+<text x="990.00" y="382.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">concept-1796.md</text>
+<rect x="1280.00" y="364.00" width="80.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1320.00" y="379.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN</text>
+<rect x="1370.00" y="364.00" width="90.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#5D6D7E" stroke-width="1.2"/>
+<text x="1415.00" y="379.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER</text>
+<text x="990.00" y="444.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">concept-1797.md</text>
+<rect x="1280.00" y="426.00" width="80.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1320.00" y="441.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN</text>
+<rect x="1370.00" y="426.00" width="90.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#5D6D7E" stroke-width="1.2"/>
+<text x="1415.00" y="441.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER</text>
+<text x="990.00" y="506.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">concept-1798.md</text>
+<rect x="1280.00" y="488.00" width="80.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1320.00" y="503.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">OPEN</text>
+<rect x="1370.00" y="488.00" width="90.00" height="30.00" rx="7" ry="7" fill="#FFFFFF" stroke="#5D6D7E" stroke-width="1.2"/>
+<text x="1415.00" y="503.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central" font-weight="bold">FOLDER</text>
+<rect x="990.00" y="620.00" width="545.00" height="180.00" rx="8" ry="8" fill="#F7FAFD" stroke="#D6E2EF" stroke-width="1.0"/>
+<text x="1010.00" y="655.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="15" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">上传区：PDF / Word / PPT / Markdown</text>
+<text x="1010.00" y="690.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="start" dominant-baseline="central">拖拽文件到这里，或点击 UPLOAD 选择文件。</text>
+<rect x="1010.00" y="735.00" width="180.00" height="40.00" rx="7" ry="7" fill="#EAF4FF" stroke="#2E5E8C" stroke-width="1.2"/>
+<text x="1100.00" y="755.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central" font-weight="bold">选择文件</text>
+</svg>

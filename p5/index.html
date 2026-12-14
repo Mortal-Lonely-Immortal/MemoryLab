@@ -6,8 +6,8 @@
 <title>记忆实验室 · P5</title>
 <meta name="description" content="AI 学习辅助系统">
 <meta name="theme-color" content="#0d1718">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,30 2,30' fill='%233f9d95'/></svg>">
-<script>try{document.documentElement.dataset.theme=localStorage.getItem("memoryLabTheme")||"black"}catch(e){}</script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,30 2,30' fill='%234772b3'/></svg>">
+<script>try{if(!localStorage.getItem("memoryLabThemeArachneMigrated20261214")){localStorage.setItem("memoryLabTheme","arachne");localStorage.setItem("memoryLabThemeArachneMigrated20261214","1")}document.documentElement.dataset.theme=localStorage.getItem("memoryLabTheme")||"arachne"}catch(e){document.documentElement.dataset.theme="arachne"}</script>
 <script>document.documentElement.classList.add("ui-refresh")</script>
 <style>
 /* ================================================================
@@ -2546,10 +2546,9 @@ html[data-theme="white"] .logo-flip:hover .logo-flip-inner { transform: rotateY(
 </style>
 <link rel="stylesheet" href="teach.css?v=20261126a">
 <link rel="stylesheet" href="archive3d.css?v=8">
-<link rel="stylesheet" href="deeptutor.css?v=20261202a">
+<link rel="stylesheet" href="deeptutor.css?v=20261210i">
 <link rel="stylesheet" href="vendor/katex/katex.min.css?v=20261203a">
 <link rel="stylesheet" href="deeptutor_selection.css?v=20261203a">
-<link rel="modulepreload" href="./archive3d.bundle.js?v=24">
 <style id="review-layout-override">
 /* REVIEW：题卡是视觉中心，操作退到边缘 */
 .review-wrap {
@@ -2755,6 +2754,7 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 
 </style>
 <link rel="stylesheet" href="ui-refresh.css">
+<link rel="stylesheet" href="arachne.css?v=20261214e">
 </head>
 <body>
 
@@ -2827,12 +2827,10 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 <main class="main" id="main-content"></main>
 <button class="tutor-bubble" onclick="openTutorWindow()" title="AI 导师浮窗（可置顶）"><b>T</b><span>导师</span></button>
 
-<script src="/vendor/echarts.min.js"></script>
 <script src="teach.js?v=20261126a"></script>
-<script src="mermaid.min.js?v=10.9.5"></script>
 <script src="vendor/katex/katex.min.js?v=20261203a"></script>
 <script src="vendor/katex/contrib/auto-render.min.js?v=20261203a"></script>
-<script src="deeptutor.js?v=20261204a"></script>
+<script src="deeptutor.js?v=20261214c"></script>
 <script>
 /* ================================================================
  * DeepTutor — P5 Pentagram UI (r/R=0.45饱满比例, 3层结构)
@@ -3607,7 +3605,7 @@ async function renderSettings(main) {
         '<button class="btn btn-primary" onclick="saveReviewSettings()">SAVE REVIEW 保存复习参数</button>' +
       '</div>' +
       '<div class="p5-card"><div class="p5-card-header">ABOUT 关于</div>' +
-        '<p style="font-size:12px;color:var(--text-dim);line-height:1.8;">记忆实验室 — 记忆卡 + 教材翻译 + AI 导师.<br>教材处理管线来自 DeepTutor；界面支持黑色 P5 / 白色 P3 双主题。</p>' +
+        '<p style="font-size:12px;color:var(--text-dim);line-height:1.8;">记忆实验室 — 记忆卡 + 教材翻译 + AI 导师.<br>教材处理管线来自 DeepTutor；界面支持 ARACHNE 工作台 / 黑色 P5 / 白色 P3 三主题。</p>' +
         '<div class="calling-card-embed" id="about-calling-card"></div>' +
         '<button class="btn btn-sm" style="margin-top:10px;" onclick="replayP3Intro()">REPLAY INTRO 重播开场</button>' +
       '</div></div>' +
@@ -4440,7 +4438,10 @@ function showCardsList() {
 function closeCardsArchive() { showCardsList(); }
 
 async function openArchive3D() {
-  if (!window.Archive3D) { showToast('3D 模块还在加载，请稍后重试', 'info'); return; }
+  if (!window.Archive3D) {
+    showToast('正在加载 3D 模块…', 'info');
+    try { await ensureArchive3D(); } catch (e) { showToast(e.message, 'error'); return; }
+  }
   if (window.__archive3dPreload) { try { await window.__archive3dPreload; } catch (e) {} }
   var archive = $('#cards-archive');
   var list = $('#cards-list');
@@ -4587,7 +4588,8 @@ async function renderStats(main) {
         '</div></div>' +
       '</div>';
     initPersona();
-    redrawStatsCharts();
+    try { await ensureECharts(); } catch (e) { showToast(e.message, 'error'); }
+    if (window.echarts) redrawStatsCharts();
   } catch (e) {
     main.innerHTML = '<div class="error-state">' + escapeHtml(e.message) + '</div>';
   }
@@ -4598,6 +4600,48 @@ var statsChart = null;
 var heatChart = null;
 var forecastChart = null;
 var stateChart = null;
+var _echartsPromise = null;
+var _archive3dPromise = null;
+
+function ensureECharts() {
+  if (window.echarts) return Promise.resolve(window.echarts);
+  if (_echartsPromise) return _echartsPromise;
+  _echartsPromise = new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.src = '/vendor/echarts.min.js';
+    script.async = true;
+    script.onload = function () {
+      if (window.echarts) resolve(window.echarts);
+      else reject(new Error('ECharts 初始化失败'));
+    };
+    script.onerror = function () {
+      _echartsPromise = null;
+      reject(new Error('ECharts 加载失败'));
+    };
+    document.head.appendChild(script);
+  });
+  return _echartsPromise;
+}
+
+function ensureArchive3D() {
+  if (window.Archive3D) return Promise.resolve(window.Archive3D);
+  if (_archive3dPromise) return _archive3dPromise;
+  _archive3dPromise = new Promise(function (resolve, reject) {
+    var script = document.createElement('script');
+    script.type = 'module';
+    script.src = './archive3d.bundle.js?v=24';
+    script.onload = function () {
+      if (window.Archive3D) resolve(window.Archive3D);
+      else reject(new Error('3D 模块初始化失败'));
+    };
+    script.onerror = function () {
+      _archive3dPromise = null;
+      reject(new Error('3D 模块加载失败'));
+    };
+    document.head.appendChild(script);
+  });
+  return _archive3dPromise;
+}
 
 function statsTheme() {
   var white = document.documentElement.getAttribute('data-theme') === 'white';
@@ -4839,7 +4883,8 @@ async function renderMethodLab(main) {
         '</div>';
       }).join('') + '</div></div>' +
       '<div class="p5-card"><div class="p5-card-header">WEEK RADAR 本周方法对比</div><div id="method-radar" class="chart-box" style="height:320px;"></div></div>';
-    drawMethodRadar();
+    try { await ensureECharts(); } catch (e) { showToast(e.message, 'error'); }
+    if (window.echarts) drawMethodRadar();
   } catch (e) {
     main.innerHTML = '<div class="error-state">' + escapeHtml(e.message) + '</div>';
   }
@@ -5426,14 +5471,14 @@ function applyTheme(theme, persist) {
   }
   var btn = $('#theme-toggle');
   if (btn) {
-    btn.textContent = theme === 'white' ? 'BLACK 黑' : 'WHITE 白';
-    btn.title = theme === 'white' ? '切回黑色 P5' : '切换到白色 P3';
+    btn.textContent = theme === 'arachne' ? 'WHITE 白' : (theme === 'white' ? 'BLACK 黑' : 'ARACHNE 工作台');
+    btn.title = theme === 'arachne' ? '切换到白色 P3' : (theme === 'white' ? '切换到黑色 P5' : '切换到 Arachne 工作台');
   }
-  document.title = theme === 'white' ? '记忆实验室 · P3' : '记忆实验室 · P5';
+  document.title = theme === 'arachne' ? '记忆实验室 · ARACHNE' : (theme === 'white' ? '记忆实验室 · P3' : '记忆实验室 · P5');
   var ver = document.querySelector('.nav-ver');
-  if (ver) ver.innerHTML = theme === 'white' ? 'P3<b>·</b>V1.0.14' : 'P5<b>·</b>V1.0.14';
+  if (ver) ver.innerHTML = theme === 'arachne' ? 'ARACHNE<b>·</b>P5' : (theme === 'white' ? 'P3<b>·</b>V1.0.14' : 'P5<b>·</b>V1.0.14');
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === 'white' ? '#eef5f9' : '#0d1718';
+  if (meta) meta.content = theme === 'arachne' ? '#24262b' : (theme === 'white' ? '#eef5f9' : '#0d1718');
   if (document.getElementById('persona-chart') && typeof initPersona === 'function') initPersona();
   if (statsChart && _lastStatsData) redrawStatsCharts();
   if (methodChart && methodState.plan) drawMethodRadar();
@@ -5445,7 +5490,8 @@ function applyTheme(theme, persist) {
   }
 }
 function toggleTheme() {
-  var now = document.documentElement.getAttribute('data-theme') === 'white' ? 'black' : 'white';
+  var current = document.documentElement.getAttribute('data-theme') || 'arachne';
+  var now = current === 'arachne' ? 'white' : (current === 'white' ? 'black' : 'arachne');
   var logo = document.getElementById('theme-logo');
   if (logo) {
     logo.classList.add('is-switching');
@@ -5457,7 +5503,7 @@ function toggleTheme() {
 // ================================================================
 // Init
 // ================================================================
-applyTheme(localStorage.getItem('memoryLabTheme') || 'black', false);
+applyTheme(localStorage.getItem('memoryLabTheme') || 'arachne', false);
 
 /* Theme-specific opening films */
 
@@ -5590,7 +5636,6 @@ window.addEventListener('beforeunload', function() {
   }
 });
 </script>
-<script type="module" src="./archive3d.bundle.js?v=24"></script>
 <script>
 /* 专注模式：纸色从按钮位置铺开；再点退出 */
 (function () {
@@ -5624,32 +5669,6 @@ window.addEventListener('beforeunload', function() {
   };
 })();
 </script>
-<script>
-(function () {
-  var shown = false;
-  function showDbReadOnly() {
-    if (shown || document.getElementById('ml-db-readonly-banner')) return;
-    shown = true;
-    var el = document.createElement('div');
-    el.id = 'ml-db-readonly-banner';
-    el.textContent = '数据库只读，请恢复备份';
-    el.setAttribute('role', 'alert');
-    el.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:2147483647;background:#b00020;color:#fff;padding:12px 18px;text-align:center;font:700 14px/1.5 system-ui,-apple-system,"Microsoft YaHei",sans-serif;letter-spacing:.02em;box-shadow:0 2px 8px rgba(0,0,0,.25);';
-    document.body.appendChild(el);
-  }
-  async function checkDb() {
-    try {
-      var r = await fetch('/api/v1/system/db-status', { cache: 'no-store' });
-      if (!r.ok) return;
-      var j = await r.json();
-      if (j && j.data && j.data.readOnly) showDbReadOnly();
-    } catch (e) {}
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkDb);
-  else checkDb();
-  setTimeout(checkDb, 1500);
-  setInterval(checkDb, 10000);
-})();
-</script>
+<!-- db-status probing removed: packaged backend predates this endpoint -->
 </body>
 </html>

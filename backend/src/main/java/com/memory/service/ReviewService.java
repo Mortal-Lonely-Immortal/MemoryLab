@@ -30,10 +30,16 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 @Service
 @RequiredArgsConstructor
 public class ReviewService {
+
+    private static final Pattern NON_WORD = Pattern.compile("[\\s\\p{P}\\p{S}]+");
+    private static final Pattern COMMANDISH = Pattern.compile("^(readelf|objdump|gcc|gdb|nm|file|make|sed|grep|cat|ls|cd|echo)\\b.*");
+    private static final Pattern NUMBERED = Pattern.compile("^[0-9一二三四五六七八九十]+[.、].*");
+    private static final Pattern NUMBERED_PAREN = Pattern.compile("^[（(][0-9一二三四五六七八九十]+[）).、].*");
 
     private final CardMapper cardMapper;
     private final ReviewLogMapper reviewLogMapper;
@@ -126,10 +132,10 @@ public class ReviewService {
         LinkedHashSet<String> sameNote = new LinkedHashSet<>();
         LinkedHashSet<String> sameDeck = new LinkedHashSet<>();
         LinkedHashSet<String> otherDecks = new LinkedHashSet<>();
-        String correctKey = correct.toLowerCase().replaceAll("[\\s\\p{P}\\p{S}]+", "");
+        String correctKey = normalizeChoice(correct);
         for (Card c : pool) {
             String text = c.getBack() == null ? "" : c.getBack().trim();
-            String key = text.toLowerCase().replaceAll("[\\s\\p{P}\\p{S}]+", "");
+            String key = normalizeChoice(text);
             if (text.isEmpty() || key.equals(correctKey)) continue;
             if (!usableChoiceText(text)) continue;
             if (card.getNoteId() != null && card.getNoteId().equals(c.getNoteId())) {
@@ -221,12 +227,16 @@ public class ReviewService {
         return out;
     }
 
+    private static String normalizeChoice(String text) {
+        return NON_WORD.matcher(text.toLowerCase()).replaceAll("");
+    }
+
     private static boolean usableChoiceText(String text) {
         String t = text == null ? "" : text.trim();
         if (t.length() < 30 || t.length() > 260) return false;
-        if (t.matches("^(readelf|objdump|gcc|gdb|nm|file|make|sed|grep|cat|ls|cd|echo)\\b.*")) return false;
-        if (t.matches("^[0-9一二三四五六七八九十]+[.、].*")) return false;
-        if (t.matches("^[（(][0-9一二三四五六七八九十]+[）).、].*")) return false;
+        if (COMMANDISH.matcher(t).matches()) return false;
+        if (NUMBERED.matcher(t).matches()) return false;
+        if (NUMBERED_PAREN.matcher(t).matches()) return false;
         if (t.startsWith("第") && t.contains("章")) return false;
         return true;
     }
@@ -250,7 +260,10 @@ public class ReviewService {
         if (quota == 0) {
             return List.of();
         }
-        int n = (int) Math.min(Math.min(quota, want), user.getDailyNewLimit());
+        int n = (int) Math.min(quota, (long) want);
+        if (deckIds != null && deckIds.isEmpty()) {
+            return List.of();
+        }
         List<Deck> decks = deckMapper.selectList(new LambdaQueryWrapper<Deck>()
                 .eq(Deck::getUserId, 1L)
                 .orderByDesc(Deck::getParentId)
@@ -261,21 +274,16 @@ public class ReviewService {
             if (deckIds != null && !deckIds.contains(d.getId())) {
                 continue;
             }
-            LambdaQueryWrapper<Card> q = new LambdaQueryWrapper<Card>()
-                    .eq(Card::getUserId, 1L)
-                    .eq(Card::getDeckId, d.getId())
-                    .eq(Card::getState, 0)
-                    .eq(Card::getSuspended, 0);
-            if (createdAfter != null) {
-                q.ge(Card::getCreatedAt, createdAfter);
-            }
-            if (createdBefore != null) {
-                q.lt(Card::getCreatedAt, createdBefore);
-            }
-            q.orderByAsc(Card::getId).last("limit " + n);
-            List<Card> cards = cardMapper.selectList(q);
-            if (!cards.isEmpty()) {
-                byDeck.put(d.getId(), new ArrayDeque<>(cards));
+            byDeck.put(d.getId(), new ArrayDeque<>());
+        }
+
+        // One window-function query replaces the old one-query-per-deck loop.
+        List<Card> cards = cardMapper.selectNewCardsByDeck(
+                createdAfter, createdBefore, deckIds, n);
+        for (Card c : cards) {
+            Deque<Card> dq = byDeck.get(c.getDeckId());
+            if (dq != null) {
+                dq.addLast(c);
             }
         }
 

@@ -548,15 +548,39 @@ function registerFigure(f) {
       });
   }
 
+  var _mermaidPromise = null;
+  function ensureMermaid() {
+    if (window.mermaid) return Promise.resolve(window.mermaid);
+    if (_mermaidPromise) return _mermaidPromise;
+    _mermaidPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'mermaid.min.js?v=10.9.5';
+      script.async = true;
+      script.onload = function () {
+        if (window.mermaid) resolve(window.mermaid);
+        else reject(new Error('Mermaid 初始化失败'));
+      };
+      script.onerror = function () {
+        _mermaidPromise = null;
+        reject(new Error('Mermaid 加载失败'));
+      };
+      document.head.appendChild(script);
+    });
+    return _mermaidPromise;
+  }
   function scheduleMermaidRender(root) {
     if (!root) return;
     if (state.chat && state.chat._mermaidTimer) clearTimeout(state.chat._mermaidTimer);
     state.chat._mermaidTimer = setTimeout(function () { renderMermaidBlocks(root); }, 420);
   }
   async function renderMermaidBlocks(root) {
-    if (!root || !window.mermaid) return;
+    if (!root) return;
     var nodes = Array.prototype.slice.call(root.querySelectorAll('.dt-mermaid:not([data-rendered])'));
     if (!nodes.length) return;
+    if (!window.mermaid) {
+      try { await ensureMermaid(); } catch (e) { return; }
+    }
+    if (!window.mermaid) return;
     var white = document.documentElement.getAttribute('data-theme') === 'white';
     try {
       window.mermaid.initialize({
@@ -2597,6 +2621,1191 @@ function registerFigure(f) {
       '<div class="dt-note">L1 事实 / L2 学习状态 / L3 画像与偏好 · 由 DeepTutor 自动维护。</div>';
   }
 
+  var AGENT_PLAN_MARKER = '[AGENT-PLAN]';
+  var AGENT_PROJECT_KEY = 'memorylabAgentProject';
+
+  function agentProjectName(value) {
+    return String(value || '').replace(/[\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+
+  function agentProjectMarker(project) {
+    return '[AGENT-PLAN:' + agentProjectName(project) + ']';
+  }
+
+  function agentEventProject(event) {
+    var notes = String((event && event.notes) || '');
+    var m = notes.match(/\[AGENT-PLAN:([^\]]+)\]/);
+    if (m) return agentProjectName(m[1]);
+    if (notes.indexOf(AGENT_PLAN_MARKER) >= 0) return '默认项目';
+    return '';
+  }
+
+  function agentSavedProject() {
+    try { return agentProjectName(localStorage.getItem(AGENT_PROJECT_KEY) || ''); }
+    catch (e) { return ''; }
+  }
+
+  function agentProjectOptionsHtml() {
+    var names = {};
+    (agentPlanState.calendarEvents || []).forEach(function (e) {
+      var p = agentEventProject(e);
+      if (p && p !== '默认项目') names[p] = true;
+    });
+    return Object.keys(names).sort().map(function (p) {
+      return '<option value="' + agentEscape(p) + '"></option>';
+    }).join('');
+  }
+
+  function agentInitialProject() {
+    return (agentPlanState.generated && agentPlanState.generated.project) || agentSavedProject();
+  }
+
+
+  var agentPlanState = {
+    partners: [],
+    tasks: [],
+    generated: null,
+    busy: false
+  };
+  var AGENT_PLAN_STYLES = [
+    { id: 'strategy', name: '战略导师 · 先保底再推进', instruction: '你是稳重的学习规划导师。先保证核心目标每天有推进，再安排拓展内容；给每块任务留出明确输出。' },
+    { id: 'sprint', name: '冲刺教练 · 紧贴截止日期', instruction: '你是冲刺型学习教练。围绕最近的截止日期压缩范围，优先安排高价值任务，减少低产出的重复阅读。' },
+    { id: 'recovery', name: '恢复导师 · 低压力节奏', instruction: '你是恢复型学习导师。优先安排短时高频、低认知负荷的任务，避免同一天堆太多难点，让计划能持续。' }
+  ];
+
+  function agentDefaultDate(days) {
+    var d = new Date();
+    d.setDate(d.getDate() + (days || 0));
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function agentIso(date, time) {
+    return new Date(date + 'T' + (time || '09:00') + ':00+08:00').toISOString();
+  }
+
+  function agentEscape(value) {
+    return esc(String(value == null ? '' : value));
+  }
+
+  function agentPanelHtml() {
+    return '<div style="padding:14px;" class="agent-plan-panel">' +
+      '<div class="agent-plan-head"><div><b>AGENT MENTOR 智能排程</b><p>选导师，写目标，导入任务，生成一周时间块。</p></div><span class="dt-pill">AUTO PLAN</span></div>' +
+      '<div class="agent-plan-mentor-bar">' +
+        '<label class="agent-plan-label">导师选择</label>' +
+        '<select class="dt-input" id="agent-mentor-select" onchange="DTWorkspace.agentMentorChanged()">' +
+          AGENT_PLAN_STYLES.map(function (m) { return '<option value="style:' + m.id + '">' + agentEscape(m.name) + '</option>'; }).join('') +
+        '</select>' +
+        '<span id="agent-mentor-status" class="agent-plan-status">正在读取可用导师…</span>' +
+      '</div>' +
+      '<div class="agent-plan-project-bar">' +
+        '<label class="agent-plan-label">项目 / 课程</label>' +
+        '<input class="dt-input" id="agent-plan-project" list="agent-project-list" value="' + agentEscape(agentInitialProject()) + '" placeholder="例如：计算机网络 / 深度学习">' +
+        '<datalist id="agent-project-list">' + agentProjectOptionsHtml() + '</datalist>' +
+        '<span class="agent-plan-status">不同项目互不覆盖</span>' +
+      '</div>' +
+      '<div class="agent-plan-grid">' +
+        '<div>' +
+          '<label class="agent-plan-label">目标 / 计划</label>' +
+          '<textarea class="dt-textarea agent-plan-goal" id="agent-plan-goal" rows="4" placeholder="本周完成什么；每天大约多久。"></textarea>' +
+          '<div class="agent-plan-dates">' +
+            '<label>开始 <input class="dt-input" id="agent-plan-start" type="date" value="' + agentDefaultDate(0) + '"></label>' +
+            '<label>结束 <input class="dt-input" id="agent-plan-end" type="date" value="' + agentDefaultDate(6) + '"></label>' +
+            '<label>每天分钟 <input class="dt-input" id="agent-plan-minutes" type="number" min="20" max="480" step="10" value="120"></label>' +
+          '</div>' +
+        '</div>' +
+        '<div>' +
+          '<label class="agent-plan-label">导入任务 · 一行一个</label>' +
+          '<textarea class="dt-textarea agent-plan-tasks" id="agent-plan-tasks" rows="4" placeholder="一行一个任务；可导入 txt / md / csv / docx / pdf"></textarea>' +
+          '<div class="dt-actions" style="margin-top:7px;">' +
+            '<button class="btn btn-sm" onclick="DTWorkspace.chooseAgentTaskFile()">IMPORT 导入文件</button>' +
+            '<input type="file" id="agent-plan-file" accept=".txt,.md,.csv,.docx,.pdf" hidden onchange="DTWorkspace.importAgentTaskFile(this)">' +
+            '<button class="btn btn-sm" onclick="DTWorkspace.previewAgentTasks()">PREVIEW 预览任务</button>' +
+            '<button class="btn btn-sm" onclick="DTWorkspace.clearAgentTasks()">CLEAR TASKS 清空</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div id="agent-plan-preview" class="agent-plan-preview"></div>' +
+      '<div class="dt-actions" style="margin-top:9px;">' +
+        '<button class="btn btn-sm btn-primary" id="agent-plan-generate" onclick="DTWorkspace.generateAgentSchedule()">GENERATE 生成日程</button>' +
+        '<button class="btn btn-sm" id="agent-plan-apply" onclick="DTWorkspace.applyAgentSchedule()" disabled>APPLY 自动更新日历</button>' +
+        '<button class="btn btn-sm" id="agent-plan-rollover" onclick="DTWorkspace.updateExistingPlan()">ROLLOVER 顺延现有计划</button>' +
+        '<button class="btn btn-sm" onclick="DTWorkspace.clearAgentSchedule()">CLEAR 清除当前项目</button>' +
+      '</div>' +
+      '<div id="agent-plan-status" class="agent-plan-status" style="margin-top:7px;"></div>' +
+    '</div>';
+  }
+
+  async function loadAgentMentors() {
+    var select = document.getElementById('agent-mentor-select');
+    var status = document.getElementById('agent-mentor-status');
+    if (!select) return;
+    var partners = [];
+    try {
+      var data = await dtApi('/api/partners');
+      partners = Array.isArray(data) ? data : (data.partners || []);
+    } catch (e) {}
+    // The default partner may point at a legacy workspace whose Windows ACL
+    // is no longer writable. Prefer a dedicated, auto-provisioned partner.
+    if (!partners.some(function (p) { return p.partner_id === 'memorylab'; })) {
+      try {
+        var created = await dtApi('/api/partners', {
+          method: 'POST',
+          body: JSON.stringify({
+            name: 'MemoryLab 规划导师',
+            description: 'MemoryLab 智能排程专用伙伴',
+            language: 'Chinese',
+            emoji: '🧭',
+            color: '#2f6fde'
+          })
+        });
+        if (created && created.partner_id) partners.push(created);
+      } catch (e) {}
+    }
+    partners.sort(function (a, b) {
+      var am = a.partner_id === 'memorylab' ? 0 : 1;
+      var bm = b.partner_id === 'memorylab' ? 0 : 1;
+      return am - bm;
+    });
+    agentPlanState.partners = partners;
+    var options = AGENT_PLAN_STYLES.map(function (m) {
+      return '<option value="style:' + m.id + '">' + agentEscape(m.name) + '</option>';
+    });
+    if (partners.length) {
+      options = options.concat(partners.map(function (p) {
+        return '<option value="partner:' + agentEscape(p.partner_id) + '">伙伴 · ' + agentEscape(p.name || p.partner_id) + '</option>';
+      }));
+    }
+    select.innerHTML = '<optgroup label="规划风格">' + options.slice(0, AGENT_PLAN_STYLES.length).join('') + '</optgroup>' +
+      (partners.length ? '<optgroup label="DeepTutor 伙伴">' + options.slice(AGENT_PLAN_STYLES.length).join('') + '</optgroup>' : '');
+    if (status) status.textContent = partners.length ? ('可用导师 ' + (AGENT_PLAN_STYLES.length + partners.length) + ' 个') : '使用内置规划风格';
+  }
+
+  function agentMentorChanged() {
+    var status = document.getElementById('agent-mentor-status');
+    if (!status) return;
+    var value = (document.getElementById('agent-mentor-select') || {}).value || '';
+    if (value.indexOf('partner:') === 0) status.textContent = '已选择 DeepTutor 伙伴导师';
+    else status.textContent = '已选择内置规划风格';
+  }
+
+  function chooseAgentTaskFile() {
+    var el = document.getElementById('agent-plan-file');
+    if (el) el.click();
+  }
+
+  function agentDecodeName(bytes, start, len) {
+    try { return new TextDecoder('utf-8').decode(bytes.slice(start, start + len)); }
+    catch (e) { return ''; }
+  }
+
+  function agentReadU16(bytes, off) {
+    return bytes[off] | (bytes[off + 1] << 8);
+  }
+
+  function agentReadU32(bytes, off) {
+    return (bytes[off] | (bytes[off + 1] << 8) | (bytes[off + 2] << 16) | (bytes[off + 3] << 24)) >>> 0;
+  }
+
+  function agentFindZipEntry(bytes, wanted) {
+    for (var i = 0; i + 46 < bytes.length; i++) {
+      if (bytes[i] !== 0x50 || bytes[i + 1] !== 0x4b || bytes[i + 2] !== 0x01 || bytes[i + 3] !== 0x02) continue;
+      var method = agentReadU16(bytes, i + 10);
+      var compressedSize = agentReadU32(bytes, i + 20);
+      var nameLen = agentReadU16(bytes, i + 28);
+      var extraLen = agentReadU16(bytes, i + 30);
+      var commentLen = agentReadU16(bytes, i + 32);
+      var localOffset = agentReadU32(bytes, i + 42);
+      var name = agentDecodeName(bytes, i + 46, nameLen);
+      if (name !== wanted) { i += 45 + nameLen + extraLen + commentLen; continue; }
+      if (localOffset + 30 > bytes.length) return null;
+      var localNameLen = agentReadU16(bytes, localOffset + 26);
+      var localExtraLen = agentReadU16(bytes, localOffset + 28);
+      var dataStart = localOffset + 30 + localNameLen + localExtraLen;
+      var data = bytes.slice(dataStart, dataStart + compressedSize);
+      return { method: method, data: data };
+    }
+    return null;
+  }
+
+  async function agentInflateRaw(data) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('当前环境不支持 DOCX 解压');
+    var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return await new Response(stream).text();
+  }
+
+  async function agentExtractDocxText(file) {
+    var bytes = new Uint8Array(await file.arrayBuffer());
+    var entry = agentFindZipEntry(bytes, 'word/document.xml');
+    if (!entry) throw new Error('DOCX 中找不到正文 document.xml');
+    var xml = entry.method === 8 ? await agentInflateRaw(entry.data) : new TextDecoder('utf-8').decode(entry.data);
+    var doc = new DOMParser().parseFromString(xml, 'application/xml');
+    if (doc.getElementsByTagName('parsererror').length) throw new Error('DOCX 正文 XML 解析失败');
+    var paragraphs = doc.getElementsByTagNameNS('*', 'p');
+    var lines = [];
+    for (var i = 0; i < paragraphs.length; i++) {
+      var text = String(paragraphs[i].textContent || '').replace(/\s+/g, ' ').trim();
+      if (text) lines.push(text);
+    }
+    if (!lines.length) {
+      var plain = xml.replace(/<w:tab[^>]*\/>/gi, ' ').replace(/<w:br[^>]*\/>/gi, '\n').replace(/<\/w:p>/gi, '\n').replace(/<[^>]+>/g, ' ');
+      lines = plain.split(/\r?\n/).map(function (x) { return x.replace(/\s+/g, ' ').trim(); }).filter(Boolean);
+    }
+    return lines.join('\n');
+  }
+
+  var _pdfjsPromise = null;
+  function ensurePdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (_pdfjsPromise) return _pdfjsPromise;
+    _pdfjsPromise = new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = 'vendor/pdfjs/pdf.min.js';
+      script.async = true;
+      script.onload = function () {
+        if (window.pdfjsLib) resolve(window.pdfjsLib);
+        else reject(new Error('PDF.js 初始化失败'));
+      };
+      script.onerror = function () {
+        _pdfjsPromise = null;
+        reject(new Error('PDF.js 加载失败'));
+      };
+      document.head.appendChild(script);
+    });
+    return _pdfjsPromise;
+  }
+
+  async function agentExtractPdfText(file) {
+    if (!window.pdfjsLib) {
+      try { await ensurePdfJs(); } catch (e) { throw new Error('PDF.js 加载失败，无法解析 PDF'); }
+    }
+    if (!window.pdfjsLib) throw new Error('PDF.js 未加载，无法解析 PDF');
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdfjs/pdf.worker.min.js';
+    var data = new Uint8Array(await file.arrayBuffer());
+    var pdf = await window.pdfjsLib.getDocument({ data: data, isEvalSupported: false }).promise;
+    var maxPages = Math.min(pdf.numPages, 30);
+    var lines = [];
+    for (var p = 1; p <= maxPages && lines.length < 80; p++) {
+      var page = await pdf.getPage(p);
+      var content = await page.getTextContent({ includeMarkedContent: false });
+      var current = '';
+      var lastY = null;
+      for (var i = 0; i < content.items.length; i++) {
+        var item = content.items[i];
+        var str = String(item.str || '');
+        if (!str.trim()) continue;
+        var y = item.transform && item.transform[5];
+        if (lastY !== null && y != null && Math.abs(y - lastY) > 2) {
+          if (current.trim()) lines.push(current.replace(/\s+/g, ' ').trim());
+          current = '';
+        }
+        current += (current && !/\s$/.test(current) ? ' ' : '') + str;
+        lastY = y == null ? lastY : y;
+        if (item.hasEOL && current.trim()) {
+          lines.push(current.replace(/\s+/g, ' ').trim());
+          current = '';
+        }
+        if (lines.length >= 80) break;
+      }
+      if (current.trim() && lines.length < 80) lines.push(current.replace(/\s+/g, ' ').trim());
+    }
+    var pages = pdf.numPages;
+    await pdf.destroy();
+    lines = lines.map(function (x) { return x.trim(); }).filter(Boolean);
+    if (!lines.length) throw new Error('PDF 没有可提取的文字，可能是扫描版');
+    if (pages > maxPages) toast('PDF 共 ' + pages + ' 页，只解析前 ' + maxPages + ' 页', 'info');
+    return lines.join('\n');
+  }
+
+  async function importAgentTaskFile(input) {
+    var file = input && input.files && input.files[0];
+    if (!file) return;
+    var name = String(file.name || '').toLowerCase();
+    var area = document.getElementById('agent-plan-tasks');
+    if (!area) return;
+    try {
+      var text = '';
+      if (/\.docx$/.test(name)) {
+        text = await agentExtractDocxText(file);
+      } else if (/\.pdf$/.test(name)) {
+        text = await agentExtractPdfText(file);
+      } else if (/\.(txt|md|csv)$/.test(name)) {
+        var bytes = new Uint8Array(await file.arrayBuffer());
+        for (var i = 0; i < bytes.length; i++) {
+          if (bytes[i] === 0) throw new Error('这个文件像二进制文件，不是文本任务清单。');
+        }
+        text = new TextDecoder('utf-8').decode(bytes);
+      } else {
+        throw new Error('只支持 .txt、.md、.csv、.docx 任务清单。');
+      }
+      var lines = text.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (lines.length > 80) {
+        lines = lines.slice(0, 80);
+        toast('文件内容较多，只导入前 80 行', 'info');
+      }
+      if (!lines.length) throw new Error('文件里没有可导入的文字。');
+      var existing = String(area.value || '').trim();
+      area.value = existing ? existing + '\n' + lines.join('\n') : lines.join('\n');
+      previewAgentTasks();
+      agentSetStatus('已从 ' + file.name + ' 导入 ' + lines.length + ' 行任务。');
+    } catch (e) {
+      agentSetStatus('导入失败：' + e.message, true);
+    } finally {
+      input.value = '';
+    }
+  }
+
+  function clearAgentTasks() {
+    var area = document.getElementById('agent-plan-tasks');
+    if (area) area.value = '';
+    previewAgentTasks();
+    agentSetStatus('已清空任务输入。');
+  }
+
+  function agentTaskLines() {
+    var area = document.getElementById('agent-plan-tasks');
+    return String((area && area.value) || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+
+  function previewAgentTasks() {
+    var lines = agentTaskLines();
+    var out = document.getElementById('agent-plan-preview');
+    if (!out) return;
+    out.innerHTML = lines.length
+      ? '<div class="agent-plan-task-preview"><b>待排任务 ' + lines.length + '</b><div class="agent-plan-task-tags">' + lines.map(function (t) { return '<span class="agent-plan-tag">' + agentEscape(t) + '</span>'; }).join('') + '</div></div>'
+      : '';
+  }
+
+  function agentSetStatus(text, isError) {
+    var el = document.getElementById('agent-plan-status');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'agent-plan-status' + (isError ? ' is-error' : '');
+  }
+
+  function agentParseJson(raw) {
+    var text = String(raw || '').trim();
+    var a = text.indexOf('{');
+    if (a < 0) throw new Error('导师没有返回结构化日程');
+    var b = text.lastIndexOf('}');
+    if (b > a) {
+      try { return JSON.parse(text.slice(a, b + 1)); } catch (e) {}
+    }
+    // The model can hit its output limit mid-array. Keep every complete
+    // schedule object instead of discarding the whole useful answer.
+    var scheduleKey = text.indexOf('"schedule"');
+    if (scheduleKey < 0) throw new Error('导师没有返回结构化日程');
+    var arrayStart = text.indexOf('[', scheduleKey);
+    if (arrayStart < 0) throw new Error('导师没有返回结构化日程');
+    var items = [];
+    var depth = 0;
+    var inString = false;
+    var escaped = false;
+    var objectStart = -1;
+    for (var i = arrayStart + 1; i < text.length; i++) {
+      var ch = text.charAt(i);
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (ch === String.fromCharCode(92)) escaped = true;
+        else if (ch === '"') inString = false;
+        continue;
+      }
+      if (ch === '"') { inString = true; continue; }
+      if (ch === '{') {
+        if (depth === 0) objectStart = i;
+        depth++;
+      } else if (ch === '}') {
+        if (depth > 0) {
+          depth--;
+          if (depth === 0 && objectStart >= 0) {
+            try {
+              var item = JSON.parse(text.slice(objectStart, i + 1));
+              if (item && item.date && item.start && item.end) items.push(item);
+            } catch (e) {}
+            objectStart = -1;
+          }
+        }
+      } else if (ch === ']' && depth === 0) {
+        break;
+      }
+    }
+    if (!items.length) throw new Error('导师没有返回完整的日程块');
+    var summary = '';
+    var match = text.match(/"summary"\s*:\s*"((?:\\.|[^"\\])*)"/);
+    if (match) {
+      try { summary = JSON.parse('"' + match[1] + '"'); } catch (e) { summary = match[1]; }
+    }
+    return { summary: summary, schedule: items, tasks: [] };
+  }
+
+  function agentMentorInstruction(value) {
+    if (value && value.indexOf('partner:') === 0) {
+      return '你是 DeepTutor 学习伙伴，请以严谨、可执行的方式帮助用户制定日程。';
+    }
+    var style = AGENT_PLAN_STYLES.filter(function (m) { return value === ('style:' + m.id); })[0];
+    return style ? style.instruction : AGENT_PLAN_STYLES[0].instruction;
+  }
+
+  function agentLocalFallback(goal, tasks, start, end, minutes) {
+    var dates = [];
+    var d = new Date(start + 'T00:00:00+08:00');
+    var last = new Date(end + 'T00:00:00+08:00');
+    while (d <= last && dates.length < 14) {
+      dates.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+      d.setDate(d.getDate() + 1);
+    }
+    var works = (tasks && tasks.length) ? tasks.slice() : [];
+    if (!works.length && goal) works.push(goal);
+    if (!works.length) works.push('学习任务');
+    var perDay = works.length > dates.length ? 2 : 1;
+    var total = 0;
+    var schedule = [];
+    for (var i = 0; i < dates.length && total < 12; i++) {
+      for (var j = 0; j < perDay && total < 12; j++) {
+        var index = (i * perDay + j) % works.length;
+        var title = String(works[index]).replace(/\s+/g, ' ').slice(0, 36);
+        var slot = 19 * 60 + j * 70;
+        var dur = Math.max(25, Math.min(60, Math.round(Math.max(20, minutes) / 2 / 5) * 5));
+        var endSlot = Math.min(23 * 60 + 30, slot + dur);
+        function clock(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+        schedule.push({
+          date: dates[i],
+          start: clock(slot),
+          end: clock(endSlot),
+          title: title,
+          notes: '本地排程：' + String(works[index]).slice(0, 70)
+        });
+        total++;
+        if (works.length === 1) break;
+      }
+    }
+    return { summary: '本地生成的可执行时间块（导师接口暂不可用）', schedule: schedule, tasks: [] };
+  }
+
+  async function generateAgentSchedule() {
+    if (agentPlanState.busy) return;
+    var goal = String((document.getElementById('agent-plan-goal') || {}).value || '').trim();
+    var start = (document.getElementById('agent-plan-start') || {}).value || '';
+    var end = (document.getElementById('agent-plan-end') || {}).value || '';
+    var minutes = Number((document.getElementById('agent-plan-minutes') || {}).value || 120);
+    var tasks = agentTaskLines();
+    var project = agentProjectName((document.getElementById('agent-plan-project') || {}).value);
+    if (!project) { agentSetStatus('先填写项目名，例如：计算机网络', true); return; }
+    if (!goal && !tasks.length) { agentSetStatus('请先写目标或导入任务。', true); return; }
+    if (!start || !end || end < start) { agentSetStatus('日期范围不合法。', true); return; }
+    var mentorValue = (document.getElementById('agent-mentor-select') || {}).value || 'style:strategy';
+    var partner = null;
+    if (mentorValue.indexOf('partner:') === 0) {
+      partner = agentPlanState.partners.filter(function (p) { return p.partner_id === mentorValue.slice(8); })[0];
+    }
+    if (!partner && agentPlanState.partners.length) partner = agentPlanState.partners[0];
+    var prompt = [
+      '你负责把学习目标和任务整理成每天可执行的日程。请只返回一个 JSON 对象，不要 Markdown 代码块，不要解释。',
+      agentMentorInstruction(mentorValue),
+      'JSON 结构必须是：',
+      '{"summary":"一句话总结","schedule":[{"date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM","title":"时间块标题","notes":"具体做什么"}],"tasks":[{"title":"任务标题","due_date":"YYYY-MM-DD","note":"说明"}]}',
+      '要求：',
+      '1. 日期范围是 ' + start + ' 到 ' + end + '，每天最多安排 ' + Math.max(20, minutes) + ' 分钟，每天 1–2 个时间块，总计不超过 12 个。',
+      '2. 时间块要具体、可执行，包含复习、练习、整理等不同认知负荷。',
+      '3. 不要安排不存在于目标或任务中的内容。',
+      '4. 项目/课程：' + project,
+      '5. 目标：' + (goal || '未填写'),
+      '6. 用户任务：' + (tasks.length ? tasks.join('；') : '未填写') + '。',
+      '7. 每个 notes 不超过 40 个汉字，保持紧凑；JSON 必须完整闭合，不要输出 Markdown。'
+    ].join('\n');
+    agentPlanState.busy = true;
+    var btn = document.getElementById('agent-plan-generate');
+    if (btn) btn.disabled = true;
+    agentSetStatus('导师正在排程…');
+    try {
+      var responseText = '';
+      var parsed = null;
+      var usedFallback = false;
+      var mentorName = partner ? (partner.name || partner.partner_id) : 'MemoryLab 导师';
+      if (partner) {
+        try {
+          var data = await dtApi('/api/partners/' + encodeURIComponent(partner.partner_id) + '/chat', {
+            method: 'POST',
+            body: JSON.stringify({ content: prompt, session_id: null })
+          });
+          responseText = data && (data.content || data.answer || data.message);
+          parsed = agentParseJson(responseText);
+        } catch (partnerError) {
+          usedFallback = true;
+        }
+      } else {
+        usedFallback = true;
+      }
+      if (usedFallback) {
+        agentSetStatus('DeepTutor 伙伴不可用，改用 MemoryLab 导师生成…');
+        var tutor = await mlPostJson('/api/tutor/chat', { question: prompt, user_id: 1 });
+        responseText = tutor && (tutor.answer || tutor.content || tutor.message);
+        parsed = agentParseJson(responseText);
+        mentorName = 'MemoryLab 导师';
+      }
+      var schedule = (parsed.schedule || []).filter(function (s) { return s && s.date && s.start && s.end; });
+      if (!schedule.length) throw new Error('导师没有生成可用的时间块');
+
+      // 未完成块自动顺延：只收集当前项目、过去 14 天、未标记 DONE 的块。
+      var rollover = [];
+      try { rollover = await agentCollectRollover(project, start); } catch (e) { rollover = []; }
+      schedule = agentMergeRollover(schedule, rollover, start, end);
+      var placedRollover = schedule.filter(function (x) { return x.rollover && x.rolloverId; });
+
+      agentPlanState.generated = {
+        project: project,
+        mentor: mentorName,
+        summary: parsed.summary || '',
+        schedule: schedule,
+        tasks: parsed.tasks || [],
+        importedTasks: tasks,
+        range: { start: start, end: end },
+        rolloverFrom: agentAddDays(start, -14),
+        rolloverEventIds: placedRollover.map(function (x) { return x.rolloverId; }),
+        rolloverCount: placedRollover.length,
+        createdFromFallback: usedFallback,
+        createdAt: new Date().toISOString()
+      };
+      try { localStorage.setItem(AGENT_PROJECT_KEY, project); } catch (e) {}
+      renderAgentPreview();
+      var applyBtn = document.getElementById('agent-plan-apply');
+      if (applyBtn) applyBtn.disabled = false;
+      agentSetStatus('项目「' + project + '」已生成 ' + schedule.length + ' 个时间块' + (placedRollover.length ? '，顺延 ' + placedRollover.length + ' 项未完成' : '') + (usedFallback ? '（MemoryLab 导师）' : '') + '。');
+    } catch (e) {
+      try {
+        var localPlan = agentLocalFallback(goal, tasks, start, end, minutes);
+        var localRollover = [];
+        try { localRollover = await agentCollectRollover(project, start); } catch (e2) { localRollover = []; }
+        localPlan.schedule = agentMergeRollover(localPlan.schedule, localRollover, start, end);
+        var localPlaced = localPlan.schedule.filter(function (x) { return x.rollover && x.rolloverId; });
+        agentPlanState.generated = {
+          project: project,
+          mentor: '本地排程',
+          summary: localPlan.summary,
+          schedule: localPlan.schedule,
+          tasks: [],
+          importedTasks: tasks,
+          range: { start: start, end: end },
+          rolloverFrom: agentAddDays(start, -14),
+          rolloverEventIds: localPlaced.map(function (x) { return x.rolloverId; }),
+          rolloverCount: localPlaced.length,
+          createdFromFallback: true,
+          localFallback: true,
+          createdAt: new Date().toISOString()
+        };
+        try { localStorage.setItem(AGENT_PROJECT_KEY, project); } catch (e2) {}
+        renderAgentPreview();
+        var localApply = document.getElementById('agent-plan-apply');
+        if (localApply) localApply.disabled = false;
+        agentSetStatus('导师接口异常，已用本地排程生成 ' + localPlan.schedule.length + ' 个时间块' + (localPlaced.length ? '，顺延 ' + localPlaced.length + ' 项未完成' : '') + '。');
+      } catch (localError) {
+        agentSetStatus('排程失败：' + e.message, true);
+      }
+    } finally {
+      agentPlanState.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function renderAgentPreview() {
+    var out = document.getElementById('agent-plan-preview');
+    var plan = agentPlanState.generated;
+    if (!out || !plan) return;
+    var rows = plan.schedule.slice().sort(function (a, b) { return String(a.date + a.start).localeCompare(String(b.date + b.start)); });
+    var byDay = {};
+    var totalMinutes = 0;
+    rows.forEach(function (s) {
+      var sm = s.start.split(':'), em = s.end.split(':');
+      var mins = Math.max(0, (Number(em[0]) * 60 + Number(em[1])) - (Number(sm[0]) * 60 + Number(sm[1])));
+      totalMinutes += mins;
+      if (!byDay[s.date]) byDay[s.date] = [];
+      byDay[s.date].push(s);
+    });
+    var days = Object.keys(byDay).sort();
+    var planMin = 9 * 60, planMax = 18 * 60;
+    rows.forEach(function (s) {
+      var a = s.start.split(':'), b = s.end.split(':');
+      planMin = Math.min(planMin, Number(a[0]) * 60 + Number(a[1]));
+      planMax = Math.max(planMax, Number(b[0]) * 60 + Number(b[1]));
+    });
+    var axisStart = Math.max(0, Math.floor(planMin / 60) * 60 - 60);
+    var axisEnd = Math.min(1440, Math.ceil(planMax / 60) * 60 + 60);
+    if (axisEnd - axisStart < 120) axisEnd = Math.min(1440, axisStart + 120);
+    var axisSpan = axisEnd - axisStart;
+    var dayCols = days.map(function (date) {
+      var dayRows = byDay[date];
+      var bars = dayRows.map(function (s, idx) {
+        var sm = Number(s.start.split(':')[0]) * 60 + Number(s.start.split(':')[1]);
+        var em = Number(s.end.split(':')[0]) * 60 + Number(s.end.split(':')[1]);
+        var top = Math.max(0, Math.min(100, (sm - axisStart) / axisSpan * 100));
+        var height = Math.max(6, Math.min(100 - top, (em - sm) / axisSpan * 100));
+        return '<span class="plan-week-bar c' + (idx % 4) + '" style="top:' + top + '%;height:' + height + '%;" title="' + agentEscape(s.start + '–' + s.end + ' ' + (s.title || '')) + '"></span>';
+      }).join('');
+      return '<div class="plan-week-day"><b>' + agentEscape(date.slice(5).replace('-', '/')) + '</b><div class="plan-week-track">' + bars + '</div><small>' + dayRows.length + ' 块</small></div>';
+    }).join('');
+    out.innerHTML = '<div class="agent-plan-result">' +
+      '<div class="agent-plan-result-head"><b>' + (plan.project ? agentEscape(plan.project) + ' · ' : '') + agentEscape(plan.mentor) + '</b><span class="agent-plan-kicker">AGENT PLAN</span></div>' +
+      '<div class="plan-week-meta"><b>' + days.length + ' 天</b><span>' + rows.length + ' 个时间块</span><span>' + agentDurationText(totalMinutes) + '</span></div>' +
+      '<div class="plan-week">' + dayCols + '</div>' +
+      '<div class="agent-plan-task-line">导入任务 <b>' + plan.importedTasks.length + '</b>' + (plan.tasks.length ? ' · 导师建议 <b>' + plan.tasks.length + '</b>' : '') + (plan.rolloverCount ? ' · 顺延未完成 <b>' + plan.rolloverCount + '</b>' : '') + '</div>' +
+    '</div>';
+  }
+
+  async function applyAgentSchedule() {
+    var plan = agentPlanState.generated;
+    if (!plan) { agentSetStatus('先点“生成日程”。', true); return; }
+    if (agentPlanState.busy) return;
+    agentPlanState.busy = true;
+    var btn = document.getElementById('agent-plan-apply');
+    if (btn) btn.disabled = true;
+    var project = agentProjectName(plan.project);
+    if (!project) { agentSetStatus('计划缺少项目名，请重新生成。', true); return; }
+    var marker = agentProjectMarker(project);
+    agentSetStatus('正在更新项目「' + project + '」…');
+    try {
+      var deleteFrom = plan.rolloverFrom || plan.range.start;
+      var list = await dtApi('/api/calendar/events?start=' + encodeURIComponent(agentIso(deleteFrom, '00:00')) + '&end=' + encodeURIComponent(agentIso(plan.range.end, '23:59')) + '&tz=Asia%2FShanghai');
+      var old = (list && list.occurrences) || [];
+      var rolloverIds = {};
+      (plan.rolloverEventIds || []).forEach(function (id) { rolloverIds[String(id)] = true; });
+      for (var i = 0; i < old.length; i++) {
+        var oldId = String(old[i].event_id || old[i].id || '');
+        var oldDate = old[i].start ? agentLocalDateKey(old[i].start) : '';
+        var inRange = oldDate >= plan.range.start && oldDate <= plan.range.end;
+        if (agentEventProject(old[i]) === project && oldId && (inRange || rolloverIds[oldId])) {
+          await dtApi('/api/calendar/events/' + encodeURIComponent(oldId), { method: 'DELETE' });
+        }
+      }
+      var created = 0;
+      for (var j = 0; j < plan.schedule.length; j++) {
+        var s = plan.schedule[j];
+        await dtApi('/api/calendar/events', {
+          method: 'POST',
+          body: JSON.stringify({
+            calendar_id: 'default',
+            title: s.title || '学习时间块',
+            notes: marker + ' ' + (s.notes || ''),
+            start: agentIso(s.date, s.start),
+            end: agentIso(s.date, s.end),
+            tzid: 'Asia/Shanghai'
+          })
+        });
+        created++;
+      }
+      // Write only tasks the user explicitly imported; generated tasks remain in the preview.
+      // The task-board store is optional for calendar updates: it may be
+      // inaccessible while the calendar DB is healthy.
+      var taskTitles = (plan.importedTasks || []);
+      var existingTitles = {};
+      var taskWarning = '';
+      var createdTasks = 0;
+      try {
+        var board = await dtApi('/api/task-board');
+        (board.cards || []).forEach(function (c) { if (!c.archived) existingTitles[String(c.title || '').trim()] = true; });
+        for (var k = 0; k < taskTitles.length; k++) {
+          var taskTitle = String(taskTitles[k]).trim().slice(0, 160);
+          if (!taskTitle || existingTitles[taskTitle]) continue;
+          await dtApi('/api/task-board/cards', {
+            method: 'POST',
+            body: JSON.stringify({ title: taskTitle, note: 'AGENT PLAN · ' + project + ' · ' + plan.summary, due_date: null })
+          });
+          existingTitles[taskTitle] = true;
+          createdTasks++;
+        }
+      } catch (taskErr) {
+        taskWarning = String(taskErr.message || taskErr).slice(0, 100);
+      }
+      var doneMessage = '项目「' + project + '」已更新 ' + created + ' 个时间块';
+      if (createdTasks) doneMessage += '，' + createdTasks + ' 个新任务';
+      if (taskWarning) doneMessage += '；任务看板暂不可写，已跳过（' + taskWarning + '）';
+      agentSetStatus(doneMessage + '。');
+      toast('项目「' + project + '」日历已更新' + (taskWarning ? '（任务看板跳过）' : ''), 'success');
+      go('calendar');
+    } catch (e) {
+      agentSetStatus('更新失败：' + e.message, true);
+    } finally {
+      agentPlanState.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function updateExistingPlan() {
+    if (agentPlanState.busy) return;
+    var project = agentSelectedProject();
+    if (!project) { agentSetStatus('先填写要顺延的项目名。', true); return; }
+    var start = (document.getElementById('agent-plan-start') || {}).value || agentDefaultDate(0);
+    var end = (document.getElementById('agent-plan-end') || {}).value || agentDefaultDate(6);
+    if (start > end) { agentSetStatus('结束日期不能早于开始日期。', true); return; }
+    agentPlanState.busy = true;
+    var btn = document.getElementById('agent-plan-rollover');
+    if (btn) btn.disabled = true;
+    agentSetStatus('正在读取「' + project + '」的旧计划…');
+    try {
+      var from = agentAddDays(start, -14);
+      var res = await dtApi('/api/calendar/events?start=' + encodeURIComponent(agentIso(from, '00:00')) +
+        '&end=' + encodeURIComponent(agentIso(end, '23:59')) + '&tz=Asia%2FShanghai');
+      var events = (res && res.occurrences) || [];
+      var now = new Date();
+      var todayKey = agentLocalDateKey(now);
+      var nowMinute = now.getHours() * 60 + now.getMinutes();
+      var oldIncomplete = [];
+      var baseSchedule = [];
+      events.forEach(function (e) {
+        if (!e || !e.start || !e.end) return;
+        if (agentEventProject(e) !== project) return;
+        var id = String(e.event_id || e.id || '');
+        if (!id) return;
+        var day = agentLocalDateKey(e.start);
+        var endMin = agentClockMinute(agentClock(e.end));
+        var isPast = day < start || (day === todayKey && day === start && endMin < nowMinute);
+        if (!agentEventDone(e) && isPast) {
+          oldIncomplete.push({
+            event_id: id,
+            date: day,
+            start: agentClock(e.start),
+            end: agentClock(e.end),
+            title: agentCleanNotes(e.title || '') || String(e.title || '未完成任务'),
+            notes: agentCleanNotes(e.notes)
+          });
+          return;
+        }
+        if (day >= start && day <= end && !agentEventDone(e)) {
+          baseSchedule.push({
+            date: day,
+            start: agentClock(e.start),
+            end: agentClock(e.end),
+            title: agentCleanNotes(e.title || '') || '学习时间块',
+            notes: agentCleanNotes(e.notes)
+          });
+        }
+      });
+      if (!oldIncomplete.length) {
+        agentSetStatus('没有需要顺延的旧未完成块。', true);
+        return;
+      }
+      var merged = agentMergeRollover(baseSchedule, oldIncomplete, start, end);
+      var placed = merged.filter(function (x) { return x.rollover && x.rolloverId; });
+      if (!placed.length) {
+        agentSetStatus('旧未完成块没有可用空档，请缩短已有日程或减少任务。', true);
+        return;
+      }
+      // Create first, then remove old blocks: if creation fails the old plan is not lost.
+      for (var i = 0; i < placed.length; i++) {
+        var s = placed[i];
+        await dtApi('/api/calendar/events', {
+          method: 'POST',
+          body: JSON.stringify({
+            calendar_id: 'default',
+            title: s.title || '学习时间块',
+            notes: agentProjectMarker(project) + ' ' + (s.notes || ''),
+            start: agentIso(s.date, s.start),
+            end: agentIso(s.date, s.end),
+            tzid: 'Asia/Shanghai'
+          })
+        });
+      }
+      var seenIds = {};
+      for (var j = 0; j < oldIncomplete.length; j++) {
+        if (seenIds[oldIncomplete[j].event_id]) continue;
+        seenIds[oldIncomplete[j].event_id] = true;
+        await dtApi('/api/calendar/events/' + encodeURIComponent(oldIncomplete[j].event_id), { method: 'DELETE' });
+      }
+      agentPlanState.generated = null;
+      agentSetStatus('已顺延 ' + placed.length + ' 个旧未完成块。');
+      toast('「' + project + '」已顺延 ' + placed.length + ' 个未完成块', 'success');
+      go('calendar');
+    } catch (err) {
+      agentSetStatus('顺延失败：' + err.message, true);
+    } finally {
+      agentPlanState.busy = false;
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function clearAgentSchedule() {
+    var start = (document.getElementById('agent-plan-start') || {}).value || agentDefaultDate(0);
+    var end = (document.getElementById('agent-plan-end') || {}).value || agentDefaultDate(6);
+    var project = agentProjectName((document.getElementById('agent-plan-project') || {}).value) || (agentPlanState.generated && agentPlanState.generated.project);
+    if (!project) { agentSetStatus('先填写要清除的项目名。', true); return; }
+    if (!confirm('清除项目「' + project + '」的自动日程？其他项目会保留。任务看板不会删除。')) return;
+    try {
+      var list = await dtApi('/api/calendar/events?start=' + encodeURIComponent(agentIso(start, '00:00')) + '&end=' + encodeURIComponent(agentIso(end, '23:59')) + '&tz=Asia%2FShanghai');
+      var old = (list && list.occurrences) || [];
+      var n = 0;
+      for (var i = 0; i < old.length; i++) {
+        if (agentEventProject(old[i]) === project && (old[i].event_id || old[i].id)) {
+          await dtApi('/api/calendar/events/' + encodeURIComponent(old[i].event_id || old[i].id), { method: 'DELETE' });
+          n++;
+        }
+      }
+      agentPlanState.generated = null;
+      toast('项目「' + project + '」已清除 ' + n + ' 个自动日程', 'success');
+      go('calendar');
+    } catch (e) { agentSetStatus('清除失败：' + e.message, true); }
+  }
+
+  var AGENT_DONE_MARKER = '[AGENT-DONE]';
+
+  function agentLocalDateKey(value) {
+    var d = value instanceof Date ? value : new Date(value);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function agentClock(value) {
+    var d = new Date(value);
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function agentCleanNotes(notes) {
+    return String(notes || '').replace(/\[AGENT-PLAN(?::[^\]]+)?\]/g, '').replace(/\[AGENT-DONE\]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function agentEventDone(e) {
+    return String(e.notes || '').indexOf(AGENT_DONE_MARKER) >= 0;
+  }
+
+  function agentMinuteOfDay(value) {
+    var d = new Date(value);
+    return d.getHours() * 60 + d.getMinutes();
+  }
+
+  function agentDurationText(minutes) {
+    var m = Math.max(0, Math.round(minutes || 0));
+    if (m < 60) return m + 'm';
+    return Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + (m % 60) + 'm' : '');
+  }
+
+  function agentAgendaHtml(events) {
+    var todayKey = agentLocalDateKey(new Date());
+    var today = (events || []).filter(function (e) { return e && e.start && agentLocalDateKey(e.start) === todayKey; });
+    today.sort(function (a, b) { return String(a.start).localeCompare(String(b.start)); });
+    if (!today.length) {
+      return '<div class="dt-empty agenda-empty">今天没有排程。生成日程并点“自动更新日历”后，这里会画出一条今日时间轴。</div>';
+    }
+    var doneCount = today.filter(agentEventDone).length;
+    var totalMinutes = 0;
+    var starts = [];
+    var ends = [];
+    today.forEach(function (e) {
+      var sm = agentMinuteOfDay(e.start), em = agentMinuteOfDay(e.end);
+      totalMinutes += Math.max(0, em - sm);
+      starts.push(sm); ends.push(em);
+    });
+    var axisStart = Math.max(0, Math.floor(Math.min.apply(null, starts) / 60) * 60 - 15);
+    var axisEnd = Math.min(1440, Math.ceil(Math.max.apply(null, ends) / 60) * 60 + 15);
+    if (axisEnd - axisStart < 90) axisEnd = Math.min(1440, axisStart + 90);
+    var span = axisEnd - axisStart;
+    var ringPct = today.length ? Math.round(doneCount / today.length * 100) : 0;
+    var circumference = 2 * Math.PI * 20;
+    var dash = circumference * ringPct / 100;
+    var hourLines = '';
+    for (var hour = Math.ceil(axisStart / 60); hour * 60 <= axisEnd; hour++) {
+      var top = (hour * 60 - axisStart) / span * 100;
+      hourLines += '<div class="agenda-hour" style="top:' + top + '%;"><span>' + String(hour).padStart(2, '0') + ':00</span></div>';
+    }
+    var now = new Date();
+    var nowMinutes = now.getHours() * 60 + now.getMinutes();
+    var nowMark = nowMinutes >= axisStart && nowMinutes <= axisEnd
+      ? '<div class="agenda-now" style="top:' + ((nowMinutes - axisStart) / span * 100) + '%;"><i></i><span>NOW</span></div>' : '';
+    // 时间重叠的块分栏并排，避免互相盖住（原来全部 left:6px/right:0）
+    var laneEnds = [];
+    today.forEach(function (e) {
+      var s0 = agentMinuteOfDay(e.start);
+      var e0 = Math.max(s0 + 20, agentMinuteOfDay(e.end));
+      var placed = -1;
+      for (var li = 0; li < laneEnds.length; li++) {
+        if (laneEnds[li] <= s0) { laneEnds[li] = e0; placed = li; break; }
+      }
+      if (placed < 0) { laneEnds.push(e0); placed = laneEnds.length - 1; }
+      e.__lane = placed;
+    });
+    var laneCount = Math.max(1, laneEnds.length);
+    var blocks = today.map(function (e) {
+      var done = agentEventDone(e);
+      var sm = agentMinuteOfDay(e.start), em = agentMinuteOfDay(e.end);
+      var top = (Math.max(axisStart, sm) - axisStart) / span * 100;
+      var height = Math.max(8, (Math.max(sm + 20, em) - Math.max(axisStart, sm)) / span * 100);
+      var id = e.event_id || e.id;
+      var title = String(e.title || '(untitled)');
+      var geo = 'left:6px;right:0;';
+      if (laneCount > 1) {
+        var lw = 100 / laneCount;
+        var lx = Math.min(e.__lane || 0, laneCount - 1);
+        geo = 'left:calc(6px + ' + (lx * lw).toFixed(2) + '%);right:' + (100 - (lx + 1) * lw).toFixed(2) + '%;';
+      }
+      return '<button type="button" class="agenda-block' + (done ? ' is-done' : '') + '" style="' + geo + 'top:' + top + '%;height:' + height + '%;" ' +
+        'title="' + agentEscape(agentCleanNotes(e.notes)) + '" onclick="DTWorkspace.openAgendaEvent(\'' + agentEscape(id) + '\')">' +
+        '<span class="agenda-block-time">' + agentClock(e.start) + '–' + agentClock(e.end) + '</span>' +
+        '<span class="agenda-block-title">' + agentEscape(title.length > (laneCount > 1 ? 24 : 46) ? title.slice(0, laneCount > 1 ? 24 : 46) + '…' : title) + '</span>' +
+        '<span class="agenda-block-dot">' + (done ? 'DONE' : '') + '</span>' +
+      '</button>';
+    }).join('');
+    // 时间轴高度按真实时长展开：短日程也有足够高度，长日程放进滚动窗口，不再压缩折叠
+    var ppm = span <= 300 ? 1.8 : 1.2;
+    var timelineH = Math.max(220, Math.round(span * ppm));
+    return '<div class="agenda-hero">' +
+      '<div class="agenda-ring" style="--offset:' + (circumference - dash).toFixed(1) + '">' +
+        '<svg viewBox="0 0 48 48"><circle class="agenda-ring-track" cx="24" cy="24" r="20"></circle><circle class="agenda-ring-value" cx="24" cy="24" r="20" style="stroke-dasharray:' + circumference.toFixed(1) + ';stroke-dashoffset:' + (circumference - dash).toFixed(1) + ';"></circle></svg>' +
+        '<b>' + doneCount + '/' + today.length + '</b>' +
+      '</div>' +
+      '<div class="agenda-overview"><b>' + agentDurationText(totalMinutes) + '</b><span>今日投入 · ' + doneCount + ' 项完成</span></div>' +
+      '<div class="agenda-legend"><i class="is-undone"></i>待完成 <i class="is-done"></i>已完成</div>' +
+      '<div class="agenda-actions">' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.resetTodayDone()">RESET 重置完成</button>' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.clearTodaySchedule()">CLEAR 清空今日</button>' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.clearAllAgenda()">CLEAR ALL 清空全部</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="agenda-timeline-scroll"><div class="agenda-timeline" style="height:' + timelineH + 'px;">' +
+      hourLines + nowMark + blocks +
+    '</div></div>' +
+    '<div class="agenda-hint">点击时间块查看详情 / 标记完成</div>';
+  }
+
+  function agentFindCalendarEvent(id) {
+    var events = agentPlanState.calendarEvents || [];
+    for (var i = 0; i < events.length; i++) {
+      if (String(events[i].event_id || events[i].id) === String(id)) return events[i];
+    }
+    return null;
+  }
+
+  function openAgendaEvent(id) {
+    var e = agentFindCalendarEvent(id);
+    if (!e) { toast('没有找到这个日程', 'error'); return; }
+    var done = agentEventDone(e);
+    var notes = agentCleanNotes(e.notes);
+    var project = agentEventProject(e);
+    modal('TODAY SCHEDULE 今日日程',
+      (project ? project + ' · ' : '') + agentClock(e.start) + ' – ' + agentClock(e.end) + ' · ' + (e.title || '(untitled)'),
+      '<div class="agent-agenda-detail">' +
+        '<p>' + (notes ? esc(notes) : '没有备注') + '</p>' +
+        '<div class="agent-agenda-done-state">' + (done ? '当前状态：已完成' : '当前状态：待完成') + '</div>' +
+        '<div class="dt-actions" style="margin-top:12px;">' +
+          '<button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CANCEL 取消</button>' +
+          '<button class="btn btn-sm ' + (done ? '' : 'btn-primary') + '" onclick="DTWorkspace.toggleAgendaDone(\'' + agentEscape(id) + '\')">' + (done ? 'UNDO 取消完成' : 'DONE 标记已完成') + '</button>' +
+        '</div>' +
+      '</div>');
+  }
+
+  async function toggleAgendaDone(id) {
+    var e = agentFindCalendarEvent(id);
+    if (!e) { toast('没有找到这个日程', 'error'); return; }
+    var wasDone = agentEventDone(e);
+    var base = String(e.notes || '').replace(/\s*\[AGENT-DONE\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    var notes = wasDone ? base : (base + ' ' + AGENT_DONE_MARKER).trim();
+    try {
+      await dtApi('/api/calendar/events/' + encodeURIComponent(e.event_id || e.id), {
+        method: 'PATCH',
+        body: JSON.stringify({ changes: { notes: notes }, scope: 'all' })
+      });
+      closeModal();
+      toast(wasDone ? '已取消完成' : '已标记完成', 'success');
+      go('calendar');
+    } catch (err) {
+      toast('状态更新失败：' + err.message, 'error');
+    }
+  }
+
+  function agentAddDays(dateKey, days) {
+    var d = new Date(dateKey + 'T00:00:00+08:00');
+    d.setDate(d.getDate() + days);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function agentDateRange(start, end) {
+    var out = [];
+    var cur = start;
+    for (var i = 0; i < 31 && cur <= end; i++) {
+      out.push(cur);
+      cur = agentAddDays(cur, 1);
+    }
+    return out;
+  }
+
+  function agentClockMinute(value) {
+    var m = String(value || '').match(/^(\d{1,2}):(\d{2})/);
+    if (!m) return 0;
+    return Math.max(0, Math.min(1439, Number(m[1]) * 60 + Number(m[2])));
+  }
+
+  async function agentCollectRollover(project, start) {
+    var from = agentAddDays(start, -14);
+    var res = await dtApi('/api/calendar/events?start=' + encodeURIComponent(agentIso(from, '00:00')) +
+      '&end=' + encodeURIComponent(agentIso(start, '00:00')) + '&tz=Asia%2FShanghai');
+    var events = (res && res.occurrences) || [];
+    var now = new Date();
+    var todayKey = agentLocalDateKey(now);
+    var nowMinute = now.getHours() * 60 + now.getMinutes();
+    return events.filter(function (e) {
+      if (!e || !e.start || !e.end) return false;
+      if (agentEventProject(e) !== project) return false;
+      var day = agentLocalDateKey(e.start);
+      if (day > start) return false;
+      // 今天已经开始但还没结束的块不抢跑；已过结束时间的块才算顺延。
+      if (day === todayKey && day === start && agentClockMinute(agentClock(e.end)) >= nowMinute) return false;
+      return !agentEventDone(e);
+    }).map(function (e) {
+      return {
+        event_id: String(e.event_id || e.id || ''),
+        date: agentLocalDateKey(e.start),
+        start: agentClock(e.start),
+        end: agentClock(e.end),
+        title: String(e.title || '未完成任务').slice(0, 80),
+        notes: agentCleanNotes(e.notes)
+      };
+    });
+  }
+
+  function agentMergeRollover(schedule, rollover, start, end) {
+    var out = schedule.slice();
+    var dates = agentDateRange(start, end);
+    if (!dates.length || !rollover.length) return out;
+
+    function overlaps(date, a, b) {
+      for (var i = 0; i < out.length; i++) {
+        var x = out[i];
+        if (String(x.date) !== date) continue;
+        var xs = agentClockMinute(x.start), xe = agentClockMinute(x.end);
+        if (xs === xe) xe = xs + 30;
+        if (a < xe && b > xs) return true;
+      }
+      return false;
+    }
+    var todayKey = agentLocalDateKey(new Date());
+    var nowMinute = new Date().getHours() * 60 + new Date().getMinutes();
+    function isPast(date, minute) {
+      return date === todayKey && minute < nowMinute;
+    }
+    function alreadyThere(item) {
+      for (var i = 0; i < out.length; i++) {
+        var x = out[i];
+        if (String(x.date) === item.date && String(x.start) === item.start &&
+            String(x.title || '') === String(item.title || '')) return true;
+      }
+      return false;
+    }
+
+    for (var r = 0; r < rollover.length && out.length < 12; r++) {
+      var item = rollover[r];
+      if (alreadyThere(item)) continue;
+      var sm = agentClockMinute(item.start);
+      var em = agentClockMinute(item.end);
+      if (em <= sm) em = sm + 30;
+      var placed = false;
+      function put(date, a, b) {
+        out.push({
+          date: date,
+          start: String(Math.floor(a / 60)).padStart(2, '0') + ':' + String(a % 60).padStart(2, '0'),
+          end: String(Math.floor(b / 60)).padStart(2, '0') + ':' + String(b % 60).padStart(2, '0'),
+          title: item.title,
+          notes: ('顺延未完成：' + (item.notes || '')).slice(0, 140),
+          rollover: true,
+          rolloverId: item.event_id
+        });
+      }
+
+      // First choice: the next day that has the original clock slot free.
+      for (var di = 0; di < dates.length && !placed; di++) {
+        if (!isPast(dates[di], sm) && !overlaps(dates[di], sm, em)) {
+          put(dates[di], sm, em);
+          placed = true;
+        }
+      }
+      // Fallback: keep looking on later days, shifting by 30 minutes.
+      if (!placed) {
+        for (var dj = 0; dj < dates.length && !placed; dj++) {
+          for (var shift = 30; shift <= 180; shift += 30) {
+            var a = sm + shift, b = em + shift;
+            if (b > 23 * 60 + 30) break;
+            if (isPast(dates[dj], a)) continue;
+            if (overlaps(dates[dj], a, b)) continue;
+            put(dates[dj], a, b);
+            placed = true;
+            break;
+          }
+        }
+      }
+    }
+    out.sort(function (a, b) {
+      return String(a.date + a.start).localeCompare(String(b.date + b.start));
+    });
+    return out;
+  }
+
+  function agentTodayEvents() {
+    var todayKey = agentLocalDateKey(new Date());
+    return (agentPlanState.calendarEvents || []).filter(function (e) {
+      return e && e.start && agentLocalDateKey(e.start) === todayKey;
+    });
+  }
+
+  function agentSelectedProject() {
+    return agentProjectName((document.getElementById('agent-plan-project') || {}).value) || (agentPlanState.generated && agentPlanState.generated.project) || '';
+  }
+
+  async function resetTodayDone() {
+    var project = agentSelectedProject();
+    if (!project) { toast('先填写要操作的项目名', 'error'); return; }
+    var done = agentTodayEvents().filter(function (e) { return agentEventProject(e) === project && agentEventDone(e); });
+    if (!done.length) { toast('今天没有已完成项', 'info'); return; }
+    if (!confirm('重置今天所有“已完成”标记？')) return;
+    try {
+      for (var i = 0; i < done.length; i++) {
+        var e = done[i];
+        var notes = String(e.notes || '').replace(/\s*\[AGENT-DONE\]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+        await dtApi('/api/calendar/events/' + encodeURIComponent(e.event_id || e.id), {
+          method: 'PATCH',
+          body: JSON.stringify({ changes: { notes: notes }, scope: 'all' })
+        });
+      }
+      toast('已重置今天 ' + done.length + ' 项完成状态', 'success');
+      go('calendar');
+    } catch (err) { toast('重置失败：' + err.message, 'error'); }
+  }
+
+  // 一键清空全部日程：按月扫描过去 12 个月到未来 12 个月，逐条删除（任务看板保留）
+  async function clearAllAgenda() {
+    if (!confirm('清空全部日程？所有日期上的时间块都会被删除，任务看板保留。此操作不可撤销。')) return;
+    var now = new Date();
+    var total = 0, failed = 0;
+    for (var k = -12; k <= 12; k++) {
+      var a = new Date(now.getFullYear(), now.getMonth() + k, 1);
+      var b = new Date(now.getFullYear(), now.getMonth() + k + 1, 0, 23, 59, 59);
+      var list;
+      try {
+        list = await dtApi('/api/calendar/events?start=' + encodeURIComponent(a.toISOString()) +
+          '&end=' + encodeURIComponent(b.toISOString()) + '&tz=Asia%2FShanghai');
+      } catch (e) { continue; }
+      var evs = (list && list.occurrences) || [];
+      for (var i = 0; i < evs.length; i++) {
+        var id = evs[i].event_id || evs[i].id;
+        if (!id) continue;
+        try {
+          await dtApi('/api/calendar/events/' + encodeURIComponent(id), { method: 'DELETE' });
+          total++;
+        } catch (e2) { failed++; }
+      }
+    }
+    toast('已清空 ' + total + ' 条日程' + (failed ? '，' + failed + ' 条删除失败' : ''), total ? 'success' : 'info');
+    go('calendar');
+  }
+
+  async function clearTodaySchedule() {
+    var project = agentSelectedProject();
+    if (!project) { toast('先填写要清空的项目名', 'error'); return; }
+    var agentEvents = agentTodayEvents().filter(function (e) { return agentEventProject(e) === project; });
+    if (!agentEvents.length) { toast('今天没有自动排程', 'info'); return; }
+    if (!confirm('删除今天所有自动排程？任务看板和完成状态会一起移除。')) return;
+    try {
+      for (var i = 0; i < agentEvents.length; i++) {
+        var e = agentEvents[i];
+        await dtApi('/api/calendar/events/' + encodeURIComponent(e.event_id || e.id), { method: 'DELETE' });
+      }
+      toast('已清空今天 ' + agentEvents.length + ' 个自动日程', 'success');
+      go('calendar');
+    } catch (err) { toast('清空失败：' + err.message, 'error'); }
+  }
+
   async function calendar(content) {
     var now = new Date();
     var start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
@@ -2605,14 +3814,22 @@ function registerFigure(f) {
     var data = res[0].status === 'fulfilled' ? res[0].value : { calendars: [] };
     var events = (res[1].status === 'fulfilled' && res[1].value.occurrences) || [];
     var cals = data.calendars || [];
-    content.innerHTML = card('CALENDAR 日历',
+    agentPlanState.calendarEvents = events;
+    content.innerHTML =
+      card('AGENT MENTOR 智能排程', agentPanelHtml()) +
+      card('TODAY AGENDA 今日日程', '<div style="padding:12px 14px;">' + agentAgendaHtml(events) + '</div>') +
+      card('CALENDAR 日历',
       '<div style="padding:12px 14px;">' +
         '<div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newEvent()">NEW EVENT 新建日程</button><button class="btn btn-sm" onclick="DTWorkspace.go(\'calendar\')">REFRESH 刷新</button></div>' +
-        '<div class="dt-list" style="margin-top:10px;">' + (events.length ? events.map(function (e) {
-          return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(e.title || '(untitled)') + '</b><small>' + fmtDate(e.start) + ' → ' + fmtDate(e.end) + '</small></div><span class="dt-pill">EVENT</span></div>';
-        }).join('') : '<div class="dt-empty">本月还没有日程</div>') + '</div>' +
-        '<div class="dt-note" style="margin-top:10px;">' + cals.length + ' 个日历 · 与 DeepTutor 学习计划、Mastery review、任务块共享。</div>' +
+        '<details class="dt-calendar-details" open><summary>完整日历 · ' + events.length + ' 个事件</summary>' +
+          '<div class="dt-list" style="margin-top:10px;">' + (events.length ? events.map(function (e) {
+            return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(e.title || '(untitled)') + '</b><small>' + fmtDate(e.start) + ' → ' + fmtDate(e.end) + '</small></div><span class="dt-pill">EVENT</span></div>';
+          }).join('') : '<div class="dt-empty">本月还没有日程</div>') + '</div>' +
+        '</details>' +
       '</div>');
+    loadAgentMentors();
+    if (agentPlanState.generated) renderAgentPreview();
+    previewAgentTasks();
   }
   function newEvent() {
     var d = new Date(Date.now() + 3600000);
@@ -3226,6 +4443,16 @@ function registerFigure(f) {
     mlCloseSelectPop();
   }, true);
 
+  window.__agentPlanTest = {
+    parseJson: agentParseJson,
+    projectMarker: agentProjectMarker,
+    eventProject: agentEventProject,
+    cleanNotes: agentCleanNotes,
+    localFallback: agentLocalFallback,
+    mergeRollover: agentMergeRollover,
+    clockMinute: agentClockMinute
+  };
+
   window.DTWorkspace = {
     render: render, renderGroup: renderGroup, renderSection: renderSection, navigate: navigate, go: go, renderTutor: tutor, closeModal: closeModal,
     newKb: newKb, createKb: createKb, uploadKb: uploadKb, deleteKb: deleteKb,
@@ -3238,6 +4465,7 @@ function registerFigure(f) {
     chooseChatAttachments: chooseChatAttachments, chooseChatImages: chooseChatImages, chatFilesSelected: chatFilesSelected, chatImagesSelected: chatImagesSelected, setChatKb: setChatKb, setChatClean: setChatClean,
     removeChatAttachment: removeChatAttachment, indexChatAttachment: indexChatAttachment,
     newEvent: newEvent, createEvent: createEvent, newTask: newTask, createTask: createTask,
+    generateAgentSchedule: generateAgentSchedule, applyAgentSchedule: applyAgentSchedule, updateExistingPlan: updateExistingPlan, clearAgentSchedule: clearAgentSchedule, chooseAgentTaskFile: chooseAgentTaskFile, importAgentTaskFile: importAgentTaskFile, previewAgentTasks: previewAgentTasks, clearAgentTasks: clearAgentTasks, agentMentorChanged: agentMentorChanged, openAgendaEvent: openAgendaEvent, toggleAgendaDone: toggleAgendaDone, resetTodayDone: resetTodayDone, clearTodaySchedule: clearTodaySchedule, clearAllAgenda: clearAllAgenda,
     newMastery: newMastery, createMastery: createMastery, openMastery: openMastery, studyMastery: studyMastery,
     newBook: newBook, createBook: createBook, openBook: openBook, openBookProposal: openBookProposal, openProposalById: openProposalById, confirmBookProposal: confirmBookProposal, buildBookSpine: buildBookSpine, openBookPage: openBookPage,
     newReading: newReading, createReading: createReading, openReading: openReading, uploadReading: uploadReading, createReadingSession: createReadingSession, openReadingMaterial: openReadingMaterial,

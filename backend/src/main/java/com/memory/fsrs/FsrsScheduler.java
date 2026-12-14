@@ -34,6 +34,7 @@ public final class FsrsScheduler {
 
     private final double[] w;
     private final double retention;
+    private final double intervalFactor;
     private final int maxIntervalDays;
 
     public FsrsScheduler() {
@@ -46,6 +47,7 @@ public final class FsrsScheduler {
         }
         this.w = weights.clone();
         this.retention = retention;
+        this.intervalFactor = (81.0 / 19.0) * (Math.pow(retention, -2) - 1);
         this.maxIntervalDays = maxIntervalDays;
     }
 
@@ -145,7 +147,7 @@ public final class FsrsScheduler {
     }
 
     public int intervalDays(double stability) {
-        double days = stability * (81.0 / 19.0) * (Math.pow(retention, -2) - 1);
+        double days = stability * intervalFactor;
         long rounded = Math.round(days);
         if (rounded < 1) {
             rounded = 1;

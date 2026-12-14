@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="733" viewBox="0 0 1800 733">
+<rect width="100%" height="100%" fill="white"/>
+<ellipse cx="130.00" cy="62.00" rx="10.00" ry="10.00" fill="white" stroke="#1B2B3A" stroke-width="1.5"/>
+<line x1="130.00" y1="72.00" x2="130.00" y2="108.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="110.00" y1="86.00" x2="150.00" y2="86.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="130.00" y1="108.00" x2="114.00" y2="132.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<line x1="130.00" y1="108.00" x2="146.00" y2="132.00" stroke="#1B2B3A" stroke-width="1.5" stroke-linecap="round"/>
+<text x="130.00" y="148.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">学习者</text>
+<line x1="130.00" y1="150.00" x2="130.00" y2="683.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="423.00" y="58.00" width="184.00" height="58.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<text x="515.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">P5 前端</text>
+<line x1="515.00" y1="145.00" x2="515.00" y2="683.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="808.00" y="58.00" width="184.00" height="58.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<text x="900.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">StatsController</text>
+<line x1="900.00" y1="145.00" x2="900.00" y2="683.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="1193.00" y="58.00" width="184.00" height="58.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<text x="1285.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">StatsService</text>
+<line x1="1285.00" y1="145.00" x2="1285.00" y2="683.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="1578.00" y="58.00" width="184.00" height="58.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<text x="1670.00" y="87.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">H2 业务库</text>
+<line x1="1670.00" y1="145.00" x2="1670.00" y2="683.00" stroke="#B7C3CF" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="10 8"/>
+<rect x="123.00" y="213.00" width="14.00" height="410.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="508.00" y="213.00" width="14.00" height="410.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="893.00" y="277.00" width="14.00" height="90.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="1278.00" y="341.00" width="14.00" height="218.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<rect x="1663.00" y="405.00" width="14.00" height="90.00" fill="#F4D7B8" stroke="#A9762A" stroke-width="1.0"/>
+<line x1="130.00" y1="225.00" x2="515.00" y2="225.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="515.00,225.00 507.00,229.00 507.00,221.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="260.53" y="196.68" width="123.94" height="24.65" fill="white"/>
+<text x="322.50" y="209.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">1  打开 STATS</text>
+<line x1="515.00" y1="289.00" x2="900.00" y2="289.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="900.00,289.00 892.00,293.00 892.00,285.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="587.56" y="260.68" width="239.88" height="24.65" fill="white"/>
+<text x="707.50" y="273.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">2  GET /stats/overview</text>
+<line x1="900.00" y1="353.00" x2="1285.00" y2="353.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1285.00,353.00 1277.00,357.00 1277.00,349.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1019.99" y="324.68" width="145.02" height="24.65" fill="white"/>
+<text x="1092.50" y="337.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">3  overview()</text>
+<line x1="1285.00" y1="417.00" x2="1670.00" y2="417.00" stroke="#33475B" stroke-width="1.5" stroke-linecap="round"/>
+<polygon points="1670.00,417.00 1662.00,421.00 1662.00,413.00" fill="#33475B" stroke="#33475B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1383.91" y="388.68" width="187.18" height="24.65" fill="white"/>
+<text x="1477.50" y="401.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">4  GROUP BY 日期/状态</text>
+<line x1="1670.00" y1="481.00" x2="1285.00" y2="481.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="1285.00,481.00 1293.00,477.00 1293.00,485.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="1436.61" y="452.68" width="81.78" height="24.65" fill="white"/>
+<text x="1477.50" y="465.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">5  聚合结果</text>
+<line x1="1285.00" y1="545.00" x2="515.00" y2="545.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="515.00,545.00 523.00,541.00 523.00,549.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="859.11" y="516.67" width="81.78" height="24.65" fill="white"/>
+<text x="900.00" y="529.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">6  JSON</text>
+<line x1="515.00" y1="609.00" x2="130.00" y2="609.00" stroke="#33475B" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="9 7"/>
+<polygon points="130.00,609.00 138.00,605.00 138.00,613.00" fill="#33475B" stroke="#33475B" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="271.07" y="580.67" width="102.86" height="24.65" fill="white"/>
+<text x="322.50" y="593.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central">7  图表与热力图</text>
+</svg>

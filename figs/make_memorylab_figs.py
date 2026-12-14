@@ -60,35 +60,75 @@ def box(cv, x, y, w, h, title, lines=None, color=BLUE, title_size=19, line_size=
 
 
 def usecase():
-    cv = Svg(1600, 1000)
-    cv.rect(430, 65, 750, 860, "white", "#7F92A5", 1.5, dash="10 8")
-    cv.text(805, 92, "Memory Lab 本地工作台", 19, "#4A5F75", True)
-    actor(cv, 180, 480, "学习者", "<<local user>>")
-    actor(cv, 1370, 480, "AI 模型 / DeepTutor", "<<external>>")
+    cv = Svg(1900, 1100)
 
-    names = [
-        "导入 PDF / Word / PPT", "提取图文", "简化教程", "生成记忆卡",
-        "复习卡片", "管理卡片与卡组", "查看统计", "方法周实验",
-        "AI 导师答疑", "划线提问", "导师生成卡片", "配置模型", "DeepTutor 工作台", "回忆卡片", "文言白话改写",
+    # 系统边界
+    cv.rect(320, 100, 1260, 860, "white", "#7F92A5", 1.5, dash="10 8")
+    cv.text(950, 72, "Memory Lab 本地工作台", 22, "#4A5F75", True)
+
+    # 三个纵向分组，避免横向连线穿过其他用例
+    lanes = [
+        {
+            "x": 560, "title": "教材与卡片", "color": BLUE,
+            "items": ["导入 PDF / Word / PPT", "提取图文", "简化教程",
+                      "生成记忆卡", "管理卡片与卡组", "导出图文教程"],
+        },
+        {
+            "x": 950, "title": "复习与分析", "color": ORANGE,
+            "items": ["复习卡片", "按书籍/章节筛选", "主动回忆",
+                      "查看统计", "方法周实验"],
+        },
+        {
+            "x": 1340, "title": "导师与设置", "color": PURPLE,
+            "items": ["AI 导师答疑", "划线提问", "导师生成卡片",
+                      "导师回答改写", "导师图解", "配置模型",
+                      "使用 DeepTutor 工作台"],
+        },
     ]
-    top, step = 190, 50
-    ucs = []
-    for i, name in enumerate(names):
-        cy = top + i * step
-        cv.ellipse(805, cy, 300, 25, "#E8F1FB", "#2E5E8C", 1.3)
-        cv.text(805, cy, name, 17, INK)
-        ucs.append((cy, 505, 1105))
-    for cy, l, r in ucs:
-        cv.line(205, 500, l, cy, LINE, 1.0)
-    # external association bus, outside the system boundary
-    cv.line(1342, 500, 1210, 500, "#6B4410", 1.2)
-    cv.line(1210, 500, 1210, 890, "#6B4410", 1.2)
-    for idx in (2, 8, 9, 10, 12, 14):
-        cy, l, r = ucs[idx]
-        cv.line(1210, cy, r, cy, "#6B4410", 1.2)
-    cv.text(800, 955, "外部服务不可用时，导入、复习、统计和卡片管理仍可离线使用。", 14, "#5D6D7E")
-    cv.save(os.path.join(FIG, "usecase.svg"))
 
+    top_y, row_step = 240, 78
+    positions = {}
+    for lane in lanes:
+        cx = lane["x"]
+        cv.text(cx, 145, lane["title"], 22, lane["color"], True)
+        for i, name in enumerate(lane["items"]):
+            cy = top_y + i * row_step
+            cv.ellipse(cx, cy, 170, 31, "#E8F1FB", "#2E5E8C", 1.3)
+            cv.text(cx, cy, name, 22, INK)
+            positions[name] = (cx, cy)
+        # 每列一条竖向总线
+        last_y = top_y + (len(lane["items"]) - 1) * row_step
+        cv.line(cx - 190, 185, cx - 190, last_y, LINE, 1.1)
+
+    # 学习者：一条左主干 + 顶部横向分配总线 + 三列分支
+    actor(cv, 100, 560, "学习者", "<<local user>>")
+    cv.line(135, 560, 190, 560, LINE, 1.1)
+    cv.line(190, 560, 190, 185, LINE, 1.1)
+    cv.line(190, 185, 1150, 185, LINE, 1.1)
+    for lane in lanes:
+        cx = lane["x"]
+        cv.line(cx - 190, 185, cx - 190, top_y + (len(lane["items"]) - 1) * row_step, LINE, 1.1)
+        for i, name in enumerate(lane["items"]):
+            cy = top_y + i * row_step
+            cv.line(cx - 190, cy, cx - 170, cy, LINE, 1.1)
+
+    # AI 模型 / DeepTutor：右侧独立总线，只连接右侧相关用例
+    actor(cv, 1740, 560, "AI 模型 / DeepTutor", "<<external>>")
+    cv.line(1705, 560, 1660, 560, "#6B4410", 1.2)
+    ai_names = ["AI 导师答疑", "划线提问", "导师生成卡片", "配置模型",
+                "使用 DeepTutor 工作台"]
+    ai_ys = [positions[n][1] for n in ai_names]
+    cv.line(1660, min(ai_ys), 1660, max(ai_ys), "#6B4410", 1.2)
+    for name in ai_names:
+        cx, cy = positions[name]
+        cv.line(1660, cy, cx + 170, cy, "#6B4410", 1.2)
+
+    # 文档服务/启动器是内部组件，不画成用例参与者，避免底部线交叉
+    cv.text(950, 1020,
+            "注：文档服务/启动器是系统内部组件，其调用见导入时序图；不作为独立用例参与者。",
+            13, "#5D6D7E")
+
+    cv.save(os.path.join(FIG, "usecase.svg"))
 
 def architecture():
     cv = Svg(1800, 980)
@@ -257,6 +297,7 @@ def sequence():
         {"name": "学习者", "kind": "actor"},
         {"name": "P5 前端", "kind": "object", "color": BLUE},
         {"name": "Flask 文档服务", "kind": "object", "color": ORANGE},
+        {"name": "SQLite 文档库", "kind": "object", "color": GREY},
         {"name": "LLM 服务", "kind": "object", "color": RED},
         {"name": "Spring Boot", "kind": "object", "color": GREEN},
         {"name": "H2 / MySQL", "kind": "object", "color": PURPLE},
@@ -264,26 +305,71 @@ def sequence():
     msgs = [
         {"kind": "sync", "f": 0, "t": 1, "text": "1  上传 PDF/Word/PPT"},
         {"kind": "sync", "f": 1, "t": 2, "text": "2  POST /api/documents/upload"},
-        {"kind": "self", "f": 2, "text": "3  保存 uploads，写 document"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "3  保存 uploads，写 document"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "3.1  写入完成"},
         {"kind": "ret", "f": 2, "t": 1, "text": "4  返回 doc_id"},
         {"kind": "sync", "f": 0, "t": 1, "text": "5  EXTRACT 提取"},
         {"kind": "sync", "f": 1, "t": 2, "text": "6  POST /process"},
         {"kind": "self", "f": 2, "text": "7  PyMuPDF/docx/pptx 提取"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "7.1  写 document_blocks"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "7.2  返回块数"},
         {"kind": "ret", "f": 2, "t": 1, "text": "8  返回块数/章节"},
         {"kind": "sync", "f": 0, "t": 1, "text": "9  SIMPLIFY 简化"},
         {"kind": "sync", "f": 1, "t": 2, "text": "10  POST /simplify"},
-        {"kind": "sync", "f": 2, "t": 3, "text": "11  chat/completions"},
-        {"kind": "ret", "f": 3, "t": 2, "text": "12  简化文本"},
+        {"kind": "sync", "f": 2, "t": 4, "text": "11  chat/completions"},
+        {"kind": "ret", "f": 4, "t": 2, "text": "12  简化文本"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "12.1  更新 simplified_text"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "12.2  更新完成"},
         {"kind": "ret", "f": 2, "t": 1, "text": "13  返回进度与教程"},
         {"kind": "sync", "f": 0, "t": 1, "text": "14  MAKE CARDS 生成卡片"},
         {"kind": "self", "f": 2, "text": "15  导出结构化 DOCX"},
-        {"kind": "sync", "f": 2, "t": 4, "text": "16  POST /api/v1/import/docx"},
-        {"kind": "self", "f": 4, "text": "17  写 note/card"},
-        {"kind": "ret", "f": 4, "t": 2, "text": "18  导入结果"},
+        {"kind": "sync", "f": 2, "t": 5, "text": "16  POST /api/v1/import/docx"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "17  INSERT import_job / note / card"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "17.1  写入成功"},
+        {"kind": "ret", "f": 5, "t": 2, "text": "18  导入结果"},
         {"kind": "ret", "f": 2, "t": 1, "text": "19  返回卡片数量"},
         {"kind": "ret", "f": 1, "t": 0, "text": "20  进入 REVIEW 队列"},
     ]
     render_seq(parts, msgs, os.path.join(FIG, "sequence.svg"), width=1800, step=60, self_step=82, font=18)
+
+
+def sequence_import_detail():
+    """Import-only sequence: expose Controller -> Service -> Mapper -> DB."""
+    parts = [
+        {"name": "学习者", "kind": "actor"},
+        {"name": "P5 前端", "kind": "object", "color": BLUE},
+        {"name": "Flask 文档服务", "kind": "object", "color": ORANGE},
+        {"name": "ImportController", "kind": "object", "color": GREEN},
+        {"name": "ImportService", "kind": "object", "color": GREEN},
+        {"name": "Mapper / MyBatis", "kind": "object", "color": GREY},
+        {"name": "H2 / MySQL", "kind": "object", "color": PURPLE},
+    ]
+    msgs = [
+        {"kind": "sync", "f": 0, "t": 1, "text": "1  生成卡片"},
+        {"kind": "sync", "f": 1, "t": 2, "text": "2  POST /documents/{id}/cards"},
+        {"kind": "self", "f": 2, "text": "3  组装结构化 DOCX"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "4  POST /api/v1/import/docx"},
+        {"kind": "sync", "f": 3, "t": 4, "text": "5  importDocx(file)"},
+        {"kind": "sync", "f": 4, "t": 5, "text": "6  insertJob(PARSING)"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "6.1  INSERT import_job"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "6.2  OK"},
+        {"kind": "ret", "f": 5, "t": 4, "text": "6.3  jobId"},
+        {"kind": "sync", "f": 4, "t": 5, "text": "7  insert(note)"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "7.1  INSERT note"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "7.2  OK"},
+        {"kind": "sync", "f": 4, "t": 5, "text": "8  insert(card)"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "8.1  INSERT card"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "8.2  OK"},
+        {"kind": "sync", "f": 4, "t": 5, "text": "9  updateJob(DONE)"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "9.1  UPDATE import_job"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "9.2  OK"},
+        {"kind": "ret", "f": 4, "t": 3, "text": "10  ImportResult"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "11  200 JSON"},
+        {"kind": "ret", "f": 2, "t": 1, "text": "12  created_cards"},
+        {"kind": "ret", "f": 1, "t": 0, "text": "13  进入 REVIEW"},
+    ]
+    render_seq(parts, msgs, os.path.join(FIG, "sequence-import-detail.svg"),
+               width=1800, step=60, self_step=82, font=17)
 
 
 def main():
@@ -291,8 +377,10 @@ def main():
     svg_arch_layered.main()
     relationship()
     sequence()
+    sequence_import_detail()
     svg_class_layered.main()
-    for name in ("usecase", "architecture", "relationship", "sequence", "class"):
+    for name in ("usecase", "architecture", "relationship", "sequence",
+                 "sequence-import-detail", "class"):
         print(os.path.join(FIG, name + ".svg"))
 
 

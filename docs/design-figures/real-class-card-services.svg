@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2300" height="1550" viewBox="0 0 2300 1550">
+<rect width="100%" height="100%" fill="white"/>
+<text x="1150.00" y="38.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="25" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">卡片与导入服务类图（按真实字段/方法）</text>
+<rect x="40.00" y="90.00" width="380.00" height="189.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="40.00" y1="138.00" x2="420.00" y2="138.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="230.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">CardController</text>
+<text x="230.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;controller&gt;&gt;</text>
+<text x="49.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardService : CardService</text>
+<text x="49.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardQualityService : CardQualityService</text>
+<line x1="40.00" y1="189.00" x2="420.00" y2="189.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="49.00" y="197.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ list(...) : Result</text>
+<text x="49.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ create(Card) : Result</text>
+<text x="49.00" y="243.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ batchDelete(...) : Result</text>
+<rect x="40.00" y="430.00" width="380.00" height="143.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="40.00" y1="478.00" x2="420.00" y2="478.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="230.00" y="448.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ImportController</text>
+<text x="230.00" y="468.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;controller&gt;&gt;</text>
+<text x="49.00" y="486.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- importService : ImportService</text>
+<line x1="40.00" y1="506.00" x2="420.00" y2="506.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="49.00" y="514.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ importDocx(MultipartFile) : Result</text>
+<text x="49.00" y="537.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ job(Long) : Result</text>
+<rect x="500.00" y="90.00" width="400.00" height="212.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="500.00" y1="138.00" x2="900.00" y2="138.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="700.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">CardService</text>
+<text x="700.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="509.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<text x="509.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deckMapper : DeckMapper</text>
+<text x="509.00" y="192.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- classificationService : CardClassificationService</text>
+<line x1="500.00" y1="212.00" x2="900.00" y2="212.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="509.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ deleteBatch(List&lt;Long&gt;) : int</text>
+<text x="509.00" y="243.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ deleteByFilter(...) : int</text>
+<text x="509.00" y="266.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ collection(...) : List&lt;Card&gt;</text>
+<rect x="500.00" y="470.00" width="400.00" height="258.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="500.00" y1="518.00" x2="900.00" y2="518.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="700.00" y="488.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">ImportService</text>
+<text x="700.00" y="508.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="509.00" y="526.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- docxImporter : DocxImporter</text>
+<text x="509.00" y="549.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- classificationService : CardClassificationService</text>
+<text x="509.00" y="572.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- noteMapper : NoteMapper</text>
+<text x="509.00" y="595.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<text x="509.00" y="618.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deckMapper : DeckMapper</text>
+<text x="509.00" y="641.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- importJobMapper : ImportJobMapper</text>
+<line x1="500.00" y1="661.00" x2="900.00" y2="661.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="509.00" y="669.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ importDocx(MultipartFile) : ImportResult</text>
+<text x="509.00" y="692.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ getJob(Long) : ImportJob</text>
+<rect x="980.00" y="90.00" width="350.00" height="120.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="980.00" y1="138.00" x2="1330.00" y2="138.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1155.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">CardQualityService</text>
+<text x="1155.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="989.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<line x1="980.00" y1="166.00" x2="1330.00" y2="166.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="989.00" y="174.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ cleanup(boolean) : ...</text>
+<rect x="980.00" y="390.00" width="380.00" height="189.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="980.00" y1="438.00" x2="1360.00" y2="438.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1170.00" y="408.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">CardClassificationService</text>
+<text x="1170.00" y="428.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
+<text x="989.00" y="446.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- noteMapper : NoteMapper</text>
+<text x="989.00" y="469.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- cardMapper : CardMapper</text>
+<text x="989.00" y="492.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deckMapper : DeckMapper</text>
+<line x1="980.00" y1="512.00" x2="1360.00" y2="512.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="989.00" y="520.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ classifyAll() : int</text>
+<text x="989.00" y="543.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ ensureBookChapter(...) : Long</text>
+<rect x="980.00" y="850.00" width="350.00" height="120.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="980.00" y1="898.00" x2="1330.00" y2="898.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1155.00" y="868.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">DocxImporter</text>
+<text x="1155.00" y="888.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;component&gt;&gt;</text>
+<text x="989.00" y="906.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- (解析 DOCX，返回 List&lt;ParsedNote&gt;)</text>
+<line x1="980.00" y1="926.00" x2="1330.00" y2="926.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<text x="989.00" y="934.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ parse(InputStream) : List&lt;ParsedNote&gt;</text>
+<rect x="1450.00" y="80.00" width="390.00" height="166.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="1450.00" y1="128.00" x2="1840.00" y2="128.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1645.00" y="98.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">CardMapper</text>
+<text x="1645.00" y="118.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;interface&gt;&gt;</text>
+<text x="1459.00" y="136.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«interface» extends BaseMapper&lt;Card&gt;</text>
+<line x1="1450.00" y1="156.00" x2="1840.00" y2="156.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1459.00" y="164.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ selectById(Long)</text>
+<text x="1459.00" y="187.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ insert(Card)</text>
+<text x="1459.00" y="210.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ update(...)</text>
+<rect x="1450.00" y="480.00" width="390.00" height="166.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="1450.00" y1="528.00" x2="1840.00" y2="528.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1645.00" y="498.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">BaseMapper&lt;T&gt;</text>
+<text x="1645.00" y="518.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;interface&gt;&gt;</text>
+<text x="1459.00" y="536.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«interface» com.baomidou.mybatisplus</text>
+<line x1="1450.00" y1="556.00" x2="1840.00" y2="556.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1459.00" y="564.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ selectById(Serializable)</text>
+<text x="1459.00" y="587.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ insert(T)</text>
+<text x="1459.00" y="610.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ updateById(T)</text>
+<line x1="420.00" y1="180.00" x2="500.00" y2="180.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="420.00,180.00 420.00,188.00 434.00,180.00 420.00,172.00" fill="#1B2B3A" stroke="#33475B" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="442.36" y="162.03" width="35.28" height="15.95" fill="white"/>
+<text x="460.00" y="170.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">字段持有</text>
+<line x1="420.00" y1="500.00" x2="500.00" y2="520.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="420.00,500.00 418.06,507.76 433.58,503.40 421.94,492.24" fill="#1B2B3A" stroke="#33475B" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="442.36" y="492.02" width="35.28" height="15.95" fill="white"/>
+<text x="460.00" y="500.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">字段持有</text>
+<line x1="900.00" y1="250.00" x2="980.00" y2="180.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="900.00,250.00 905.27,256.02 910.54,240.78 894.73,243.98" fill="#1B2B3A" stroke="#33475B" stroke-width="1.0" stroke-linejoin="round"/>
+<rect x="922.36" y="197.03" width="35.28" height="15.95" fill="white"/>
+<text x="940.00" y="205.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">字段持有</text>
+<line x1="900.00" y1="300.00" x2="980.00" y2="430.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="980.00,430.00 972.40,425.28 979.21,421.09" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="922.36" y="348.02" width="35.28" height="15.95" fill="white"/>
+<text x="940.00" y="356.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">调用分类</text>
+<line x1="900.00" y1="560.00" x2="980.00" y2="520.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="980.00,520.00 974.63,527.16 971.06,520.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="929.18" y="523.02" width="21.64" height="15.95" fill="white"/>
+<text x="940.00" y="531.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">调用</text>
+<line x1="900.00" y1="620.00" x2="980.00" y2="900.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="980.00,900.00 973.96,893.41 981.65,891.21" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="912.13" y="743.02" width="55.74" height="15.95" fill="white"/>
+<text x="940.00" y="751.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">解析 DOCX</text>
+<line x1="1360.00" y1="200.00" x2="1450.00" y2="200.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1450.00,200.00 1442.00,204.00 1442.00,196.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1366.90" y="183.03" width="76.20" height="15.95" fill="white"/>
+<text x="1405.00" y="191.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">cardMapper</text>
+<line x1="1640.00" y1="480.00" x2="1640.00" y2="430.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<rect x="1608.10" y="439.75" width="63.80" height="14.50" fill="white"/>
+<text x="1640.00" y="447.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="10" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">«realize»</text>
+<rect x="217.93" y="1440.58" width="564.14" height="18.85" fill="white"/>
+<text x="500.00" y="1450.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：Controller/Service 的字段均为 final 注入；Mapper 是 MyBatis-Plus 接口，不是实体对象。</text>
+</svg>
