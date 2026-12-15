@@ -56,3 +56,6 @@ deep-tutor/clean-stale-launcher.ps1
 docs/SESSION_HANDOFF.md
 修复H2权限.cmd
 重建H2数据库.cmd
+
+# local agent working files
+.os_update/

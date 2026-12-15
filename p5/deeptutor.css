@@ -506,3 +506,139 @@ html[data-theme="black"] .agent-plan-project-bar { background:var(--panel-deep);
 }
 .agenda-timeline-scroll::-webkit-scrollbar-track { background: transparent; }
 .agenda-block { min-height: 24px; }
+
+/* ============================================================
+   Tutor image / figure viewer (drag + wheel zoom)
+   ============================================================ */
+.dt-msg-figure { cursor: zoom-in; }
+.dt-msg-figure img { cursor: zoom-in; transition: border-color .15s ease, box-shadow .15s ease; }
+.dt-msg-figure:hover img { border-color: var(--accent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.dt-msg-figure figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; }
+.dt-media-tip { color: var(--text-muted, var(--text-dim)); opacity: .72; font-size: 8px; letter-spacing: .02em; }
+.dt-figure-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.dt-figure-html .dt-figure-frame { cursor: zoom-in; }
+
+body.dt-iv-lock { overflow: hidden; }
+
+.dt-iv {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: none;
+  flex-direction: column;
+  background: rgba(7, 9, 13, .94);
+  color: #f2f4f7;
+  backdrop-filter: blur(8px);
+}
+.dt-iv.is-open { display: flex; }
+
+.dt-iv-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 54px;
+  padding: 9px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, .13);
+  background: rgba(14, 17, 23, .92);
+}
+.dt-iv-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-display, Georgia, serif);
+  font-size: 14px;
+  letter-spacing: .02em;
+}
+.dt-iv-tools { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.dt-iv-btn {
+  appearance: none;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, .22);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .06);
+  color: #eef2f7;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  letter-spacing: .04em;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.dt-iv-btn:hover { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .46); }
+.dt-iv-btn:focus-visible { outline: 2px solid #8fb7ff; outline-offset: 2px; }
+.dt-iv-zoom {
+  min-width: 46px;
+  text-align: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 10px;
+  color: rgba(255, 255, 255, .78);
+  font-variant-numeric: tabular-nums;
+}
+
+.dt-iv-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.dt-iv-stage.is-dragging { cursor: grabbing; }
+.dt-iv-item {
+  flex: 0 0 auto;
+  transform-origin: center center;
+  will-change: transform;
+  pointer-events: none;
+  transition: transform .06s linear;
+}
+.dt-iv-stage.is-dragging .dt-iv-item { transition: none; }
+.dt-iv-item img,
+.dt-iv-item iframe {
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.dt-iv-img {
+  max-width: min(92vw, 1500px);
+  max-height: 80vh;
+  width: auto;
+  height: auto;
+  border-radius: 4px;
+  background: #12151b;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .55);
+  object-fit: contain;
+}
+.dt-iv-frame {
+  width: min(92vw, 1240px);
+  height: min(78vh, 760px);
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 4px;
+  background: #f5f5f5;
+  box-shadow: 0 22px 70px rgba(0, 0, 0, .55);
+}
+.dt-iv-tip {
+  flex: 0 0 auto;
+  padding: 8px 16px 10px;
+  text-align: center;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px;
+  letter-spacing: .04em;
+  color: rgba(255, 255, 255, .62);
+}
+
+@media (max-width: 700px) {
+  .dt-iv-bar { align-items: flex-start; flex-direction: column; gap: 7px; padding: 8px 10px; }
+  .dt-iv-tools { width: 100%; justify-content: flex-end; }
+  .dt-iv-img { max-width: 96vw; max-height: 72vh; }
+  .dt-iv-frame { width: 96vw; height: 70vh; }
+  .dt-media-tip { display: none; }
+}

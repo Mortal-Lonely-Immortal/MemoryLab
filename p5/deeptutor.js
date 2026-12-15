@@ -293,9 +293,9 @@ function registerFigure(f) {
     var safe = safeChatImageSrc(src);
     if (!safe) return '';
     var label = alt || '生成图';
-    return '<figure class="dt-msg-figure"><a href="' + esc(safe) + '" target="_blank" rel="noopener">' +
-      '<img src="' + esc(safe) + '" alt="' + esc(label) + '" loading="lazy" onerror="this.closest(\'figure\').style.display=\'none\'"></a>' +
-      '<figcaption>' + esc(label) + '</figcaption></figure>';
+    return '<figure class="dt-msg-figure" data-caption="' + esc(label) + '"><a href="' + esc(safe) + '" target="_blank" rel="noopener">' +
+      '<img src="' + esc(safe) + '" alt="' + esc(label) + '" loading="lazy" draggable="false" onerror="this.closest(\'figure\').style.display=\'none\'"></a>' +
+      '<figcaption><span class="dt-media-caption">' + esc(label) + '</span><span class="dt-media-tip">点击放大 · 拖动平移 · 滚轮缩放</span></figcaption></figure>';
   }
   function renderChatTextFragment(text) {
     var raw = String(text || '');
@@ -364,10 +364,10 @@ function registerFigure(f) {
         else html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + csp + '</head>'; });
       }
       var saveKey = registerFigure(f);
-      return '<figure class="dt-figure dt-figure-html" data-figure-id="' + esc(id) + '">' +
+      return '<figure class="dt-figure dt-figure-html" data-figure-id="' + esc(id) + '" data-caption="' + esc(cap) + '">' +
         '<iframe class="dt-figure-frame" sandbox="" loading="lazy" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
         '<figcaption>' + esc(cap) + '</figcaption>' +
-        '<div class="dt-figure-actions"><button class="dt-mini-btn" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
+        '<div class="dt-figure-actions"><button class="dt-mini-btn" type="button" data-dt-figure-open="1">ZOOM 放大查看</button><button class="dt-mini-btn" type="button" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
     }
     var code = String((f && f.code) || '').trim();
     if (!code) return '';
