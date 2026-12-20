@@ -272,15 +272,27 @@ html[data-theme="white"] { --bg-card: #ffffff; }
 #dt-ingest-materials .dt-row { align-items: center; }
 #dt-ingest-materials .dt-row .btn { flex: 0 0 auto; }
 
-.dt-figure-html .dt-figure-frame {
+.dt-figure-html .dt-figure-canvas {
+  position: relative;
   width: 100%;
-  height: 520px;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: #f5f5f5;
+  cursor: zoom-in;
+}
+.dt-figure-html .dt-figure-frame {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1200px;
+  height: 800px;
   display: block;
   border: 0;
   background: #f5f5f5;
-}
-@media (max-width: 700px) {
-  .dt-figure-html .dt-figure-frame { height: 420px; }
+  box-sizing: content-box;
+  transform-origin: top left;
+  transform: scale(var(--dt-figure-scale, 1));
+  pointer-events: none;
 }
 
 /* ============================================================
@@ -516,8 +528,6 @@ html[data-theme="black"] .agent-plan-project-bar { background:var(--panel-deep);
 .dt-msg-figure figcaption { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 9px; }
 .dt-media-tip { color: var(--text-muted, var(--text-dim)); opacity: .72; font-size: 8px; letter-spacing: .02em; }
 .dt-figure-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.dt-figure-html .dt-figure-frame { cursor: zoom-in; }
-
 body.dt-iv-lock { overflow: hidden; }
 
 .dt-iv {
@@ -618,8 +628,11 @@ body.dt-iv-lock { overflow: hidden; }
   object-fit: contain;
 }
 .dt-iv-frame {
-  width: min(92vw, 1240px);
-  height: min(78vh, 760px);
+  width: 1200px;
+  height: 800px;
+  max-width: none;
+  max-height: none;
+  box-sizing: content-box;
   border: 1px solid rgba(255, 255, 255, .16);
   border-radius: 4px;
   background: #f5f5f5;
@@ -639,6 +652,128 @@ body.dt-iv-lock { overflow: hidden; }
   .dt-iv-bar { align-items: flex-start; flex-direction: column; gap: 7px; padding: 8px 10px; }
   .dt-iv-tools { width: 100%; justify-content: flex-end; }
   .dt-iv-img { max-width: 96vw; max-height: 72vh; }
-  .dt-iv-frame { width: 96vw; height: 70vh; }
   .dt-media-tip { display: none; }
+}
+
+/* ------------------------------------------------------------------
+ * Note reader + notebook / saved-figure cards (readability refresh)
+ * Scoped to the notebook pages so legacy dt-row lists keep their density.
+ * ------------------------------------------------------------------ */
+.dt-modal-wide { width: min(980px, 94vw); }
+.dt-modal-wide h3 {
+  font-style: normal;
+  font-size: clamp(22px, 1.9vw, 26px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Notebook shelf (LIBRARY → Notebook) */
+.nb-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.nb-shelf-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  width: 100%; padding: 15px 16px; text-align: left; cursor: pointer;
+  background: var(--bg); border: 1px solid var(--border); color: var(--text);
+  font: inherit;
+}
+.nb-shelf-card:hover, .nb-shelf-card:focus-visible { border-color: var(--accent); outline: none; }
+.nb-shelf-main { min-width: 0; flex: 1 1 auto; }
+.nb-shelf-name { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 800; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.nb-shelf-meta { display: block; margin-top: 5px; font-size: 12px; line-height: 1.6; color: var(--text-dim); }
+.nb-shelf-count {
+  flex: 0 0 auto; padding: 4px 8px; border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .4px; color: var(--accent); white-space: nowrap;
+}
+
+/* Saved figure cards */
+.fig-list { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.fig-card {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 15px 16px; background: var(--bg); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+}
+.fig-card-main { flex: 1 1 auto; min-width: 0; }
+.fig-badge { font-family: var(--font-mono); font-size: 8px; letter-spacing: 1px; color: var(--accent); margin-bottom: 5px; }
+.fig-card-title { margin: 0 0 5px; font-weight: 800; line-height: 1.5; }
+.fig-title-btn {
+  display: inline; padding: 0; margin: 0; border: 0; background: none; text-align: left;
+  font-family: var(--font-display); font-size: 19px; font-weight: 800; line-height: 1.45;
+  color: var(--text); cursor: pointer; overflow-wrap: anywhere;
+}
+.fig-title-btn:hover, .fig-title-btn:focus-visible { color: var(--accent); outline: none; }
+.fig-cap { font-size: 13px; line-height: 1.7; color: var(--text-dim); margin: 0 0 7px; overflow-wrap: anywhere; }
+.fig-meta { font-family: var(--font-mono); font-size: 9px; letter-spacing: .4px; color: var(--text-dim); }
+.fig-actions { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
+
+/* Notebook record cards */
+.nb-records { display: flex; flex-direction: column; gap: 12px; margin: 4px 0 2px; }
+.nb-card {
+  padding: 16px 18px; background: var(--bg); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+}
+.nb-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+.nb-badge {
+  display: inline-block; padding: 3px 7px; border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 8px; letter-spacing: .8px; color: var(--accent);
+}
+.nb-date { font-family: var(--font-mono); font-size: 9px; letter-spacing: .4px; color: var(--text-dim); white-space: nowrap; }
+.nb-card-title {
+  display: block; width: 100%; margin: 0 0 6px; padding: 0; border: 0; background: none;
+  text-align: left; cursor: pointer; color: var(--text);
+  font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1.45;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere;
+}
+.nb-card-title:hover, .nb-card-title:focus-visible { color: var(--accent); outline: none; }
+.nb-card-q { margin: 0 0 8px; font-size: 13px; line-height: 1.65; color: var(--text-dim); overflow-wrap: anywhere; }
+.nb-card-preview {
+  margin: 0 0 11px; font-size: 14px; line-height: 1.8; color: var(--text);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.nb-card-actions { display: flex; justify-content: flex-end; gap: 7px; flex-wrap: wrap; }
+
+/* Full note reader */
+.nb-reader { margin-top: 6px; }
+.nb-reader-q {
+  display: flex; align-items: flex-start; gap: 8px;
+  margin: 8px 0 16px; padding: 10px 12px;
+  background: var(--bg); border-left: 3px solid var(--accent);
+  font-size: 14px; line-height: 1.7; color: var(--text); overflow-wrap: anywhere;
+}
+.nb-reader-q b {
+  flex: 0 0 auto; padding: 1px 6px; background: var(--accent); color: #fff;
+  font-family: var(--font-mono); font-size: 9px; font-weight: 600; letter-spacing: .5px;
+}
+.nb-read {
+  font-family: var(--font-body); font-size: 15px; line-height: 1.9; color: var(--text);
+  overflow-wrap: anywhere;
+}
+.nb-read-p { margin: 0 0 10px; }
+.nb-read-h {
+  margin: 20px 0 8px; font-family: var(--font-display); font-size: 19px; font-weight: 800;
+  line-height: 1.45; color: var(--text);
+}
+.nb-read-h:first-child { margin-top: 0; }
+.nb-read-li { margin: 4px 0; padding-left: 2px; }
+.nb-read-quote {
+  margin: 6px 0 10px; padding: 8px 12px; border-left: 3px solid var(--border);
+  background: var(--bg); color: var(--text-dim); line-height: 1.8;
+}
+.nb-read .nb-math { font-family: var(--font-mono); font-size: .92em; color: var(--accent); }
+.nb-read code { font-family: var(--font-mono); font-size: .9em; padding: 1px 4px; background: var(--bg); border: 1px solid var(--border); }
+.nb-code {
+  margin: 8px 0 12px; padding: 12px 14px; overflow: auto;
+  background: var(--bg); border: 1px solid var(--border);
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.nb-hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+.nb-gap { height: 8px; }
+
+@media (max-width: 760px) {
+  .nb-shelf { grid-template-columns: 1fr; }
+  .fig-card { flex-direction: column; }
+  .fig-actions, .nb-card-actions { width: 100%; justify-content: flex-start; }
+  .nb-card { padding: 14px; }
+  .nb-card-title { font-size: 18px; }
+  .nb-read { font-size: 14px; }
+  .dt-modal-wide { width: 94vw; padding: 14px; }
 }

@@ -7,7 +7,7 @@
 <meta name="description" content="AI 学习辅助系统">
 <meta name="theme-color" content="#0d1718">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><polygon points='16,2 30,30 2,30' fill='%234772b3'/></svg>">
-<script>try{if(!localStorage.getItem("memoryLabThemeArachneMigrated20261214")){localStorage.setItem("memoryLabTheme","arachne");localStorage.setItem("memoryLabThemeArachneMigrated20261214","1")}document.documentElement.dataset.theme=localStorage.getItem("memoryLabTheme")||"arachne"}catch(e){document.documentElement.dataset.theme="arachne"}</script>
+<script>try{var t=localStorage.getItem("memoryLabTheme");if(t!=="black"&&t!=="white"){t="black";localStorage.setItem("memoryLabTheme",t)}localStorage.removeItem("memoryLabThemeArachneMigrated20261214");document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="black"}</script>
 <script>document.documentElement.classList.add("ui-refresh")</script>
 <style>
 /* ================================================================
@@ -935,6 +935,7 @@ tr:hover td { background:rgba(63,157,149,0.03); }
 .review-meta { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; font-family:var(--font-mono); font-size:11px; color:var(--text-dim); letter-spacing:1px; }
 .review-card { min-height: 300px; display:flex; flex-direction:column; justify-content:center; gap:18px; padding:36px; }
 .review-front { font-size: clamp(22px, 2.8vw, 34px); line-height:1.55; font-weight:900; }
+.review-front.is-mcq { font-size: clamp(16px, 1.7vw, 22px) !important; line-height:1.65 !important; font-weight:700 !important; text-align:left !important; letter-spacing:0 !important; white-space:pre-wrap !important; }
 .review-back { border-top:2px solid #2a2a2a; padding-top:18px; font-size:15px; line-height:1.9; color:#ddd; white-space:pre-wrap; }
 .review-back.hidden { display:none; }
 .review-actions { display:flex; gap:10px; margin-top:16px; }
@@ -1867,11 +1868,11 @@ html[data-theme="black"] .page-wipe span {
    White P3R is intentionally untouched.
    ================================================================ */
 @font-face {
-  font-family: 'P5 Anton'; src: url('assets/fonts/Anton-Regular.ttf') format('truetype');
+  font-family: 'P5 Anton'; src: url('assets/fonts/Anton-Regular.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: 'P5 Archivo'; src: url('assets/fonts/ArchivoBlack-Regular.ttf') format('truetype');
+  font-family: 'P5 Archivo'; src: url('assets/fonts/ArchivoBlack-Regular.woff2') format('woff2');
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
@@ -2285,7 +2286,10 @@ html[data-theme="white"] .page-wipe .wipe-cover { background: #f4fbff; }
 .p5-intro.is-on { display: block; }
 .p5i-stars {
   position: absolute; right: -18%; top: -20%; width: 86%; height: 130%;
-  background: url('assets/p5/star-field.svg') center / 520px auto repeat;
+  background:
+    radial-gradient(circle, rgba(255,255,255,.85) 1px, transparent 1.7px) 0 0 / 46px 46px,
+    radial-gradient(circle, rgba(255,255,255,.55) 1px, transparent 1.6px) 18px 23px / 62px 62px,
+    radial-gradient(circle, rgba(230,0,18,.45) 1.2px, transparent 1.8px) 7px 41px / 90px 90px;
   opacity: .13; transform: rotate(-18deg); mix-blend-mode: screen;
   animation: p5i-stars-flow 12s linear infinite;
 }
@@ -2413,7 +2417,10 @@ html[data-theme="black"] .wipe-slash::after { background: #f7f4ee; }
    ================================================================ */
 @font-face {
   font-family: 'P5R Card';
-  src: url('assets/fonts/KoreanKRSM.ttf') format('truetype');
+  /* Subset of KoreanKRSM covering Latin, digits and calling-card punctuation
+     only (9 KB instead of the original 1.4 MB TTF); CJK falls back to
+     P5 Heavy / system fonts. */
+  src: url('assets/fonts/KoreanKRSM-P5R.woff2') format('woff2');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -2543,12 +2550,38 @@ html[data-theme="white"] .logo-flip:hover .logo-flip-inner { transform: rotateY(
   .logo-face { font-size: 20px; }
   .logo-face .lab { font-size: 11px; }
 }
+
+/* ===== AI 出题（exam-ai 本地服务） ===== */
+.review-ai-btn { grid-column:1 / -1; border:1px solid var(--accent); background:rgba(230,0,18,.10); color:var(--accent); padding:8px 6px; font-family:var(--font-mono); font-size:10px; letter-spacing:1px; cursor:pointer; }
+.review-ai-btn:hover { background:rgba(230,0,18,.2); }
+.examai-mask { position:fixed; inset:0; z-index:12000; background:rgba(0,0,0,.66); display:flex; align-items:flex-start; justify-content:center; padding:32px 16px; overflow:auto; }
+.examai-panel { width:min(920px,100%); background:var(--card,#fff); color:var(--text,#111); border:2px solid var(--border,#333); box-shadow:10px 10px 0 rgba(230,0,18,.35); padding:20px 22px; }
+html[data-theme="black"] .examai-panel { background:#171717; color:#ececec; }
+.examai-head { display:flex; align-items:flex-start; gap:10px; margin-bottom:6px; }
+.examai-title { font-size:18px; font-weight:800; letter-spacing:.3px; }
+.examai-sub { font-family:var(--font-mono); font-size:9px; color:var(--text-dim); letter-spacing:1px; margin-top:3px; }
+.examai-close { margin-left:auto; background:transparent; border:1px solid var(--border); color:var(--text); width:30px; height:30px; cursor:pointer; font-size:16px; line-height:1; }
+.examai-row { display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end; margin-top:10px; }
+.examai-field { display:flex; flex-direction:column; gap:4px; min-width:140px; flex:1; }
+.examai-field label { font-family:var(--font-mono); font-size:9px; letter-spacing:1px; color:var(--text-dim); }
+.examai-field select, .examai-field input { background:var(--bg,#fff); color:var(--text,#111); border:1px solid var(--border); padding:8px 10px; font-size:13px; width:100%; }
+html[data-theme="black"] .examai-field select, html[data-theme="black"] .examai-field input { background:#0e0e0e; color:#eee; border-color:#3a3a3a; }
+.examai-actions { display:flex; gap:10px; align-items:center; margin-top:14px; flex-wrap:wrap; }
+.examai-hint { font-family:var(--font-mono); font-size:9px; line-height:1.9; color:var(--text-dim); margin-top:10px; }
+.examai-status { margin-top:14px; padding:12px 14px; border:1px dashed var(--border); font-size:13px; line-height:1.7; }
+.examai-status.err { border-color:#d94b4b; color:#e06c6c; }
+.examai-kps { margin:12px 0 0; padding:10px 12px; background:rgba(127,127,127,.10); font-size:12px; line-height:1.85; }
+.examai-kps b { font-family:var(--font-mono); font-size:9px; letter-spacing:1px; color:var(--accent); display:block; margin-bottom:4px; }
+.examai-q { border-top:1px solid var(--border); padding:12px 0 6px; margin-top:8px; }
+.examai-q .q { font-weight:700; font-size:14px; line-height:1.7; }
+.examai-q .o { font-size:13px; line-height:1.85; padding-left:2px; }
+.examai-q .o.ok { color:#2f9e6a; font-weight:700; }
+.examai-q .a { font-size:12px; line-height:1.85; color:var(--text-dim); margin-top:4px; white-space:pre-wrap; }
+.examai-q .meta { font-family:var(--font-mono); font-size:9px; color:var(--text-dim); letter-spacing:.4px; margin-top:2px; }
+.examai-result-actions { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+
 </style>
 <link rel="stylesheet" href="teach.css?v=20261126a">
-<link rel="stylesheet" href="archive3d.css?v=8">
-<link rel="stylesheet" href="deeptutor.css?v=20261215a">
-<link rel="stylesheet" href="vendor/katex/katex.min.css?v=20261203a">
-<link rel="stylesheet" href="deeptutor_selection.css?v=20261203a">
 <style id="review-layout-override">
 /* REVIEW：题卡是视觉中心，操作退到边缘 */
 .review-wrap {
@@ -2585,6 +2618,14 @@ html[data-theme="white"] .logo-flip:hover .logo-flip-inner { transform: rotateY(
   font-weight: 800 !important;
   letter-spacing: .2px !important;
   text-align: center !important;
+}
+.review-wrap .review-front.is-mcq {
+  font-size: clamp(16px, 1.7vw, 22px) !important;
+  line-height: 1.65 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  text-align: left !important;
+  white-space: pre-wrap !important;
 }
 .review-wrap .review-recall-block,
 .review-wrap .review-back {
@@ -2751,10 +2792,68 @@ html[data-theme="white"] .review-recall-feedback.is-correct { color:#18794e; }
 html[data-theme="black"] .review-recall-input,
 html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4ee; }
 
+/* ================================================================
+   Mobile shell optimisation (2026-12-15)
+   One horizontally scrollable nav strip instead of 2–3 wrapped rows;
+   the app content starts right below it, so narrow screens regain
+   ~60–90px of vertical reading space.
+   ================================================================ */
+@media (max-width: 900px) {
+  .p5-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    gap: 4px;
+    padding: 6px 10px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .p5-nav::-webkit-scrollbar { width: 0; height: 0; display: none; }
+  .p5-nav .logo-flip { flex: 0 0 auto; width: 124px; height: 30px; margin-right: 6px; }
+  .p5-nav .logo { flex: 0 0 auto; margin-right: 8px; }
+  .nav-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    margin-right: 2px;
+  }
+  .nav-tab > * { white-space: nowrap; }
+  .nav-ver { display: none; }
+  html[data-theme="black"] .main,
+  html[data-theme="white"] .main { padding-top: 74px; }
+}
 
 </style>
 <link rel="stylesheet" href="ui-refresh.css">
-<link rel="stylesheet" href="arachne.css?v=20261214e">
+<link rel="stylesheet" href="intro-film.css?v=20261217c">
+<link rel="stylesheet" href="music-player.css?v=20261215a">
+<script>
+/* Opening film: preload the full-frame film poster (frame 0 of the new
+   photoreal 24 fps stream, per theme + viewport bucket) so the first painted
+   frame is already the intact-bust shot with its baked scrim/grain during the
+   1.4 s pre-roll beat. The stream is preloaded in the background and starts
+   from frame 0 while the still poster dissolves into it. ?film3d=1 keeps the
+   legacy realtime WebGL path. */
+(function () {
+  try {
+    var q = location.search;
+    var force = q.indexOf('intro=1') >= 0;
+    if (q.indexOf('intro=0') >= 0 && !force) return;
+    if (!force && sessionStorage.getItem('mlIntroFilmSeenV3') === '1') return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var theme = localStorage.getItem('memoryLabTheme') === 'white' ? 'white' : 'black';
+    var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    var bucket = aspect < 0.85 ? 'mobile' : (aspect < 1.32 ? 'tablet' : 'desktop');
+    var l = document.createElement('link');
+    l.rel = 'preload'; l.as = 'image';
+    l.href = 'assets/film/film-' + theme + '-' + bucket + '-poster.webp?v=20261217c';
+    document.head.appendChild(l);
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 
@@ -2828,10 +2927,8 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 <button class="tutor-bubble" onclick="openTutorWindow()" title="AI 导师浮窗（可置顶）"><b>T</b><span>导师</span></button>
 
 <script src="teach.js?v=20261126a"></script>
-<script src="vendor/katex/katex.min.js?v=20261203a"></script>
-<script src="vendor/katex/contrib/auto-render.min.js?v=20261203a"></script>
-<script src="tutor-image-viewer.js?v=20261215a"></script>
-<script src="deeptutor.js?v=20261215a"></script>
+<script src="tutor-image-viewer.js?v=20261217c"></script>
+<script src="new-learning-monitor.js?v=20261220a"></script>
 <script>
 /* ================================================================
  * DeepTutor — P5 Pentagram UI (r/R=0.45饱满比例, 3层结构)
@@ -2998,6 +3095,52 @@ function endPageWipe(ctx) {
 }
 
 
+/* ----------------------------------------------------------------
+   DeepTutor workspace + KaTeX are loaded on first use only. The main
+   review/cards/stats flow does not need them, so keeping ~600 KB of
+   JS/CSS off the critical path noticeably shortens the first paint.
+   ---------------------------------------------------------------- */
+var _deepTutorPromise = null;
+function _loadAsset(kind, url) {
+  return new Promise(function (resolve, reject) {
+    var el;
+    if (kind === 'css') {
+      el = document.createElement('link');
+      el.rel = 'stylesheet';
+      el.href = url;
+    } else {
+      el = document.createElement('script');
+      el.src = url;
+      el.async = true;
+    }
+    el.onload = function () { resolve(); };
+    el.onerror = function () { reject(new Error('资源加载失败：' + url)); };
+    (kind === 'css' ? document.head : document.body).appendChild(el);
+  });
+}
+function ensureDeepTutor() {
+  if (window.DTWorkspace) return Promise.resolve(window.DTWorkspace);
+  if (_deepTutorPromise) return _deepTutorPromise;
+  _deepTutorPromise = new Promise(function (resolve, reject) {
+    var css = [
+      'deeptutor.css?v=20261220f',
+      'vendor/katex/katex.min.css?v=20261203a',
+      'deeptutor_selection.css?v=20261203a'
+    ].map(function (href) { return _loadAsset('css', href); });
+    var js = _loadAsset('js', 'vendor/katex/katex.min.js?v=20261203a')
+      .then(function () { return _loadAsset('js', 'vendor/katex/contrib/auto-render.min.js?v=20261203a'); })
+      .then(function () { return _loadAsset('js', 'deeptutor.js?v=20261220e'); });
+    Promise.all([Promise.all(css), js]).then(function () {
+      if (window.DTWorkspace) resolve(window.DTWorkspace);
+      else reject(new Error('DeepTutor 初始化失败'));
+    }).catch(reject);
+  }).catch(function (e) {
+    _deepTutorPromise = null;
+    throw e;
+  });
+  return _deepTutorPromise;
+}
+
 function loadPage(page) {
   var seq = ++_pageSeq;
   _pageChain = _pageChain.then(async function() {
@@ -3029,12 +3172,20 @@ function loadPage(page) {
       document.querySelectorAll('.nav-tab').forEach(function (t) {
         t.classList.toggle('active', t.dataset.page === navPage);
       });
+      // On narrow screens the nav scrolls horizontally; keep the active tab
+      // visible when a deep page is opened directly (e.g. #dt-overview).
+      var activeTab = document.querySelector('.nav-tab.active');
+      var navEl = document.querySelector('.p5-nav');
+      if (activeTab && navEl && navEl.scrollWidth > navEl.clientWidth + 8) {
+        try { activeTab.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); }
+        catch (e) { try { activeTab.scrollIntoView(); } catch (e2) {} }
+      }
       if (page.indexOf('dt-group-') === 0) {
-        renderDeepTutorGroup(main, page.slice(9));
+        await renderDeepTutorGroup(main, page.slice(9));
         return;
       }
       if (page.indexOf('dt-') === 0) {
-        renderDeepTutorSection(main, page.slice(3));
+        await renderDeepTutorSection(main, page.slice(3));
         return;
       }
   switch (page) {
@@ -3058,25 +3209,30 @@ function loadPage(page) {
 // ================================================================
 // 1. AI Tutor
 // ================================================================
-function renderDeepTutorGroup(main, group) {
-  if (!window.DTWorkspace) {
-    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">DEEPTUTOR</div><div class="error-state">DeepTutor 工作台脚本未加载</div></div>';
+async function renderDeepTutorGroup(main, group) {
+  try { await ensureDeepTutor(); } catch (e) {
+    console.warn('DeepTutor load failed', e);
+    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">DEEPTUTOR</div><div class="error-state">DeepTutor 工作台脚本未能加载，请刷新重试。</div></div>';
     return;
   }
+  if (!window.DTWorkspace) return;
   window.DTWorkspace.renderGroup(main, group || 'study');
 }
 
-function renderDeepTutorSection(main, section) {
-  if (!window.DTWorkspace) {
-    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">DEEPTUTOR</div><div class="error-state">DeepTutor 工作台脚本未加载</div></div>';
+async function renderDeepTutorSection(main, section) {
+  try { await ensureDeepTutor(); } catch (e) {
+    console.warn('DeepTutor load failed', e);
+    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">DEEPTUTOR</div><div class="error-state">DeepTutor 工作台脚本未能加载，请刷新重试。</div></div>';
     return;
   }
+  if (!window.DTWorkspace) return;
   window.DTWorkspace.renderSection(main, section || 'overview');
 }
 
-function renderDeepTutor(main) { renderDeepTutorSection(main, 'overview'); }
+function renderDeepTutor(main) { return renderDeepTutorSection(main, 'overview'); }
 
 async function renderTutor(main) {
+  try { await ensureDeepTutor(); } catch (e) { console.warn('DeepTutor load failed', e); }
   if (window.DTWorkspace && window.DTWorkspace.renderTutor) { window.DTWorkspace.renderTutor(main); return; }
   var history = await api('GET', '/tutor/history?user_id=' + userId);
   main.innerHTML =
@@ -3578,6 +3734,7 @@ async function stopTutorialTimer() {
     timer.running = false; clearInterval(timer.intervalId);
     if (timer.seconds > 10 && timer.docId) {
       await api('POST', '/documents/' + timer.docId + '/study-time', { user_id:userId, duration_seconds:timer.seconds });
+      if (window.NewLearningMonitor && window.NewLearningMonitor.awardReading) window.NewLearningMonitor.awardReading(timer.seconds);
     }
     state.tutorialTimer = null;
   }
@@ -3606,7 +3763,7 @@ async function renderSettings(main) {
         '<button class="btn btn-primary" onclick="saveReviewSettings()">SAVE REVIEW 保存复习参数</button>' +
       '</div>' +
       '<div class="p5-card"><div class="p5-card-header">ABOUT 关于</div>' +
-        '<p style="font-size:12px;color:var(--text-dim);line-height:1.8;">记忆实验室 — 记忆卡 + 教材翻译 + AI 导师.<br>教材处理管线来自 DeepTutor；界面支持 ARACHNE 工作台 / 黑色 P5 / 白色 P3 三主题。</p>' +
+        '<p style="font-size:12px;color:var(--text-dim);line-height:1.8;">记忆实验室 — 记忆卡 + 教材翻译 + AI 导师.<br>教材处理管线来自 DeepTutor；界面支持 黑色 P5 / 白色 P3 双主题。</p>' +
         '<div class="calling-card-embed" id="about-calling-card"></div>' +
         '<button class="btn btn-sm" style="margin-top:10px;" onclick="replayP3Intro()">REPLAY INTRO 重播开场</button>' +
       '</div></div>' +
@@ -3627,6 +3784,7 @@ async function renderSettings(main) {
         '<div id="dt-embedding-body"></div>' +
       '</div>';
     mountCallingCard(document.getElementById('about-calling-card'), ['YOUR MEMORY', 'IS OURS'], 'TAKE YOUR HEART');
+    try { await ensureDeepTutor(); } catch (e) { console.warn('DeepTutor load failed', e); }
     if (window.DTWorkspace) window.DTWorkspace.mountModelConfig(document.getElementById('dt-model-body'));
     if (window.DTWorkspace) window.DTWorkspace.mountEmbeddingConfig(document.getElementById('dt-embedding-body'));
   } catch(e) {
@@ -3922,6 +4080,7 @@ function reviewModeHtml() {
   return '<div class="review-mode-row">' +
     '<button class="review-mode-btn ' + (reviewState.mode === 'recall' ? 'is-active' : '') + '" onclick="reviewModeChange(\'recall\')">填空模式</button>' +
     '<button class="review-mode-btn ' + (reviewState.mode === 'choice' ? 'is-active' : '') + '" onclick="reviewModeChange(\'choice\')">选择题模式</button>' +
+    '<button class="review-mode-btn review-ai-btn" onclick="openExamAI()">AI 出题 · 卷式选择题</button>' +
     '</div>';
 }
 
@@ -3938,8 +4097,308 @@ function reviewModeChange(mode) {
   drawReviewCard();
 }
 
+function parseMcqCard(card) {
+  if (!card || !card.front) return null;
+  var lines = String(card.front).split(/\r?\n/);
+  var optRe = /^\s*([A-D])[\.、．:：]\s*(.+?)\s*$/;
+  var stem = [], opts = [];
+  for (var i = 0; i < lines.length; i++) {
+    var m = lines[i].match(optRe);
+    if (m) { opts.push({ letter: m[1], text: m[2] }); }
+    else if (!opts.length) { stem.push(lines[i]); }
+  }
+  if (opts.length !== 4) return null;
+  opts.sort(function(a, b) { return a.letter < b.letter ? -1 : 1; });
+  if (opts.map(function(o) { return o.letter; }).join('') !== 'ABCD') return null;
+  var back = String(card.back || '').trim();
+  var am = back.match(/^\s*([A-D])(?:[\.、．:：\s]|$)/);
+  var idx = -1;
+  if (am) { for (var k = 0; k < 4; k++) { if (opts[k].letter === am[1]) idx = k; } }
+  if (idx < 0) { for (var t = 0; t < 4; t++) { if (back.indexOf(opts[t].text) >= 0) idx = t; } }
+  if (idx < 0) return null;
+  return { stem: stem.join('\n').trim(), options: opts.map(function(o) { return o.text; }), correctIndex: idx };
+}
+
+/* ===== AI 出题（exam-ai 本地服务 127.0.0.1:18083） ===== */
+var EXAM_AI_API = 'http://127.0.0.1:18083';
+var examAiState = { sources: null, outline: null, busy: false, result: null, timer: null };
+
+function examAiEsc(v) { return escapeHtml(v == null ? '' : v); }
+
+async function examAiCall(path, body) {
+  var opts = { method: body ? 'POST' : 'GET', headers: {} };
+  if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
+  var r;
+  try { r = await fetch(EXAM_AI_API + path, opts); }
+  catch (e) { throw new Error('连不上 AI 出题服务（127.0.0.1:18083）。请双击 D:\\learn\\memory-app\\exam-ai\\start-exam-ai.cmd 启动后重试。'); }
+  var data = null;
+  try { data = await r.json(); } catch (e) { data = null; }
+  if (!data || data.ok === false) throw new Error((data && data.error) || ('AI 出题服务返回异常 HTTP ' + r.status));
+  return data;
+}
+
+function examAiSetStatus(html, isErr) {
+  var el = document.getElementById('examai-result');
+  if (el) el.innerHTML = '<div class="examai-status' + (isErr ? ' err' : '') + '" id="examai-status">' + html + '</div>';
+}
+
+function closeExamAI(force) {
+  if (examAiState.busy && !force) return;
+  var m = document.getElementById('examai-mask');
+  if (m) m.remove();
+  if (examAiState.timer) { clearInterval(examAiState.timer); examAiState.timer = null; }
+}
+
+async function openExamAI() {
+  var old = document.getElementById('examai-mask');
+  if (old) old.remove();
+  var mask = document.createElement('div');
+  mask.id = 'examai-mask';
+  mask.className = 'examai-mask';
+  mask.innerHTML = '<div class="examai-panel">' +
+    '<div class="examai-head"><div><div class="examai-title">AI 出题 · 卷式选择题</div>' +
+      '<div class="examai-sub">从资料/知识库提炼考点 → 按考试卷题型出题 → 存入复习卡（选择题模式直接点选）</div></div>' +
+      '<button class="examai-close" onclick="closeExamAI()" title="关闭">×</button></div>' +
+    '<div class="examai-row">' +
+      '<div class="examai-field" style="flex:0 0 140px"><label>来源类型</label><select id="examai-src-type" onchange="examAiTypeChange()"><option value="kb">知识库（最新讲义）</option><option value="doc">资料 / 讲义</option></select></div>' +
+      '<div class="examai-field" id="examai-kb-field"><label>知识库</label><select id="examai-kb" onchange="examAiKbChange()"></select></div>' +
+      '<div class="examai-field" id="examai-file-field"><label>文件（默认精讲/讲义）</label><select id="examai-file" onchange="examAiOutline()"></select></div>' +
+      '<div class="examai-field" id="examai-doc-field" style="display:none"><label>资料</label><select id="examai-doc" onchange="examAiOutline()"></select></div>' +
+    '</div>' +
+    '<div class="examai-row">' +
+      '<div class="examai-field" style="flex:2"><label>章节（可选，按资料目录）</label><select id="examai-chapter" onchange="examAiChapterChange()"><option value="">全部章节</option></select></div>' +
+      '<div class="examai-field" style="flex:0 0 270px"><label>页码（可选，按目录 / PDF 页）</label><div style="display:flex;gap:6px;align-items:center"><input id="examai-page-from" type="number" min="1" placeholder="从"><span style="color:var(--text-dim)">–</span><input id="examai-page-to" type="number" min="1" placeholder="到"></div><span class="examai-hint" id="examai-page-note" style="margin:0"></span></div>' +
+      '<div class="examai-field" style="flex:0 0 100px"><label>题量</label><select id="examai-count"><option value="5">5 题</option><option value="10" selected>10 题</option><option value="15">15 题</option></select></div>' +
+    '</div>' +
+    '<div class="examai-row">' +
+      '<div class="examai-field" style="flex:2"><label>主题 / 关键词（可选，在所选章节/页码内再筛）</label><input id="examai-topic" maxlength="40" placeholder="如：死锁、页面置换；留空 = 所选范围全部"></div>' +
+    '</div>' +
+    '<div class="examai-actions"><button class="btn btn-primary" id="examai-go" onclick="runExamAI()">开始出题</button>' +
+      '<span class="examai-hint" style="margin:0">只依据所选资料；10 题约 40–100 秒；生成后自动存入「AI 出题（卷式选择题）」</span></div>' +
+    '<div class="examai-hint">可按 章节 / 页码 / 主题 缩小范围（都留空 = 整本综合卷）。章节与页码来自资料目录（docx 按目录页码）或 PDF 实际页；在所选范围内再让模型提炼考点、按考试卷的选择题形式命制「题干（ ）+ A/B/C/D + 答案 + 解析」。生成后点「去刷题」直接切到「选择题模式」。</div>' +
+    '<div id="examai-result"></div></div>';
+  mask.addEventListener('click', function(e) { if (e.target === mask && !examAiState.busy) closeExamAI(); });
+  document.body.appendChild(mask);
+  examAiState.result = null;
+  try {
+    var src = await examAiCall('/api/sources');
+    examAiState.sources = src;
+    var kbSel = document.getElementById('examai-kb');
+    var docSel = document.getElementById('examai-doc');
+    kbSel.innerHTML = (src.kbs || []).map(function(k) { return '<option value="' + examAiEsc(k.name) + '">' + examAiEsc(k.name) + '（' + k.files + ' 个文件）</option>'; }).join('');
+    docSel.innerHTML = (src.docs || []).map(function(d) { return '<option value="' + d.id + '">' + examAiEsc(d.name) + '（' + Math.round(d.chars / 1000) + 'k 字）</option>'; }).join('');
+    var def = src.default || {};
+    if (def.kb) kbSel.value = def.kb;
+    if (def.doc_id) docSel.value = String(def.doc_id);
+    await examAiKbChange();
+  } catch (e) {
+    examAiSetStatus(examAiEsc(e.message), true);
+  }
+}
+
+function examAiTypeChange() {
+  var t = document.getElementById('examai-src-type').value;
+  document.getElementById('examai-kb-field').style.display = t === 'kb' ? '' : 'none';
+  document.getElementById('examai-file-field').style.display = t === 'kb' ? '' : 'none';
+  document.getElementById('examai-doc-field').style.display = t === 'doc' ? '' : 'none';
+  examAiOutline();
+}
+
+async function examAiKbChange() {
+  var kb = document.getElementById('examai-kb').value;
+  var fileSel = document.getElementById('examai-file');
+  if (!kb) return;
+  try {
+    var res = await examAiCall('/api/kb-files?kb=' + encodeURIComponent(kb));
+    fileSel.innerHTML = (res.files || []).map(function(f) { return '<option value="' + examAiEsc(f.name) + '">' + examAiEsc(f.name) + '</option>'; }).join('');
+    if (res.default) fileSel.value = res.default;
+    await examAiOutline();
+  } catch (e) {
+    fileSel.innerHTML = '<option value="">（读取文件列表失败）</option>';
+    examAiSetStatus(examAiEsc(e.message), true);
+  }
+}
+
+async function examAiOutline() {
+  var typeEl = document.getElementById('examai-src-type');
+  var sel = document.getElementById('examai-chapter');
+  if (!typeEl || !sel) return;
+  var type = typeEl.value;
+  var q = 'source_type=' + type;
+  if (type === 'kb') {
+    var kb = document.getElementById('examai-kb').value;
+    var fn = document.getElementById('examai-file').value;
+    if (!kb || !fn) return;
+    q += '&kb=' + encodeURIComponent(kb) + '&file=' + encodeURIComponent(fn);
+  } else {
+    var docId = document.getElementById('examai-doc').value;
+    if (!docId) return;
+    q += '&doc_id=' + encodeURIComponent(docId);
+  }
+  var pf = document.getElementById('examai-page-from');
+  var pt = document.getElementById('examai-page-to');
+  var note = document.getElementById('examai-page-note');
+  try {
+    var o = await examAiCall('/api/outline?' + q);
+    examAiState.outline = o;
+    sel.innerHTML = '<option value="">全部章节</option>' + (o.chapters || []).map(function(c) {
+      var pr = c.page_start ? '（p.' + c.page_start + (c.page_end && c.page_end !== c.page_start ? '–' + c.page_end : '') + '）' : '';
+      return '<option value="' + examAiEsc(c.key) + '">' + examAiEsc(c.title + pr) + '</option>';
+    }).join('');
+    sel.disabled = !(o.chapters && o.chapters.length);
+    var pg = o.pages || {};
+    if (pf && pt) {
+      if (pg.supported) {
+        pf.disabled = pt.disabled = false;
+        pf.min = pt.min = pg.min;
+        pf.max = pt.max = pg.max;
+        pf.placeholder = String(pg.min);
+        pt.placeholder = String(pg.max);
+        if (note) note.textContent = (pg.kind === 'markers' ? 'PDF 按实际页' : '按资料目录页码') + '，范围 ' + pg.min + '–' + pg.max + '；留空 = 不限';
+      } else {
+        pf.disabled = pt.disabled = true;
+        pf.value = '';
+        pt.value = '';
+        if (note) note.textContent = '该资料无页码信息（docx 无目录页码 / 非 PDF），请按章节或主题出题';
+      }
+    }
+  } catch (e) {
+    if (note) note.textContent = '章节/页码读取失败：' + e.message;
+  }
+}
+
+function examAiChapterChange() {
+  var sel = document.getElementById('examai-chapter');
+  var pf = document.getElementById('examai-page-from');
+  var pt = document.getElementById('examai-page-to');
+  var note = document.getElementById('examai-page-note');
+  var o = examAiState.outline || {};
+  var pg = o.pages || {};
+  if (!sel || !pf || !pt) return;
+  var ch = (o.chapters || []).filter(function(c) { return c.key === sel.value; })[0];
+  if (ch && ch.page_start && pg.supported) {
+    pf.placeholder = String(ch.page_start);
+    pt.placeholder = String(ch.page_end || ch.page_start);
+    if (note) note.textContent = '本章 ' + (pg.kind === 'markers' ? 'PDF 页' : '目录页码') + ' p.' + ch.page_start + '–' + (ch.page_end || ch.page_start) + '；页码留空 = 整章';
+  } else if (pg.supported) {
+    pf.placeholder = String(pg.min);
+    pt.placeholder = String(pg.max);
+    if (note) note.textContent = (pg.kind === 'markers' ? 'PDF 按实际页' : '按资料目录页码') + '，范围 ' + pg.min + '–' + pg.max + '；留空 = 不限';
+  }
+}
+
+async function runExamAI() {
+  if (examAiState.busy) return;
+  var type = document.getElementById('examai-src-type').value;
+  var body = {
+    source_type: type,
+    topic: (document.getElementById('examai-topic').value || '').trim(),
+    count: Number(document.getElementById('examai-count').value || 10),
+    save: true
+  };
+  var chSel = document.getElementById('examai-chapter');
+  var pfEl = document.getElementById('examai-page-from');
+  var ptEl = document.getElementById('examai-page-to');
+  if (chSel && chSel.value) body.chapter = chSel.value;
+  if (pfEl && pfEl.value !== '') body.page_from = Number(pfEl.value);
+  if (ptEl && ptEl.value !== '') body.page_to = Number(ptEl.value);
+  if (type === 'kb') {
+    body.kb = document.getElementById('examai-kb').value;
+    body.file = document.getElementById('examai-file').value;
+    if (!body.kb || !body.file) { examAiSetStatus('请选择知识库和文件', true); return; }
+  } else {
+    body.doc_id = Number(document.getElementById('examai-doc').value || 0);
+    if (!body.doc_id) { examAiSetStatus('请选择资料', true); return; }
+  }
+  examAiState.busy = true;
+  var btn = document.getElementById('examai-go');
+  if (btn) { btn.disabled = true; btn.textContent = '生成中…'; }
+  var t0 = Date.now();
+  examAiSetStatus('正在读资料、选段并命题… <b id="examai-elapsed">0</b> 秒（约 40–100 秒，请不要关闭页面）');
+  examAiState.timer = setInterval(function() {
+    var el = document.getElementById('examai-elapsed');
+    if (el) el.textContent = String(Math.round((Date.now() - t0) / 1000));
+  }, 1000);
+  try {
+    var d = await examAiCall('/api/generate', body);
+    examAiState.result = d;
+    if (window.NewLearningMonitor && window.NewLearningMonitor.recordAIQuiz) {
+      var srcLabel = (d.source && d.source.label) || 'AI 出题';
+      var scope = (d.source && d.source.scope) ? ' · ' + d.source.scope : '';
+      d._newLearning = window.NewLearningMonitor.recordAIQuiz({
+        questions: (d.questions || []).length,
+        seconds: Number(d.elapsed) || Math.round((Date.now() - t0) / 1000),
+        title: srcLabel + scope,
+        source: 'exam-ai'
+      });
+    }
+    examAiRender(d);
+  } catch (e) {
+    examAiSetStatus(examAiEsc(e.message), true);
+  } finally {
+    examAiState.busy = false;
+    if (examAiState.timer) { clearInterval(examAiState.timer); examAiState.timer = null; }
+    if (btn) { btn.disabled = false; btn.textContent = '开始出题'; }
+  }
+}
+
+function examAiRender(d) {
+  var html = '<div class="examai-status">已生成 <b>' + d.questions.length + '</b> 题（用时 ' + d.elapsed + ' 秒）';
+  if (d._newLearning && d._newLearning.absorb) {
+    html += ' · 已计入新学（汲取 +' + d._newLearning.absorb + '）';
+  }
+  if (d.book && d.deck) {
+    html += '，已存入复习卡：书籍「<b>' + examAiEsc(d.book.name) + '</b>」→ 章节「<b>' + examAiEsc(d.deck.name) + '</b>」';
+  }
+  html += '<br><span style="font-size:11px;color:var(--text-dim)">来源：' + examAiEsc(d.source.label) + (d.source.scope ? '｜范围：' + examAiEsc(d.source.scope) : '') + '｜选段：' + examAiEsc((d.source.sections || []).join(' / ')) + '｜资料字数：' + d.source.chars + '</span></div>';
+  if (d.knowledge_points && d.knowledge_points.length) {
+    html += '<div class="examai-kps"><b>需要掌握的考点（AI 从资料里提炼）</b>' + d.knowledge_points.map(function(k) {
+      return '· ' + examAiEsc(k.point) + (k.ref ? '（' + examAiEsc(k.ref) + '）' : '');
+    }).join('<br>') + '</div>';
+  }
+  html += d.questions.map(function(q) {
+    var opts = q.options.map(function(t, i) {
+      var L = String.fromCharCode(65 + i);
+      return '<div class="o' + (L === q.answer ? ' ok' : '') + '">' + L + '. ' + examAiEsc(t) + '</div>';
+    }).join('');
+    return '<div class="examai-q"><div class="q">' + q.no + '. ' + examAiEsc(q.stem) + '</div>' + opts +
+      '<div class="a">答案：' + q.answer + '　解析：' + examAiEsc(q.explanation) + '</div>' +
+      '<div class="meta">' + examAiEsc(q.ref || '') + (q.point ? ' · ' + examAiEsc(q.point) : '') + ' · AI 生成 · 练习</div></div>';
+  }).join('');
+  html += '<div class="examai-result-actions">';
+  if (d.book && d.deck) html += '<button class="btn btn-primary" onclick="examAiGoReview()">去刷题（选择题模式）</button>';
+  html += '<button class="btn" onclick="closeExamAI()">关闭</button></div>';
+  var el = document.getElementById('examai-result');
+  if (el) el.innerHTML = html;
+}
+
+function examAiGoReview() {
+  var d = examAiState.result;
+  if (!d || !d.book || !d.deck) return;
+  reviewState.bookId = String(d.book.id);
+  reviewState.deckId = String(d.deck.id);
+  reviewState.range = 'all';
+  reviewState.mode = 'choice';
+  try { localStorage.setItem('reviewMode', 'choice'); } catch (e) {}
+  closeExamAI(true);
+  renderReview(document.getElementById('main-content'));
+}
+
 async function loadReviewChoices(cardId) {
   if (reviewState.choicesFor === cardId || reviewState.choicesLoading) return;
+  var curItem = reviewState.queue[reviewState.idx];
+  if (curItem && curItem.card && curItem.card.id === cardId) {
+    var selfMcq = parseMcqCard(curItem.card);
+    if (selfMcq) {
+      reviewState.choices = { cardId: cardId, options: selfMcq.options, correctIndex: selfMcq.correctIndex };
+      reviewState.choicesFor = cardId;
+      reviewState.choiceSelected = null;
+      reviewState.choiceError = '';
+      reviewState.choicesLoading = false;
+      drawReviewCard();
+      return;
+    }
+  }
   reviewState.choicesLoading = true;
   reviewState.choiceError = '';
   try {
@@ -4021,10 +4480,12 @@ function drawReviewCard() {
   var card = item.card;
   var previews = item.previews || [];
   var result = reviewState.result || {};
+  var mcq = parseMcqCard(card);
+  var frontText = (mcq && reviewState.mode === 'choice') ? mcq.stem : card.front;
   var html = '<div class="review-wrap"><div class="review-meta"><span>RECALL 主动回忆 · ' + escapeHtml(reviewScopeName()) + '</span><span>' +
     (reviewState.idx + 1) + ' / ' + reviewState.queue.length + ' · ' + stateName(card.state) + '</span></div>' +
     '<div class="p5-card review-card" id="review-card">' +
-      '<div class="review-front">' + escapeHtml(card.front) + '</div>';
+      '<div class="review-front' + (mcq ? ' is-mcq' : '') + '">' + escapeHtml(frontText) + '</div>';
 
   if (reviewState.mode === 'choice') {
     html += choiceBlockHtml(card);
@@ -4179,14 +4640,11 @@ async function renderCards(main) {
     var decks = await memApi('GET', '/decks');
     cardsState.decks = decks || [];
     cardsState.selected = {};
-    if (!window.__archive3dPreload) {
-      window.__archive3dPreload = fetch('./assets/archive-cassette.glb', { cache: 'force-cache' }).catch(function() {});
-    }
     var tree = buildCardDeckTree(cardsState.decks);
     var bookOptions = '<option value="">ALL BOOKS 全部书籍</option>' + tree.books.map(function(d) {
       return '<option value="' + d.id + '"' + (String(cardsState.bookId) === String(d.id) ? ' selected' : '') + '>' + escapeHtml(bookOptionLabel(d)) + ' (' + d.cardCount + ')</option>';
     }).join('');
-    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">CARD BROWSER 卡片管理<span style="margin-left:auto;display:flex;gap:5px;"><button class="btn btn-sm" onclick="showCardsList()">LIST 列表</button><button class="btn btn-sm" onclick="openArchive3D()">ARCHIVE 3D</button><button class="btn btn-sm btn-primary" onclick="openCardModal(null)">NEW 新建</button></span></div>' +
+    main.innerHTML = '<div class="p5-card"><div class="p5-card-header">CARD BROWSER 卡片管理<span style="margin-left:auto;display:flex;gap:5px;"><button class="btn btn-sm" onclick="showCardsList()">LIST 列表</button><button class="btn btn-sm" onclick="openArchive3D()" onmouseenter="preloadArchive3D()" onfocus="preloadArchive3D()">ARCHIVE 3D</button><button class="btn btn-sm btn-primary" onclick="openCardModal(null)">NEW 新建</button></span></div>' +
       '<div class="cards-toolbar">' +
         '<input id="card-q" placeholder="Search 搜索..." value="' + escapeHtml(cardsState.q) + '" onkeypress="if(event.key===\'Enter\'){cardsState.q=this.value;loadCards(1);}">' +
         '<select id="card-book" onchange="cardsState.bookId=this.value;cardsState.deckId=\'\';cardsState.selected={};renderCardChapterOptions();loadCards(1);">' + bookOptions + '</select>' +
@@ -4439,6 +4897,7 @@ function showCardsList() {
 function closeCardsArchive() { showCardsList(); }
 
 async function openArchive3D() {
+  preloadArchive3D();
   if (!window.Archive3D) {
     showToast('正在加载 3D 模块…', 'info');
     try { await ensureArchive3D(); } catch (e) { showToast(e.message, 'error'); return; }
@@ -4558,7 +5017,15 @@ async function renderStats(main) {
     var forecast = results[3] || [];
     var states = results[4] || [];
     var leeches = results[5] || [];
-    _lastStatsData = { daily: daily, heat: heat, forecast: forecast, states: states };
+    var newLearning = { days: 365, items: [], summary: {} };
+    try {
+      var nl = await api('GET', '/tutor/new-learning/heatmap?days=365');
+      if (nl && Array.isArray(nl.items)) newLearning = nl;
+      else newLearning.unavailable = true;
+    } catch (e) {
+      newLearning.unavailable = true;
+    }
+    _lastStatsData = { daily: daily, heat: heat, forecast: forecast, states: states, newLearning: newLearning };
 
     main.innerHTML = '<div class="p5-card"><div class="p5-card-header">OVERVIEW 概览</div>' +
       '<div class="stats-grid">' +
@@ -4572,8 +5039,13 @@ async function renderStats(main) {
       '<div class="p5-card"><div class="p5-card-header">PERSONA 五维 <span class="persona-sub">STAR / RADAR</span></div>' +
         '<div class="persona-viewtabs" id="persona-viewtabs"></div>' +
         '<div class="persona-grid"><div class="persona-visual" id="persona-visual"><svg id="persona-chart" class="persona-radar" viewBox="0 0 700 700"></svg><div class="persona-star-labels" id="persona-star-labels"></div></div>' +
-        '<div><div class="persona-stats" id="persona-stats"></div><div class="persona-note">五维升级标准：汲取＝导入/提取/简化/生成卡/导师提问；理解＝简化/答疑/解释/改写；记忆＝复习/主动回忆/每日首轮；思维＝图解/方法实验/错题反思；解决＝选择题/回忆正确/每日首轮。Lv.1 初识，Lv.2 40，Lv.3 160，Lv.4 360，Lv.5 640。</div></div></div></div>' +
+        '<div><div class="persona-stats" id="persona-stats"></div><div class="persona-note">五维升级标准：汲取＝导入/提取/简化/生成卡/导师提问/知识库与文档阅读/AI 出题；理解＝简化/答疑/解释/改写；记忆＝复习/主动回忆/每日首轮；思维＝图解/方法实验/错题反思；解决＝选择题/回忆正确/每日首轮。Lv.1 初识，Lv.2 40，Lv.3 160，Lv.4 360，Lv.5 640。</div></div></div></div>' +
       '<div class="p5-card"><div class="p5-card-header">YEAR HEATMAP 全年复习热力</div><div id="heat-chart" class="chart-box"></div></div>' +
+      '<div class="p5-card"><div class="p5-card-header">NEW LEARNING HEATMAP 新学热力 <span class="persona-sub">READING + AI QUIZ · 365D</span></div>' +
+        '<div id="new-learning-summary" class="stats-grid"></div>' +
+        '<div id="new-heat-chart" class="chart-box"></div>' +
+        '<div id="new-learning-note" class="persona-note" style="padding:0 14px 10px;margin:0;"></div>' +
+      '</div>' +
       '<div class="stats-duo">' +
         '<div class="p5-card"><div class="p5-card-header">30 DAYS 复习量与保持率</div><div id="stats-chart" class="chart-box"></div></div>' +
         '<div class="p5-card"><div class="p5-card-header">FORECAST 未来 30 天到期</div><div id="forecast-chart" class="chart-box"></div></div>' +
@@ -4588,6 +5060,7 @@ async function renderStats(main) {
           }).join('') : '<div class="empty-state" style="padding:30px 0;"><h3>NO LEECHES 暂无明显易忘卡</h3></div>') +
         '</div></div>' +
       '</div>';
+    renderNewLearningSummary(heat, newLearning);
     initPersona();
     try { await ensureECharts(); } catch (e) { showToast(e.message, 'error'); }
     if (window.echarts) redrawStatsCharts();
@@ -4599,6 +5072,7 @@ async function renderStats(main) {
 var _lastStatsData = null;
 var statsChart = null;
 var heatChart = null;
+var newHeatChart = null;
 var forecastChart = null;
 var stateChart = null;
 var _echartsPromise = null;
@@ -4624,10 +5098,20 @@ function ensureECharts() {
   return _echartsPromise;
 }
 
+function preloadArchive3D() {
+  if (window.__archive3dPreload) return window.__archive3dPreload;
+  window.__archive3dPreload = fetch('./assets/archive-cassette.glb', { cache: 'force-cache' }).catch(function() {});
+  return window.__archive3dPreload;
+}
+
 function ensureArchive3D() {
   if (window.Archive3D) return Promise.resolve(window.Archive3D);
   if (_archive3dPromise) return _archive3dPromise;
   _archive3dPromise = new Promise(function (resolve, reject) {
+    var css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'archive3d.css?v=8';
+    document.head.appendChild(css);
     var script = document.createElement('script');
     script.type = 'module';
     script.src = './archive3d.bundle.js?v=24';
@@ -4653,7 +5137,8 @@ function statsTheme() {
     grid: white ? '#c9e2ef' : '#2a2a2a',
     accent: white ? '#1b57ff' : '#e60012',
     blue: white ? '#35d1e8' : '#d6ff4a',
-    heat: white ? ['#eaf4fb', '#b9e3f4', '#35d1e8', '#1b57ff', '#f0417f'] : ['#0c0c0c', '#3a0000', '#7a0000', '#c00000', '#ff3347']
+    heat: white ? ['#eaf4fb', '#b9e3f4', '#35d1e8', '#1b57ff', '#f0417f'] : ['#0c0c0c', '#3a0000', '#7a0000', '#c00000', '#ff3347'],
+    newHeat: white ? ['#eefaf3', '#b7edd2', '#56d6a0', '#119a6a', '#0b6b4a'] : ['#0c1410', '#0d2a1e', '#14533a', '#1e8a5e', '#42d68f']
   };
 }
 
@@ -4667,6 +5152,7 @@ function redrawStatsCharts() {
   var charts = [
     function() { drawStatsChart(_lastStatsData.daily); },
     function() { drawHeatmap(_lastStatsData.heat); },
+    function() { drawNewLearningHeatmap(_lastStatsData.newLearning); },
     function() { drawForecast(_lastStatsData.forecast); },
     function() { drawStateChart(_lastStatsData.states); }
   ];
@@ -4755,6 +5241,150 @@ function drawHeatmap(heat) {
   }
 }
 
+var NEW_LEARNING_QUESTION_MINUTES = 1;
+
+function newLearningDayValue(item) {
+  if (!item) return 0;
+  return ((Number(item.read_seconds) || 0) + (Number(item.ai_seconds) || 0)) / 60 +
+    (Number(item.questions) || 0) * NEW_LEARNING_QUESTION_MINUTES;
+}
+
+function newLearningDayKeys(days) {
+  var end = new Date();
+  var out = [];
+  for (var i = days - 1; i >= 0; i--) {
+    var d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+    out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'));
+  }
+  return out;
+}
+
+function newLearningComparison(heat, newLearning) {
+  var days = 365;
+  var keys = newLearningDayKeys(days);
+  var review = {};
+  (heat || []).forEach(function (x) {
+    if (x && x.date) review[String(x.date).slice(0, 10)] = Number(x.count) || 0;
+  });
+  var raw = {};
+  ((newLearning && newLearning.items) || []).forEach(function (x) {
+    if (x && x.date) raw[String(x.date).slice(0, 10)] = x;
+  });
+  var stats = {
+    days: days, newDays: 0, reviewDays: 0, both: 0, newOnly: 0, reviewOnly: 0,
+    union: 0, readSeconds: 0, aiSeconds: 0, questions: 0, totalValue: 0
+  };
+  keys.forEach(function (k) {
+    var item = raw[k];
+    var value = newLearningDayValue(item);
+    var hasNew = !!item && (value > 0 || Number(item.events || 0) > 0);
+    var hasReview = (review[k] || 0) > 0;
+    if (hasNew) stats.newDays++;
+    if (hasReview) stats.reviewDays++;
+    if (hasNew && hasReview) stats.both++;
+    else if (hasNew) stats.newOnly++;
+    else if (hasReview) stats.reviewOnly++;
+    if (hasNew || hasReview) stats.union++;
+    if (item) {
+      stats.readSeconds += Number(item.read_seconds) || 0;
+      stats.aiSeconds += Number(item.ai_seconds) || 0;
+      stats.questions += Number(item.questions) || 0;
+      stats.totalValue += value;
+    }
+  });
+  stats.newCoverage = days ? stats.newDays / days * 100 : 0;
+  stats.reviewCoverage = days ? stats.reviewDays / days * 100 : 0;
+  stats.newShare = stats.union ? stats.newDays / stats.union * 100 : 0;
+  stats.readMinutes = Math.round(stats.readSeconds / 60);
+  stats.aiMinutes = Math.round(stats.aiSeconds / 60);
+  return stats;
+}
+
+function renderNewLearningSummary(heat, newLearning) {
+  var el = document.getElementById('new-learning-summary');
+  var note = document.getElementById('new-learning-note');
+  if (!el) return;
+  var s = newLearningComparison(heat, newLearning);
+  var unavailable = !!(newLearning && newLearning.unavailable);
+  el.innerHTML =
+    '<div class="stat-box"><div class="n">' + (unavailable ? '—' : s.newCoverage.toFixed(1) + '%') + '</div><div class="l">新学覆盖 · ' + s.newDays + '/365 天</div></div>' +
+    '<div class="stat-box"><div class="n">' + s.reviewCoverage.toFixed(1) + '%</div><div class="l">复习覆盖 · ' + s.reviewDays + '/365 天</div></div>' +
+    '<div class="stat-box"><div class="n">' + (unavailable ? '—' : s.newShare.toFixed(1) + '%') + '</div><div class="l">新学占学习日 · ' + s.newDays + '/' + s.union + ' 天</div></div>' +
+    '<div class="stat-box"><div class="n">' + Math.round(s.totalValue) + ' 分</div><div class="l">新学量 · 阅读 ' + s.readMinutes + ' 分 + AI ' + s.questions + ' 题</div></div>';
+  if (note) {
+    var text = '口径：新学量 = 文档/知识库阅读计时 + AI 出题用时 + AI 题数×1 分钟；新学独有 ' + s.newOnly + ' 天、重合 ' + s.both + ' 天、复习独有 ' + s.reviewOnly + ' 天。新学覆盖率 = 新学活跃天数 / 365；新学占学习日 = 新学活跃天数 /（新学 ∪ 复习）。监视器在程序打开时记录知识库预览/外部打开、阅读材料、书页、教程阅读与 AI 出题。';
+    if (unavailable) text = '新学监视服务暂不可用（docs-service 未响应）；复习热力和其余统计不受影响。' + text;
+    else if (!s.newDays) text = '还没有新学记录：打开知识库文档、阅读材料或生成 AI 出题后开始累计。' + text;
+    note.textContent = text;
+  }
+}
+
+function drawNewLearningHeatmap(data) {
+  if (!window.echarts) return;
+  var el = $('#new-heat-chart');
+  if (!el) return;
+  var t = statsTheme();
+  newHeatChart = disposeChart(newHeatChart);
+  var end = new Date();
+  var start = new Date(end);
+  start.setDate(end.getDate() - 364);
+  function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  var byDate = {};
+  var seriesData = [];
+  var max = 2;
+  ((data && data.items) || []).forEach(function (x) {
+    var date = String((x && x.date) || '').slice(0, 10);
+    if (!date) return;
+    var readMin = (Number(x.read_seconds) || 0) / 60;
+    var aiMin = (Number(x.ai_seconds) || 0) / 60;
+    var q = Number(x.questions) || 0;
+    var value = Math.round((readMin + aiMin + q * NEW_LEARNING_QUESTION_MINUTES) * 10) / 10;
+    if (value <= 0) return;
+    byDate[date] = {
+      value: value,
+      readMin: Math.round(readMin * 10) / 10,
+      aiMin: Math.round(aiMin * 10) / 10,
+      questions: q
+    };
+    seriesData.push([date, value]);
+    if (value > max) max = value;
+  });
+  el.innerHTML = '';
+  if (!seriesData.length) {
+    el.innerHTML = '<div class="empty-state" style="padding:24px 0;"><h3>NO NEW LEARNING YET 暂无新学记录</h3><p>打开知识库文档、阅读材料或生成 AI 出题后，这里会出现新学热力。</p></div>';
+    return;
+  }
+  newHeatChart = window.echarts.init(el, null, { renderer: 'canvas' });
+  try {
+    newHeatChart.setOption({
+      animation: false,
+      backgroundColor: 'transparent',
+      textStyle: { color: t.text, fontFamily: 'Microsoft YaHei' },
+      tooltip: {
+        formatter: function (p) {
+          var date = p && p.value ? p.value[0] : '';
+          var d = byDate[date] || {};
+          return date + '<br/>新学量 ' + (d.value || 0) + ' 分钟当量<br/>阅读 ' + (d.readMin || 0) + ' 分 · AI 出题 ' + (d.questions || 0) + ' 题' + (d.aiMin ? '（生成 ' + d.aiMin + ' 分）' : '');
+        }
+      },
+      visualMap: { show: false, min: 0, max: max, inRange: { color: t.newHeat } },
+      calendar: {
+        range: [iso(start), iso(end)],
+        left: 40, right: 16, top: 24, bottom: 28,
+        cellSize: ['auto', 12],
+        splitLine: { show: false },
+        itemStyle: { color: t.white ? '#f4fbfe' : '#1b1b1b', borderColor: t.white ? '#ffffff' : '#0c0c0c', borderWidth: 2 },
+        yearLabel: { show: false },
+        dayLabel: { firstDay: 1, nameMap: 'ZH', color: t.text, fontSize: 10 },
+        monthLabel: { nameMap: 'ZH', color: t.text, fontSize: 10 }
+      },
+      series: [{ type: 'heatmap', coordinateSystem: 'calendar', data: seriesData }]
+    });
+  } catch (e) {
+    el.innerHTML = '<div class="error-state">新学热力图加载失败</div>';
+  }
+}
+
 function drawForecast(forecast) {
   if (!window.echarts) return;
   var el = $('#forecast-chart');
@@ -4798,7 +5428,7 @@ function drawStateChart(states) {
 }
 
 function resizeStatsCharts() {
-  [statsChart, heatChart, forecastChart, stateChart].forEach(function(c) { try { if (c) c.resize(); } catch (e) {} });
+  [statsChart, heatChart, newHeatChart, forecastChart, stateChart].forEach(function(c) { try { if (c) c.resize(); } catch (e) {} });
 }
 
 
@@ -5455,6 +6085,10 @@ function openTutorOverlay() {
 
 async function openTutorWindow() {
   try { location.hash = '#dt-tutor'; } catch (e) {}
+  try { await ensureDeepTutor(); } catch (e) {
+    showToast('DeepTutor 工作台加载失败，请刷新重试', 'error');
+    return;
+  }
   setTimeout(function () {
     if (window.DTWorkspace) window.DTWorkspace.openChatMode('chat');
   }, 260);
@@ -5466,20 +6100,21 @@ async function openTutorWindow() {
 var _lastStatsDaily = null;
 
 function applyTheme(theme, persist) {
+  if (theme !== 'white' && theme !== 'black') theme = 'black';
   document.documentElement.setAttribute('data-theme', theme);
   if (persist !== false) {
     try { localStorage.setItem('memoryLabTheme', theme); } catch (e) {}
   }
   var btn = $('#theme-toggle');
   if (btn) {
-    btn.textContent = theme === 'arachne' ? 'WHITE 白' : (theme === 'white' ? 'BLACK 黑' : 'ARACHNE 工作台');
-    btn.title = theme === 'arachne' ? '切换到白色 P3' : (theme === 'white' ? '切换到黑色 P5' : '切换到 Arachne 工作台');
+    btn.textContent = theme === 'white' ? 'BLACK 黑' : 'WHITE 白';
+    btn.title = theme === 'white' ? '切换到黑色 P5' : '切换到白色 P3';
   }
-  document.title = theme === 'arachne' ? '记忆实验室 · ARACHNE' : (theme === 'white' ? '记忆实验室 · P3' : '记忆实验室 · P5');
+  document.title = theme === 'white' ? '记忆实验室 · P3' : '记忆实验室 · P5';
   var ver = document.querySelector('.nav-ver');
-  if (ver) ver.innerHTML = theme === 'arachne' ? 'ARACHNE<b>·</b>P5' : (theme === 'white' ? 'P3<b>·</b>V1.0.14' : 'P5<b>·</b>V1.0.14');
+  if (ver) ver.innerHTML = theme === 'white' ? 'P3<b>·</b>V1.0.14' : 'P5<b>·</b>V1.0.14';
   var meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = theme === 'arachne' ? '#24262b' : (theme === 'white' ? '#eef5f9' : '#0d1718');
+  if (meta) meta.content = theme === 'white' ? '#eef5f9' : '#0d1718';
   if (document.getElementById('persona-chart') && typeof initPersona === 'function') initPersona();
   if (statsChart && _lastStatsData) redrawStatsCharts();
   if (methodChart && methodState.plan) drawMethodRadar();
@@ -5491,8 +6126,8 @@ function applyTheme(theme, persist) {
   }
 }
 function toggleTheme() {
-  var current = document.documentElement.getAttribute('data-theme') || 'arachne';
-  var now = current === 'arachne' ? 'white' : (current === 'white' ? 'black' : 'arachne');
+  var current = document.documentElement.getAttribute('data-theme') === 'white' ? 'white' : 'black';
+  var now = current === 'white' ? 'black' : 'white';
   var logo = document.getElementById('theme-logo');
   if (logo) {
     logo.classList.add('is-switching');
@@ -5504,7 +6139,7 @@ function toggleTheme() {
 // ================================================================
 // Init
 // ================================================================
-applyTheme(localStorage.getItem('memoryLabTheme') || 'arachne', false);
+applyTheme(localStorage.getItem('memoryLabTheme') === 'white' ? 'white' : 'black', false);
 
 /* Theme-specific opening films */
 
@@ -5620,7 +6255,15 @@ function replayP3Intro() {
   showThemeIntro(document.documentElement.getAttribute('data-theme') || 'black');
 }
 loadPage((location.hash || '#review').slice(1));
-initThemeIntro();
+// Legacy P3/P5 opening films stay in the DOM only as a hard fallback. Do not
+// mount them when the new opening film is available: mounting them pulls the
+// 1.4 MB card font plus calling-card images on every first paint.
+window.addEventListener('load', function () {
+  setTimeout(function () {
+    if (window.__mlFilm) return;
+    try { if (typeof initThemeIntro === 'function') initThemeIntro(); } catch (e) {}
+  }, 500);
+});
 
 window.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && $('#cards-archive') && $('#cards-archive').classList.contains('is-on')) {
@@ -5670,6 +6313,10 @@ window.addEventListener('beforeunload', function() {
   };
 })();
 </script>
+<!-- Opening film: shattered marble bust + blue brain (3D) with drawn 2D orbits and colour field (art only, no app state) -->
+<script src="intro-film.js?v=20261217c"></script>
+<script src="music-player.js?v=20261215a"></script>
 <!-- db-status probing removed: packaged backend predates this endpoint -->
 </body>
 </html>
+

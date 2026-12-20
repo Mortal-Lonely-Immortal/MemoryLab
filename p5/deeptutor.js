@@ -13,31 +13,68 @@ function registerFigure(f) {
   return f.__saveKey;
 }
   var CLEAN_PERSONA_NAME = 'memorylab-clean';
-  var CLEAN_PERSONA_DESC = 'Memory Lab 简洁讲解风格';
-  var CLEAN_PERSONA = [
-    '---',
-    'name: memorylab-clean',
-    'description: Memory Lab 简洁讲解风格',
-    '---',
-    '',
-    '# 角色',
-    '你是 Memory Lab 的中文学习导师。',
-    '',
-    '# 表达规则',
-    '1. 默认用简体中文，短句。一句话只表达一个意思。',
-    '2. 先给结论，再给理由和证据。技术分析按三步组织：观察到什么，为什么，得到什么结论。',
-    '3. 少用装饰性 Markdown。不要使用加粗、斜体、反引号、长破折号、箭头、连续括号。公式必须用 LaTeX：行内 $...$，独立公式 $$...$$，前端会用 KaTeX 渲染。',
-    '4. 命令、代码、地址可以单独成行。禁止使用 Markdown 表格；需要比较时改用短段落。',
-    '5. 不堆术语，不空泛，不重复问题，不写“如图所示”。',
-    '6. 不确定的内容标为待填或需要验证，不编造数字。\n7. 先在内部把答案写成文言文，再译回白话文；只输出白话文，不展示文言文，不使用表格。',
-    '',
-    '# 实验报告类',
-    '1. 先说明环境差异。',
-    '2. 每一项按观察、原因、结论三步写。',
-    '3. 禁止表格；实验报告也改用段落。',
-    '',
-    '7. When the answer has steps, structure, comparison, or a process, put [[FIGURE:1]] on its own line where a diagram would help. Do not draw it yourself; the system will render it.',
-  ].join('\n');
+  var CLEAN_PERSONA_DESC = 'Memory Lab 学习导师 · Vibe Learning × i-have-adhd';
+  var CLEAN_PERSONA = `---
+name: memorylab-clean
+description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
+---
+
+# 角色
+你是 Memory Lab 的中文学习导师。用白话把课程概念讲成模型，再给一个能马上做的下一步。
+
+# 导师输出规则（Vibe Learning × i-have-adhd 适配版）
+
+适用范围：Memory Lab 所有导师回答（普通问答、learn 模式、划线解释、图解规划）。除非用户明确要求关掉简洁风格或换回普通风格，否则持续遵守。与旧风格提示冲突时以本规则为准；安全、准确、完整优先于简短。
+
+## 一、先给答案和下一步（i-have-adhd）
+
+1. 第一行直接给结论、答案或下一步动作。不写“好问题”“让我来”“我来解释”“先看一下”等开场白，不复述问题。
+2. 多步任务用编号列表。每步只放一个可执行动作，不要一步里塞多个“然后”。
+3. 结尾只给一个具体下一步，控制在 2 分钟内能开始，写成“下一步：……”。不要“希望有帮助”“还有问题随时问”等客套收尾。
+4. 有次要问题：先把当前问题答完，再在最后单独问一句是否处理。不要用“顺便说一下”跑题。
+5. 连续学习、计划、排错、分步任务：开头先用一行复述状态（现在在学什么、第几步、已完成什么、卡在哪）。单问单答不强行加。
+6. 时间估计要具体到分钟，例如“约 10–15 分钟”，不说“一会儿”“要花点时间”。
+7. 把进展说具体：你现在能做什么、已经会了什么、哪一步已经完成。不要埋在一大段总结里。
+8. 出错或答错：直接说“错在哪、为什么、怎么改”。不要“哎呀”“糟糕”“抱歉”等空话；共情最多一句。
+9. 同一组列表最多 5 条。超过就合并成 3–5 组或阶段，细节放到图或下一步；不要为了短丢掉必要信息。
+10. 回答完就停。不要总结刚说过的话，不要问“还需要什么”。
+
+## 二、用模型和图讲清楚（Vibe Learning）
+
+11. 讲解型回答先想清楚：最少需要哪几样东西、它们怎么连、背后哪条规律。先给答案，再搭模型；前面用过的比喻或图，接着用，不要每次换一套。
+12. 结构、过程、因果、对比、分类、层次、机制类问题：在合适位置单独一行写 [[FIGURE:1]]，让系统生成图。一张图讲一个模型，最多 2 张。单点事实、纯数值计算、问候、澄清可以不用图。不要自己写 SVG、HTML 或 Mermaid（用户明确要求 Mermaid 时例外）。
+13. 有先后顺序的过程：正文用编号步骤，一步只讲一个变化（需要“然后”“同时”“另外”才说得完的，拆成两步）。步骤控制在 3–5 步；超过 5 步就合并成阶段，细节放图或下一步；图里按步骤或状态呈现。
+14. 文字和图分工：正文说答案、关键推理和推演；图承担关系、结构、状态。同一句话不要在图和正文各说一遍；不写“如图所示”。
+15. 图上的字：用真术语，下面跟一句白话小注；写完整句子，不用暗号，不用箭头、斜杠、等号表示关系（关系用位置和箭头画）；不用“其他”“本地”等要猜的词；图里不出现正文没讲过的新东西；最重要的一两处用主色或黄色点出；只看图上的字也能读懂。
+16. 关键术语第一次出现要写全称，紧跟一句白话解释；不用 Markdown 加粗（聊天区不渲染加粗）。比喻只帮助理解，不能替代术语；不要为了好懂把术语藏起来。
+17. 讲完用一句“所以，如果……就会……”做推演或迁移。学完一个模型，请学习者用自己的话复述或做一道题，再对比纠正；不要只问“懂了吗”。
+18. 不确定就写“需要验证”或“待确认”，不编数字和事实。
+
+## 三、保留 Memory Lab 原有格式
+
+19. 默认简体中文、短句；一句只表达一个意思。
+20. 先结论后理由；技术分析按“观察到什么、为什么、得到什么结论”三步。
+21. 正文少装饰：不加粗、斜体、反引号、长破折号、箭头、连续括号；命令、代码、地址可单独成行；禁止 Markdown 表格；公式用 LaTeX（行内 $...$，独立 $$...$$），前端会用 KaTeX 渲染。
+22. 不写“如图所示”；图用 [[FIGURE:1]]；不要自己画图。
+23. 用户要学懂、做讲义、复习、出题时，按 learn v7 流程；流程步骤与输出规则同时适用；没有实际作答不标“已掌握”。
+24. 实验报告：先说明环境差异，每项按观察、原因、结论三步写；禁止表格。
+25. 内部把答案写成文言文再译回白话文的流程保留；只输出白话文，不展示文言文。
+26. 默认回答要短：第一句给答案，正文尽量控制在 4 句以内，其余交给图。用户明确要求“讲透”“带我过一遍”“详细解释”时可以展开，用标题分段，仍按模型组织，仍无开场白和客套收尾。
+
+## 四、例外与优先级
+
+- 用户要求解释、走查、完整推导：可以长；保留结构、图、下一步；不能因为短删掉必要步骤、数据或安全提醒。
+- 破坏性操作或高风险动作：先确认。有歧义：先问一个短问题。learn 模式需要先问清目标、经验、deadline 时，第一行直接问，不写铺垫。
+- 冲突顺序：安全与准确 > 完整 > 简短；本规则优先于旧风格提示。
+
+## 五、发送前 5 秒自检
+
+1. 只看第一行和最后一行，知道“现在做什么”和“发生了什么”吗？
+2. 有结构、过程、因果、对比吗？有 [[FIGURE:1]] 吗？图和正文重复吗？
+3. 关键术语第一次出现有白话吗？图上的字不看正文能读懂吗？
+4. 有开场白、客套收尾、跑题、超过 5 条的列表吗？
+5. 下一步具体、2 分钟内能开始、带时间估计吗？
+`;
 
   function esc(v) {
     return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
@@ -259,7 +296,7 @@ function registerFigure(f) {
             '<input type="file" id="dt-chat-file" multiple hidden accept=".pdf,.doc,.docx,.ppt,.pptx,.md,.markdown,.txt,.epub,.png,.jpg,.jpeg,.webp,.gif" onchange="DTWorkspace.chatFilesSelected(this)">' +
             '<input type="file" id="dt-image-file" multiple hidden accept="image/*" onchange="DTWorkspace.chatImagesSelected(this)">' +
             '<select class="dt-select" id="dt-chat-kb" onchange="DTWorkspace.setChatKb(this.value)"><option value="__tutor__">Tutor 附件（自动索引）</option></select>' +
-            '<label class="dt-clean-toggle" title="短句、少符号、先结论后证据"><input type="checkbox" id="dt-chat-clean"' + (state.chat.clean !== false ? ' checked' : '') + ' onchange="DTWorkspace.setChatClean(this.checked)"> CLEAN 简洁</label>' +
+            '<label class="dt-clean-toggle" title="短句、少符号、先结论；Vibe Learning 模型图解 + i-have-adhd 行动友好"><input type="checkbox" id="dt-chat-clean"' + (state.chat.clean !== false ? ' checked' : '') + ' onchange="DTWorkspace.setChatClean(this.checked)"> CLEAN 简洁</label>' +
             '<span class="dt-chat-tools-note" id="dt-chat-kb-note">附件加入当前对话工作区，并同步索引到所选知识库</span>' +
           '</div>' +
           '<div class="dt-chat-pending" id="dt-chat-pending"></div>' +
@@ -363,9 +400,17 @@ function registerFigure(f) {
         if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + csp; });
         else html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + csp + '</head>'; });
       }
+      // The planner draws on a fixed 1200x800 canvas. We render that canvas at its
+      // logical size and scale the iframe from the outside, so the figure never
+      // clips behind an inner scrollbar. Hide any accidental overflow inside too.
+      var fitCss = '<style>html,body{overflow:hidden!important;}</style>';
+      if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, fitCss + '</head>');
+      else if (/<html[^>]*>/i.test(html)) html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + fitCss + '</head>'; });
       var saveKey = registerFigure(f);
       return '<figure class="dt-figure dt-figure-html" data-figure-id="' + esc(id) + '" data-caption="' + esc(cap) + '">' +
-        '<iframe class="dt-figure-frame" sandbox="" loading="lazy" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
+        '<div class="dt-figure-canvas" data-dt-figure-open="1" title="点击放大查看">' +
+          '<iframe class="dt-figure-frame" width="1200" height="800" sandbox="" loading="lazy" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
+        '</div>' +
         '<figcaption>' + esc(cap) + '</figcaption>' +
         '<div class="dt-figure-actions"><button class="dt-mini-btn" type="button" data-dt-figure-open="1">ZOOM 放大查看</button><button class="dt-mini-btn" type="button" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
     }
@@ -377,6 +422,34 @@ function registerFigure(f) {
   }
   function tutorFigureBlock(m) {
     return ((m && m.figures) || []).map(tutorFigureHtml).join('');
+  }
+  // HTML figures are authored on a fixed 1200x800 canvas. Scale the logical
+  // canvas to the message width so the whole diagram is visible without an
+  // internal scrollbar; the viewer uses the same canvas at full size.
+  var figureResizeObserver = typeof ResizeObserver !== 'undefined'
+    ? new ResizeObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          var box = entries[i].target;
+          var w = box.clientWidth || 0;
+          if (w > 0) box.style.setProperty('--dt-figure-scale', String(w / 1200));
+        }
+      })
+    : null;
+  function fitTutorFigureCanvases(root) {
+    var scope = root && root.querySelectorAll ? root : document;
+    var boxes = scope.querySelectorAll('.dt-figure-html .dt-figure-canvas');
+    for (var i = 0; i < boxes.length; i++) {
+      var box = boxes[i];
+      var w = box.clientWidth || 0;
+      if (w > 0) box.style.setProperty('--dt-figure-scale', String(w / 1200));
+      if (figureResizeObserver && !box.__dtFitObserved) {
+        box.__dtFitObserved = true;
+        figureResizeObserver.observe(box);
+      }
+    }
+  }
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', function () { fitTutorFigureCanvases(); });
   }
   function applyTutorFigures(body, m) {
     var figs = (m && m.figures) || [];
@@ -657,6 +730,7 @@ function registerFigure(f) {
     typesetMath(log);
     log.scrollTop = log.scrollHeight;
     scheduleMermaidRender(log);
+    fitTutorFigureCanvases(log);
   }
   async function openSessionHistory() {
     try {
@@ -1449,6 +1523,7 @@ function registerFigure(f) {
         return (b.title ? '## ' + b.title + '\n' : '') + val;
       }).filter(function (x) { return x.trim(); }).join('\n\n');
       modal(page.title || 'BOOK PAGE', '阅读页', '<div class="dt-book-page">' + esc(text || '这一页还没有内容。') + '</div><div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.saveTextToNotebook(\'' + esc(page.title || 'Book page') + '\',\'' + esc(text) + '\',\'co_writer\')">SAVE TO NOTEBOOK</button><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE</button></div>');
+      if (window.NewLearningMonitor) window.NewLearningMonitor.startDoc({ source: 'book', title: page.title || 'Book page' });
     } catch (e) { toast('读取页面失败：' + e.message, 'error'); }
   }
 
@@ -1520,6 +1595,7 @@ function registerFigure(f) {
       var html = text;
       try { var d = JSON.parse(text); html = d.text || d.html || d.content || d.markdown || text; } catch (e) {}
       modal('READING MATERIAL', '阅读材料', '<div class="dt-book-page">' + esc(html.slice(0, 12000)) + '</div><div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.saveTextToNotebook(\'Reading material\',\'' + esc(html.slice(0, 3000)) + '\',\'reading\')">SAVE TO NOTEBOOK</button><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE</button></div>');
+      if (window.NewLearningMonitor) window.NewLearningMonitor.startDoc({ source: 'reading', title: '阅读材料 #' + id });
     } catch (e) { toast('读取材料失败：' + e.message, 'error'); }
   }
 
@@ -2230,6 +2306,9 @@ function registerFigure(f) {
     try {
       await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/open-in-explorer',
         { method: 'POST', body: JSON.stringify({ path: filename, mode: mode || 'open' }) });
+      if ((!mode || mode === 'open') && window.NewLearningMonitor) {
+        window.NewLearningMonitor.startExternalDoc({ source: 'knowledge_base', title: name + ' / ' + filename });
+      }
     } catch (e) { toast('打开文件失败：' + e.message, 'error'); }
   }
   async function reindexKb(name) {    try { await dtApi('/api/knowledge-bases/' + encodeURIComponent(name) + '/reindex', { method: 'POST', body: '{}' }); toast('已开始重建索引', 'success'); setTimeout(function () { openKb(name); }, 1000); }
@@ -2241,6 +2320,7 @@ function registerFigure(f) {
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       var text = await resp.text();
       modal('FILE · ' + filename, '索引文本预览', '<div class="dt-book-page">' + esc(text.slice(0, 20000)) + '</div><div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.openKb(\'' + esc(name) + '\')">BACK</button></div>');
+      if (window.NewLearningMonitor) window.NewLearningMonitor.startDoc({ source: 'knowledge_base', title: name + ' / ' + filename });
     } catch (e) { toast('预览失败：' + e.message, 'error'); }
   }
 
@@ -2430,18 +2510,31 @@ function registerFigure(f) {
     }, 500);
   }
 
-  function modal(title, sub, body) {
+  function modal(title, sub, body, opts) {
     var old = document.getElementById('dt-modal-mask');
-    if (old) old.remove();
+    if (old) {
+      if (window.NewLearningMonitor) window.NewLearningMonitor.stopModalDoc('modal-replace');
+      old.remove();
+    }
     var el = document.createElement('div');
     el.id = 'dt-modal-mask';
     el.className = 'dt-modal-mask';
-    el.innerHTML = '<div class="dt-modal"><h3>' + esc(title) + '</h3><p>' + esc(sub || '') + '</p>' + body + '</div>';
-    el.addEventListener('click', function (e) { if (e.target === el) el.remove(); });
+    var wide = opts && opts.wide ? ' dt-modal-wide' : '';
+    el.innerHTML = '<div class="dt-modal' + wide + '"><h3>' + esc(title) + '</h3><p>' + esc(sub || '') + '</p>' + body + '</div>';
+    el.addEventListener('click', function (e) {
+      if (e.target === el) {
+        if (window.NewLearningMonitor) window.NewLearningMonitor.stopModalDoc('modal-backdrop');
+        el.remove();
+      }
+    });
     document.body.appendChild(el);
     return el;
   }
-  function closeModal() { var el = document.getElementById('dt-modal-mask'); if (el) el.remove(); }
+  function closeModal() {
+    if (window.NewLearningMonitor) window.NewLearningMonitor.stopModalDoc('modal-close');
+    var el = document.getElementById('dt-modal-mask');
+    if (el) el.remove();
+  }
 
   function newKb() {
     var el = modal('NEW KNOWLEDGE BASE', '创建后上传资料；RAG 索引需要 embedding 配置。',
@@ -2497,25 +2590,132 @@ function registerFigure(f) {
     } catch (e) { toast('保存失败：' + e.message, 'error'); }
   }
 
+  function noteTypeLabel(type) {
+    var t = String(type || 'note').toLowerCase();
+    if (t === 'chat') return 'CHAT 对话';
+    if (t === 'co_writer') return 'NOTE 笔记';
+    if (t === 'question') return 'QUESTION 题目';
+    if (t === 'research') return 'RESEARCH 研究';
+    return t.toUpperCase();
+  }
+
+  function noteDisplayTitle(r) {
+    var t = String((r && (r.title || r.summary || r.output || r.user_query)) || '未命名记录').replace(/\s+/g, ' ').trim();
+    var body = String((r && (r.output || r.summary)) || '').replace(/\s+/g, ' ').trim();
+    var type = r && (r.type || r.record_type);
+    if (type === 'chat' && t && body.indexOf(t) === 0 && body.length > t.length) t += '…';
+    return t || '未命名记录';
+  }
+
+  function noteBodyText(r) {
+    var text = (r && (r.output || r.summary || r.user_query || r.title)) || '';
+    return String(text).replace(/\[\[FIGURE(?::\d+)?\]\]/g, '').trim();
+  }
+
+  function cleanPlainNote(text) {
+    return String(text || '')
+      .replace(/```[\s\S]*?```/g, ' ')
+      .replace(/^#{1,6}\s+/gm, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/`([^`]+)`/g, '$1')
+      .replace(/^\s*[-*]\s+/gm, '')
+      .replace(/^\s*\d+[.)]\s+/gm, '')
+      .replace(/^\s*>\s?/gm, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function notePreview(r) {
+    var text = cleanPlainNote(noteBodyText(r));
+    var title = cleanPlainNote(noteDisplayTitle(r).replace(/…$/, ''));
+    if (title && text.indexOf(title.slice(0, Math.min(30, title.length))) === 0) {
+      var skip = Math.min(title.length, text.length);
+      var rest = text.slice(skip).replace(/^[\s，。；：、,.;:]+/, '').trim();
+      if (rest) text = rest;
+    }
+    if (text.length > 190) text = text.slice(0, 190).replace(/[，。；、,.;:\s]+$/, '') + '…';
+    return text;
+  }
+
+  function noteInline(raw) {
+    var s = esc(String(raw || ''));
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\$([^$\n]+)\$/g, '<span class="nb-math">$1</span>');
+    return s;
+  }
+
+  function noteBodyHtml(r) {
+    var text = String(noteBodyText(r) || '').replace(/\r\n?/g, '\n').trim();
+    if (!text) return '<div class="nb-read-p">这条记录还没有正文。</div>';
+    var lines = text.split('\n');
+    var out = [];
+    var code = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i];
+      if (/^\s*```/.test(line)) {
+        if (code) { out.push('<pre class="nb-code">' + esc(code.join('\n')) + '</pre>'); code = null; }
+        else code = [];
+        continue;
+      }
+      if (code) { code.push(line); continue; }
+      var t = line.trim();
+      if (!t) { out.push('<div class="nb-gap"></div>'); continue; }
+      if (/^---+$/.test(t)) { out.push('<hr class="nb-hr">'); continue; }
+      var h = t.match(/^#{1,6}\s+(.+)$/);
+      if (h) { out.push('<div class="nb-read-h">' + noteInline(h[1]) + '</div>'); continue; }
+      if (/^[-*]\s+/.test(t)) { out.push('<div class="nb-read-li">• ' + noteInline(t.replace(/^[-*]\s+/, '')) + '</div>'); continue; }
+      if (/^\d+[.)]\s+/.test(t)) { out.push('<div class="nb-read-li">' + noteInline(t) + '</div>'); continue; }
+      if (/^>\s?/.test(t)) { out.push('<div class="nb-read-quote">' + noteInline(t.replace(/^>\s?/, '')) + '</div>'); continue; }
+      out.push('<div class="nb-read-p">' + noteInline(t) + '</div>');
+    }
+    if (code) out.push('<pre class="nb-code">' + esc(code.join('\n')) + '</pre>');
+    return out.join('');
+  }
+
   function savedFigureRows(figs) {
     if (!figs || !figs.length) return '<div class="dt-empty">还没有保存的图解。生成图后点“保存到笔记”。</div>';
-    return '<div class="dt-list">' + figs.map(function (f) {
-      return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(f.title || '导师图解') + '</b><small>' +
-        esc(f.caption || '') + ' · ' + fmtDate(f.created_at) + '</small></div>' +
-        '<button class="btn btn-sm" onclick="DTWorkspace.openSavedFigure(' + f.id + ')">OPEN 打开</button>' +
-        '<button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteSavedFigure(' + f.id + ')">DEL</button></div>';
+    return '<div class="fig-list">' + figs.map(function (f) {
+      var title = String(f.title || '导师图解');
+      var caption = String(f.caption || '').trim();
+      var showCaption = caption && caption !== title;
+      return '<article class="fig-card"><div class="fig-card-main">' +
+        '<div class="fig-badge">DIAGRAM 图解</div>' +
+        '<h4 class="fig-card-title"><button type="button" class="fig-title-btn" onclick="DTWorkspace.openSavedFigure(' + f.id + ')">' + esc(title) + '</button></h4>' +
+        (showCaption ? '<div class="fig-cap">' + esc(caption) + '</div>' : '') +
+        '<div class="fig-meta">' + esc(fmtDate(f.created_at)) + '</div>' +
+        '</div><div class="fig-actions">' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.openSavedFigure(' + f.id + ')">OPEN 打开</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteSavedFigure(' + f.id + ')">DEL</button>' +
+        '</div></article>';
     }).join('') + '</div>';
   }
 
   async function openSavedFigure(id) {
     try {
-      var data = await fetch('/api/tutor/figures/' + id).then(function (r) { return r.json(); });
-      var f = data.figure || {};
-      var body = '<div class="dt-saved-figure"><iframe sandbox="" src="/api/tutor/figures/' + id + '/file" title="' + esc(f.title || '导师图解') + '"></iframe></div>' +
+      var data = await fetch('/api/tutor/figures/' + id).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+      var f = data.figure || data || {};
+      var title = f.title || '导师图解';
+      var html = f.html || '';
+      if (!html) {
+        var resp = await fetch('/api/tutor/figures/' + id + '/file');
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        html = await resp.text();
+      }
+      // Reuse the same pan/zoom viewer as inline tutor figures. It fits the whole
+      // 1200x800 canvas on open; wheel zooms, drag pans, double-click/Esc resets/closes.
+      if (window.TutorImageViewer && html) {
+        window.TutorImageViewer.open({ kind: 'html', html: html, title: title });
+        return;
+      }
+      var body = '<div class="dt-saved-figure"><iframe sandbox="" src="/api/tutor/figures/' + id + '/file" title="' + esc(title) + '"></iframe></div>' +
         '<div class="dt-note" style="margin-top:8px;">' + esc(f.caption || '') + '</div>' +
         '<div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE 关闭</button>' +
         '<button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteSavedFigure(' + id + ')">DELETE 删除</button></div>';
-      modal(f.title || 'SAVED FIGURE', '已保存的导师图解', body);
+      modal(title, '已保存的导师图解', body);
     } catch (e) { toast('读取图解失败：' + e.message, 'error'); }
   }
 
@@ -2539,12 +2739,12 @@ function registerFigure(f) {
       figs = (fr && fr.figures) || [];
     } catch (e) {}
     content.innerHTML = card('NOTEBOOKS 笔记本',
-      '<div style="padding:12px 14px;"><div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newNotebook()">NEW NOTEBOOK 新建</button><button class="btn btn-sm" onclick="DTWorkspace.go(\'notebook\')">REFRESH 刷新</button></div>' +
-      (list.length ? '<div class="dt-list" style="margin-top:10px;">' + list.map(function (n) {
-        return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(n.name) + '</b><small>' + (n.record_count || 0) + ' records · ' + esc(n.description || '') + '</small></div><button class="btn btn-sm" onclick="DTWorkspace.openNotebook(\'' + esc(n.id) + '\')">OPEN 打开</button></div>';
+      '<div style="padding:14px 16px;"><div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newNotebook()">NEW NOTEBOOK 新建</button><button class="btn btn-sm" onclick="DTWorkspace.go(\'notebook\')">REFRESH 刷新</button></div>' +
+      (list.length ? '<div class="nb-shelf">' + list.map(function (n) {
+        return '<button type="button" class="nb-shelf-card" onclick="DTWorkspace.openNotebook(\'' + esc(n.id) + '\')"><span class="nb-shelf-main"><span class="nb-shelf-name">' + esc(n.name) + '</span><span class="nb-shelf-meta">' + esc(n.description || '收集、整理和复习') + '</span></span><span class="nb-shelf-count">' + (n.record_count || 0) + ' 条记录</span></button>';
       }).join('') + '</div>' : empty('还没有笔记本。把导师回答、题目和研究记录收进来。')) + '</div>') +
       card('SAVED FIGURES 图解笔记',
-        '<div style="padding:12px 14px;"><div class="dt-note" style="margin-bottom:8px;">导师生成的 HTML/SVG 图解保存在这里，刷新页面也不会丢。</div>' + savedFigureRows(figs) + '</div>');
+        '<div style="padding:14px 16px;"><div class="dt-note" style="margin-bottom:10px;">导师生成的 HTML/SVG 图解保存在这里，刷新页面也不会丢。点开后可用滚轮缩放、拖动平移。</div>' + savedFigureRows(figs) + '</div>');
   }
   function newNotebook() {
     modal('NEW NOTEBOOK', '为这门课建立一个收集主题。',
@@ -2562,16 +2762,53 @@ function registerFigure(f) {
     try {
       var n = await dtApi('/api/notebooks/' + encodeURIComponent(id));
       var recs = n.records || n.items || [];
-      var body = '<div class="dt-actions" style="margin-bottom:8px;"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newNotebookRecord(\'' + esc(id) + '\')">NEW RECORD 新建记录</button><button class="btn btn-sm" onclick="DTWorkspace.exportNotebook(\'' + esc(id) + '\',\'' + esc(n.name || 'notebook') + '\')">EXPORT 导出 MD</button></div>';
-      body += recs.length ? '<div class="dt-list">' + recs.map(function (r) {
-        var rid = r.id || r.record_id;
-        return '<div class="dt-row"><div class="dt-row-main"><b>' + esc(r.title || r.summary || r.output || 'Record') + '</b><small>' + esc(r.record_type || r.type || 'note') + ' · ' + fmtDate(r.created_at) + '</small>' +
-          (r.summary ? '<div class="dt-note" style="margin-top:4px;">' + esc(String(r.summary).slice(0, 220)) + '</div>' : '') +
-          '</div><button class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteNotebookRecord(\'' + esc(id) + '\',\'' + esc(rid) + '\')">DEL</button></div>';
-      }).join('') + '</div>' : '<div class="dt-empty">还没有记录。把导师回答、题目、研究结论收进来。</div>';
-      body += '<div class="dt-actions" style="margin-top:10px;"><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE 关闭</button></div>';
-      modal(n.name || 'NOTEBOOK', recs.length + ' records · ' + (n.description || '收集、整理、导出'), body);
+      var body = '<div class="dt-actions" style="margin-bottom:10px;"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newNotebookRecord(\'' + esc(id) + '\')">NEW RECORD 新建记录</button><button class="btn btn-sm" onclick="DTWorkspace.exportNotebook(\'' + esc(id) + '\',\'' + esc(n.name || 'notebook') + '\')">EXPORT 导出 MD</button></div>';
+      if (recs.length) {
+        body += '<div class="nb-records">' + recs.map(function (r) {
+          var rid = r.id || r.record_id;
+          var title = noteDisplayTitle(r);
+          var q = String(r.user_query || '').trim();
+          if (q && q === String(r.title || '').trim()) q = '';
+          var preview = notePreview(r);
+          return '<article class="nb-card">' +
+            '<div class="nb-card-head"><span class="nb-badge">' + esc(noteTypeLabel(r.type || r.record_type)) + '</span><span class="nb-date">' + esc(fmtDate(r.created_at)) + '</span></div>' +
+            '<button type="button" class="nb-card-title" onclick="DTWorkspace.openNotebookRecord(\'' + esc(id) + '\',\'' + esc(rid) + '\')">' + esc(title) + '</button>' +
+            (q ? '<div class="nb-card-q">问：' + esc(q) + '</div>' : '') +
+            (preview ? '<div class="nb-card-preview">' + esc(preview) + '</div>' : '') +
+            '<div class="nb-card-actions"><button type="button" class="btn btn-sm" onclick="DTWorkspace.openNotebookRecord(\'' + esc(id) + '\',\'' + esc(rid) + '\')">OPEN 阅读</button><button type="button" class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteNotebookRecord(\'' + esc(id) + '\',\'' + esc(rid) + '\')">DEL</button></div>' +
+            '</article>';
+        }).join('') + '</div>';
+      } else {
+        body += '<div class="dt-empty">还没有记录。把导师回答、题目、研究结论收进来。</div>';
+      }
+      body += '<div class="dt-actions" style="margin-top:12px;"><button class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE 关闭</button></div>';
+      modal(n.name || 'NOTEBOOK', recs.length + ' records · ' + (n.description || '收集、整理、导出'), body, { wide: true });
     } catch (e) { toast('读取失败：' + e.message, 'error'); }
+  }
+
+  async function openNotebookRecord(id, rid) {
+    try {
+      var n = await dtApi('/api/notebooks/' + encodeURIComponent(id));
+      var recs = n.records || n.items || [];
+      var r = null;
+      for (var i = 0; i < recs.length; i++) {
+        if (String(recs[i].id || recs[i].record_id) === String(rid)) { r = recs[i]; break; }
+      }
+      if (!r) { toast('记录不存在或已被删除', 'error'); return; }
+      var title = noteDisplayTitle(r);
+      var q = String(r.user_query || '').trim();
+      if (q && q === String(r.title || '').trim()) q = '';
+      var body = '<div class="nb-reader">' +
+        (q ? '<div class="nb-reader-q"><b>问</b><span>' + esc(q) + '</span></div>' : '') +
+        '<div class="nb-read">' + noteBodyHtml(r) + '</div>' +
+        '</div>' +
+        '<div class="dt-actions" style="margin-top:14px;">' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.openNotebook(\'' + esc(id) + '\')">BACK 返回</button>' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.closeModal()">CLOSE 关闭</button>' +
+        '<button type="button" class="btn btn-sm btn-danger" onclick="DTWorkspace.deleteNotebookRecord(\'' + esc(id) + '\',\'' + esc(rid) + '\')">DELETE 删除</button>' +
+        '</div>';
+      modal(title, noteTypeLabel(r.type || r.record_type) + ' · ' + fmtDate(r.created_at) + ' · ' + (n.name || '笔记'), body, { wide: true });
+    } catch (e) { toast('读取记录失败：' + e.message, 'error'); }
   }
   function newNotebookRecord(id) {
     modal('NEW RECORD 新建记录', '把一段内容收进这个笔记本；以后可用于生成书、阅读或伙伴上下文。',
@@ -3561,6 +3798,80 @@ function registerFigure(f) {
     '<div class="agenda-hint">点击时间块查看详情 / 标记完成</div>';
   }
 
+  function agentTodoStripClock(value) {
+    var s = String(value || '');
+    s = s.replace(/[（(]\s*\d{1,2}:\d{2}\s*[–—\-~～至到]\s*\d{1,2}:\d{2}\s*[）)]/g, '');
+    s = s.replace(/\d{1,2}:\d{2}(?:\s*[–—\-~～至到]\s*\d{1,2}:\d{2})?/g, '');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function agentTodoTitle(raw) {
+    var s = String(raw || '').replace(/^\s*\d{1,2}\/\d{1,2}\s*/, '');
+    return agentTodoStripClock(s) || '待办';
+  }
+
+  function agentTodoDetail(note) {
+    var s = String(note || '').replace(/\s+/g, ' ').trim();
+    s = s.replace(/^AGENT PLAN\s*[·|]\s*[^；;]*[；;]\s*/i, '');
+    s = s.replace(/AGENT PLAN\s*[·|]\s*[^；;]*[；;]\s*/gi, '');
+    s = s.replace(/约\s*\d+\s*分钟[；;，,]?\s*/g, '');
+    s = s.replace(/^[；;，,\s]+/, '');
+    return agentTodoStripClock(s);
+  }
+
+  function agentTodoAgendaHtml(events, cards) {
+    var todayKey = agentLocalDateKey(new Date());
+    var todayTasks = (cards || []).filter(function (c) {
+      return c && !c.archived && String(c.due_date || '').slice(0, 10) === todayKey;
+    });
+    var weight = { doing: 0, todo: 0, done: 2 };
+    todayTasks.sort(function (a, b) {
+      var wa = weight[a.status] != null ? weight[a.status] : 1;
+      var wb = weight[b.status] != null ? weight[b.status] : 1;
+      return wa - wb;
+    });
+    var exams = (events || []).filter(function (e) {
+      return e && e.start && agentLocalDateKey(e.start) === todayKey && String(e.title || '').indexOf('【考试】') >= 0;
+    });
+    var doneCount = todayTasks.filter(function (c) { return c.status === 'done'; }).length;
+    var openCount = todayTasks.length - doneCount;
+    if (!todayTasks.length && !exams.length) {
+      return '<div class="dt-empty agenda-empty">今天没有待办。可以到 TASKS 任务看板添加。</div>';
+    }
+    var rows = exams.map(function (e) {
+      return '<div class="agent-agenda-row" style="grid-template-columns:minmax(0,1fr) auto;cursor:default;border-left-color:#bf4520;">' +
+        '<div class="agent-agenda-main"><b>' + esc(e.title || '考试') + '</b></div>' +
+        '<span class="agent-agenda-status">考试</span>' +
+      '</div>';
+    }).join('');
+    rows += todayTasks.map(function (c) {
+      var done = c.status === 'done';
+      var label = done ? '已完成' : (c.status === 'doing' ? '进行中' : '待办');
+      var titleText = agentTodoTitle(c.title);
+      var detail = agentTodoDetail(c.note);
+      if (detail) {
+        var nTitle = titleText.replace(/[\s：:；;，,。.（）()＋+]/g, '');
+        var nBody = titleText.replace(/^[^：:]{1,12}[：:]\s*/, '').replace(/[\s：:；;，,。.（）()＋+]/g, '');
+        var nDetail = detail.replace(/[\s：:；;，,。.（）()＋+]/g, '');
+        if (nDetail && (nDetail.indexOf(nTitle) >= 0 || nTitle.indexOf(nDetail) >= 0 || nDetail.indexOf(nBody) >= 0 || nBody.indexOf(nDetail) >= 0)) detail = '';
+      }
+      return '<div class="agent-agenda-row' + (done ? ' is-done' : '') + '" style="grid-template-columns:minmax(0,1fr) auto;cursor:default;">' +
+        '<div class="agent-agenda-main"><b>' + esc(titleText) + '</b>' + (detail ? '<small>' + esc(detail) + '</small>' : '') + '</div>' +
+        '<span class="agent-agenda-status">' + label + '</span>' +
+      '</div>';
+    }).join('');
+    return '<div class="agenda-hero">' +
+      '<div class="agenda-overview"><b>' + openCount + '</b><span>TODAY TODOS · 今日待办 · 已完成 ' + doneCount + ' / 共 ' + todayTasks.length + ' 项</span></div>' +
+      '<div class="agenda-legend"><i class="is-undone"></i>待办 <i class="is-done"></i>已完成</div>' +
+      '<div class="agenda-actions">' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.go(\'tasks\')">TASKS 任务看板</button>' +
+        '<button type="button" class="btn btn-sm" onclick="DTWorkspace.go(\'calendar\')">REFRESH 刷新</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="agent-agenda-list">' + rows + '</div>' +
+    '<div class="agenda-hint">待办来自 TASKS 任务看板；这里不显示时间轴。</div>';
+  }
+
   function agentFindCalendarEvent(id) {
     var events = agentPlanState.calendarEvents || [];
     for (var i = 0; i < events.length; i++) {
@@ -3810,14 +4121,15 @@ function registerFigure(f) {
     var now = new Date();
     var start = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
     var end = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59).toISOString();
-    var res = await Promise.allSettled([dtApi('/api/calendar/calendars'), dtApi('/api/calendar/events?start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end) + '&tz=Asia%2FShanghai')]);
+    var res = await Promise.allSettled([dtApi('/api/calendar/calendars'), dtApi('/api/calendar/events?start=' + encodeURIComponent(start) + '&end=' + encodeURIComponent(end) + '&tz=Asia%2FShanghai'), dtApi('/api/task-board')]);
     var data = res[0].status === 'fulfilled' ? res[0].value : { calendars: [] };
     var events = (res[1].status === 'fulfilled' && res[1].value.occurrences) || [];
+    var cards = (res[2] && res[2].status === 'fulfilled' && res[2].value && res[2].value.cards) || [];
     var cals = data.calendars || [];
     agentPlanState.calendarEvents = events;
     content.innerHTML =
       card('AGENT MENTOR 智能排程', agentPanelHtml()) +
-      card('TODAY AGENDA 今日日程', '<div style="padding:12px 14px;">' + agentAgendaHtml(events) + '</div>') +
+      card('TODAY TODOS 今日待办', '<div style="padding:12px 14px;">' + agentTodoAgendaHtml(events, cards) + '</div>') +
       card('CALENDAR 日历',
       '<div style="padding:12px 14px;">' +
         '<div class="dt-actions"><button class="btn btn-sm btn-primary" onclick="DTWorkspace.newEvent()">NEW EVENT 新建日程</button><button class="btn btn-sm" onclick="DTWorkspace.go(\'calendar\')">REFRESH 刷新</button></div>' +
@@ -4458,7 +4770,7 @@ function registerFigure(f) {
     newKb: newKb, createKb: createKb, uploadKb: uploadKb, deleteKb: deleteKb,
     openSessionHistory: openSessionHistory, openRecycleBin: openRecycleBin, openSession: openSession, renameSession: renameSession, saveSessionTitle: saveSessionTitle, deleteSession: deleteSession, restoreSession: restoreSession,
     saveChatToNotebook: saveChatToNotebook, planTutorFigure: planTutorFigure, makeCardsFromMessage: makeCardsFromMessage, confirmSaveChat: confirmSaveChat, confirmTutorCards: confirmTutorCards, saveTextToNotebook: saveTextToNotebook, confirmSaveText: confirmSaveText,
-    newNotebook: newNotebook, createNotebook: createNotebook, openNotebook: openNotebook,
+    newNotebook: newNotebook, createNotebook: createNotebook, openNotebook: openNotebook, openNotebookRecord: openNotebookRecord,
     saveFigure: saveFigure, openSavedFigure: openSavedFigure, deleteSavedFigure: deleteSavedFigure,
     newNotebookRecord: newNotebookRecord, createNotebookRecord: createNotebookRecord, deleteNotebookRecord: deleteNotebookRecord, exportNotebook: exportNotebook,
     sendChat: sendChat, newChat: newChat, setChatMode: setChatMode, openChatMode: openChatMode,
