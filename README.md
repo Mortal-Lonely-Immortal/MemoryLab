@@ -17,7 +17,7 @@ MemoryLab-Portable-1.0.15-win64.zip
 ```
 
 1. 解压到有写权限的目录（不要放 `Program Files`）；
-2. 双击 `MemoryLab.exe`；
+2. 双击 `MemoryLabNext10.exe`（新版启动器；目录里的旧 `MemoryLab.exe` 仍可作备用）；
 3. 首次启动约 10–30 秒，Edge 应用窗口会自动打开；
 4. 关闭启动器窗口即停止所有本地服务。
 
@@ -34,13 +34,15 @@ app/         P5 前端
 data/        db / docs / uploads（用户数据，备份这个目录）
 ```
 
+> **已有便携版原地升级**：打开启动器后点 `UPDATE 导入更新包（可拖拽）`，选择 `MemoryLab-Update-1.0.22.zip`（或把 zip 直接拖进启动器窗口）。更新会停止本地服务、把将被覆盖的旧程序文件备份到 `data\updates\backup-<时间戳>\`，保留 `data\`（卡片/复习记录/知识库/上传），然后自动重启服务。当前工作区的更新包：`desktop/dist/MemoryLab-Update-1.0.22.zip`（约 86.9 MB，134 项，SHA256 `C4580AA9F2AEE2790589B9F75325B630E385FC848369CB714DF4F8023740AFE8`；1.0.22 按参考图重做脑组织：深钴蓝湿釉高光、约 6.5 万顶点细密卷曲脑回、额极/颞叶/纵裂/小脑解剖体块；大理石、水线湿膜与镜头沿用 1.0.21）。也可以直接使用已同步的 `desktop/dist/MemoryLab-1.0.15-win64/app/`，重新打开启动器即可加载新前端；已打开的旧页面请刷新（Ctrl+R）或重开窗口，新片源与海报带 `?v=20261217c` 缓存参数，刷新即取新版。
+
 端口均只监听 `127.0.0.1`：
 
 | 服务 | 端口 |
 |---|---|
-| 网页 / 反向代理 | `18080` |
+| 网页 / 反向代理 | `18082` |
 | Spring Boot API | `18081` |
-| 文档 / 导师服务 | `15000` |
+| 文档 / 导师服务 | `15002` |
 
 > 便携版 exe 目前没有代码签名。若 Windows 弹出 “Windows 已保护你的电脑”，
 > 右键 exe → 属性 → 勾选“解除锁定”，或点“更多信息” → “仍要运行”。
@@ -82,6 +84,10 @@ docker compose up -d --build
 | `LAB 方法` | 每周学习方法、每日评分、周雷达对比、周复盘 |
 | `CONFIG 设置` | 每日新卡/复习上限、目标保持率、LLM API Key / Base URL / Model |
 
+进入工作台前会先播放一段约 6.5–7.5 秒的**开场影像**：一尊大理石胸像半浸在黑色镜面水中，暖色日轮与石质圆环在雾后；片头先以**全幅第 0 帧海报**（约 150–300 KB，`<head>` 预加载）停至少 1.4 s 让标题入场（冷启动卡顿自动顺延）；随后换层起播 **24 fps、离线逐帧渲染的影院流**，海报 0.24 s 内溶入——镜头从静止平滑推近，0.95 s 额顶发际沿不规则撕裂掀开，薄骨片、骨屑与石粉飞出，露出**深钴蓝湿釉质感的脑组织**：近黑靛蓝沟底、皇家蓝与电光钴蓝的细密卷曲脑回（域扭曲脊线，三频段主/次褶皱），左上方来的蓝白湿润高光沿沟回流动；额极收窄、顶枕叶饱满、颞叶外凸、纵裂清晰，小脑带细密水平叶片；按用户要求**纯蓝、无血管/血水/脑膜**（1.0.22 按 4 张参考图重做：约 6.5 万顶点、网格分辨率较 1.0.21 提升约 65 倍）。胸像带灰褐矿脉/蜜色云絮、刀痕/凿带、肩/胸/衣褶/底座的浅色崩口与深色断边、发卷与凹缝积灰；水线以上有约 0.16 单位高的不规则湿膜（更深更冷更亮、竖向水痕与湿润高光唇），镜面水有更亮倒影、贴胸弯月面亮带、毛细波纹与爆点同心环波。画面由独立离线渲染器 `film-src/` 渲染；标题/小字/按钮仍是原生 DOM 文字叠在视频之上；点击任意处、按任意键或 `SKIP`/`ENTER` 可跳过，每次会话只播一次。1.0.20 三轮盲审终审为实拍可信度 5/10（「高预算 CG 概念片头」档）；1.0.21/1.0.22 按用户明确方向迭代（去血腥纯蓝 → 参考图深钴蓝湿釉与细密脑回），未再增加盲审轮、不宣称整片达到实拍电影标准；详见 `DESIGN.md`。旧版 60 fps 影院流与实时 3D 路径保留在 `?film3d=1`；设置页可点 `REPLAY INTRO 重播开场`；偏好「减少动态效果」时不播放。调试参数：`?intro=1`、`?intro=0`、`?introhold=1`、`?filmt=<s>`、`?filmstart=<ms>`、`?film3d=1`、`?filmposter=1`（详见 `DESIGN.md`；离线渲染另有 `?brainview=1` 等审片 flag）。胸像扫描素材来自 Three D Scans（Aphrodite，The Usher Gallery, Lincoln），署名见 `p5/assets/CREDITS.md`。
+
+工作台左下角还有一枚**音乐播放浮窗**：磨砂玻璃正方形，可拖动、可缩放；里面只有 12 顶点晶体与四圈轨道圆——轨道随音乐幅度涨缩，各自以不同的非线性速率旋转。内置三首原创氛围曲（`MEMENTO 记忆之器` / `FOCUS 专注` / `AFTERGLOW 余晖`，无缝循环），也可用 `＋` 或把本地音频文件拖进窗口播放；点击晶体或播放键播放/暂停，支持切歌、拖动进度、音量/静音。收起后音乐继续播放，左下角磨砂浮标可随时收回；位置、尺寸、音量与曲目自动记住（`localStorage`）。`FOCUS` 专注模式下仍可控制；偏好「减少动态效果」时视觉降速、不闪节拍；无 Web Audio 时仍可播放。详见 `DESIGN.md` 的「音乐播放浮窗」与 `p5/assets/CREDITS.md`。
+
 ## 架构
 
 便携版：
@@ -89,10 +95,10 @@ docker compose up -d --build
 ```text
 MemoryLab.exe
   ├─ runtime\bin\java.exe   → backend\memory-app.jar (Spring Boot, H2 file DB, :18081)
-  ├─ docs\MemoryLabDocs.exe → Flask 文档/导师服务 (:15000)
-  └─ nginx\nginx.exe        → app\ (P5, :18080)
+  ├─ docs\MemoryLabDocs.exe → Flask 文档/导师服务 (:15002)
+  └─ nginx\nginx.exe        → app\ (P5, :18082)
                                 ├─ /api/v1/* → :18081
-                                └─ /api/*    → :15000
+                                └─ /api/*    → :15002
 ```
 
 Docker 开发版：
@@ -117,7 +123,20 @@ Docker 开发版：
 - **BLACK 黑 · P5**：黑底、正红 `#e60012`、米白纸 `#f7f4ee`；预告信卡、Anton/Archivo 剪贴字、斜切纸卡、红色错位阴影与星纹。
 - **WHITE 白 · P3**：近白水面 + 蓝 `#1b57ff` / 青 `#35d1e8` / 洋红 `#f0417f`，白色斜切面板、幽灵英文大字、黑色斜体标题。
 
-两套主题共用同一套页面和功能。
+两套主题共用同一套页面和功能。原 **ARACHNE 工作台**皮肤已移除（不再提供第三套主题）；旧数据里保存的 `arachne` 会自动迁移到黑色 P5。
+
+## 性能与资源（1.0.16 起）
+
+首屏加载已做一轮不改变视觉的优化：
+
+- DeepTutor / KaTeX / Archive 3D 模型改为按需加载；卡片页不再预下载 3D 档案馆模型；
+- P5R 合同字体由 1.42 MB 精简为 9 KB 子集，Anton / Archivo 转为 20 / 17 KB WOFF2；
+- Docker 与便携版 nginx 开启 gzip，`assets/` 与 `vendor/` 缓存 1 天；
+- 移动端导航改为单行横向滑动，内容上移，窄屏多出约 90 px；
+- 开场影像的片头体积：1.0.22 二十四帧成片 1.46–3.14 MB/套 + 全幅海报 0.15–0.30 MB/套；桌面黑：流 3.14 MB + 海报 0.30 MB ≈ 3.44 MB，首次片头约 4.9 MB / 24 请求（1.0.21 为 3.23 MB / 4.7 MB；1.0.19 为 2.54 + 0.02 MB）。首屏基础传输 ≈1.28 MB 与「按需加载、不预下载模型/three」策略未变；预滚海报约 0.05 s 就绪，视频 0.3–0.5 s 就绪。
+- 开场影像迭代：**1.0.18** 把实时 WebGL 版换成离线渲染 60 fps 影院流 + 原生 DOM 文字；**1.0.19** 修掉镜头顿挫与爆炸 y 跳变；**1.0.20** 按电影实拍光学重写离线渲染器（真实镜面水/景深/动态模糊/体积光/颗粒），薄头盖骨、灰粉脑与血管，三轮严格盲审（2.5 → 4.0 → 5.0）后一次渲染六套；**1.0.21** 按用户新方向改为纯蓝脑（无血管/血水/脑膜，4600 站点细密脑回）、大理石刀痕/崩口/积灰、真实水线湿膜与更亮弯月面倒影；**1.0.22** 按 4 张参考图（深钴蓝湿釉高光脑图 + 正/侧/顶视解剖示意）重做脑：排查出 three.js `PolyhedronGeometry` 的 detail 是每边分段数（旧 detail 6 实际仅约 490 顶点/半球），提升到 detail 56（约 3.25 万顶点/半球、双半球 6.5 万）；脑回从 Voronoi 细胞凸块改为域扭曲等值脊（iso-ridge）连续卷曲脑回（主/中/细三频段 + 深窄脑沟）；加入额极收窄、颞叶外凸、Sylvian 槽、加宽加深纵裂、更大且 46 道叶片的小脑；脑整体上移 0.05/前移 0.02 让更多脑组织与纵裂露出；材质改为深钴蓝湿釉/玻璃（金属度 0.38、clearcoat 1.0/0.085、环境 1.36、蓝色镜面）+ 解析式左上前方蓝白湿润高光（34/8/2.5 次幂三层）+ 细云絮/条纹/折痕；色散降到 0.00035/0.00050、光晕改柔和暖白，去掉蓝脑高光上的红/品红彩边。六套成片/海报重渲重编（`?v=20261217c`）；QA 37/37、qa3d 26/26、qa-theme 42/42、qa-music 44/44、deployed 三主题通过；8080 Docker 本轮正常 build + 重建成功；便携版同步并静态核验 18082 新片/海报 200、起播与自动关闭正常。**1.0.22 未重跑完整 FPS 矩阵**（脑网格增到约 13 万三角后仍为 24 fps 单层视频，渲染耗时约 90 s/套；预滚/自动关闭逻辑未改，`qa.js` 实测起播后约 5.1 s 自动关闭）。`?film3d=1` 保留旧实时 3D 便于对比。
+
+细节与维护命令见 `DESIGN.md` 的「性能与体积」一节。
 
 ## DeepTutor 全功能工作台
 - 顶栏 `DEEPTUTOR 全科` 内嵌完整 DeepTutor v1.7.3（Chat / Learning / Knowledge / Book / Reading / Notebook / Memory / Calendar / Task Board / Partners / Research / Visualize 等）。
@@ -141,6 +160,9 @@ Docker 开发版：
 - **TEACH 教学**：新导航页。支持文件/文件夹选择与拖拽导入、AI 简化资料、本软件阅读器、可调番茄钟；阅读器与番茄钟在“本应用观看”时展开。
 - **资料落点**：原始文件保存在 `data/docs/uploads/`，提取后的文本块存入 `data/docs/tutor.db` 的 `document_blocks`；导师通过 `search_textbook` 检索这些块，简化结果写回 `simplified_text`。
 - **learn v7 内置导师**：导师页带 `LEARN 学懂材料` 入口，也支持在输入框输入 `/learn ...`。模型会先定靶子（目标/经验/deadline），再按 skill 砍量、讲解、配图、一页纸复述、5 题检验、记录状态和排复习；参考文件通过 `read_learning_skill_reference` 按需读取。
+- **导师输出规则（Vibe Learning × i-have-adhd 适配版）**：TUTOR 页默认 CLEAN 风格合并了 Vibe Learning 的“模型 + 图解 + 分步 + 真术语白话 + 复述迁移”和 i-have-adhd 的“先给下一步、编号、具体下一步、状态复述、分钟级估计、无开场白/客套”。AI TUTOR 浮窗/文字问答使用文字版规则（不渲染图，不输出占位符）。完整说明见 [docs/导师输出规则-20261218.md](docs/导师输出规则-20261218.md)。
+- **新学监视器与新学热力图**：程序打开时记录知识库预览/外部打开、阅读材料、书页与教程阅读时长；AI 出题（exam-ai）同时计入新学。STATS 页新增 `NEW LEARNING HEATMAP 新学热力`，与全年复习热力并排对照，显示新学覆盖、新学占学习日与阅读/AI 题量。说明见 [docs/新学监视器与热力图-20261220.md](docs/新学监视器与热力图-20261220.md)。
+- **成就系统提案**：三层反馈（即时提示 / 成就徽章 / 长期画像）、MVP 10 个成就、防刷口径与分阶段落地；仅提案，尚未实现。见 [docs/成就系统提案-20261220.md](docs/成就系统提案-20261220.md)。
 - **导师浮窗**：导师页右上角 `FLOAT 浮窗` 或右下角常驻 `T 导师` 按钮；支持 Document Picture-in-Picture 的浏览器得到系统置顶小窗，不支持时回退普通窗口或应用内浮层。
 
 ## 配置 LLM
@@ -227,7 +249,7 @@ memory-app/
 
 ## License
 
-代码 MIT，见 [LICENSE](LICENSE)。第三方组件与视觉素材见 [NOTICE](NOTICE)。
+代码 MIT，见 [LICENSE](LICENSE)。第三方组件与视觉素材见 [NOTICE](NOTICE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；开源项目致谢与原仓库地址见 [致谢与开源项目](#致谢与开源项目)。
 
 Persona 5 / Persona 3 © ATLUS / SEGA。本项目是非商业 fan project，与 ATLUS/SEGA 无关联。
 ## DeepTutor 原生 P5 工作台
@@ -262,4 +284,50 @@ The root frontend is now **OpenUI + React 19** (`openui-app/`), built with Vite.
 - Pre-migration backup: `backups/p5-before-openui-20261208-2124`
 - Rollback tag: `pre-openui-20261208-2124`
 - Build/deploy details: `openui-app/README.md`
+
+## 致谢与开源项目
+
+Memory Lab 能走到今天，离不开这些开源项目的作者与维护者。下面按「直接结合 / 参考」「前端与可视化」「后端与运行时」整理了主要项目，共 **28 个 GitHub 仓库**（含 3 个 FSRS 算法参考仓库），并标注原仓库地址与许可证。许可证以各上游仓库为准；完整许可与素材说明见 [NOTICE](NOTICE)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+### 直接结合 / 规则与设计参考
+
+- **DeepTutor**（v1.7.3，Apache-2.0）— [HKUDS/DeepTutor](https://github.com/HKUDS/DeepTutor) — 全功能 AI 导师工作台：Chat / Learning / Knowledge / Book / Reading / Notebook / Calendar / Task Board / Research / Visualize 等；Memory Lab 通过独立工作区、`/dt-api` 与 `/dt-ws` 接入，不改写其原始数据。
+- **Vibe Learning**（MIT）— [Tasihi89/vibe-learning](https://github.com/Tasihi89/vibe-learning) — 导师输出规则参考：模型 + 图解 + 分步 + 真术语白话 + 复述迁移；参考副本在 `docs/reference/vibe-learning/`，未直接执行其代码。
+- **i-have-adhd**（MIT）— [ayghri/i-have-adhd](https://github.com/ayghri/i-have-adhd) — 导师输出规则参考：先给下一步、编号、具体下一步、状态复述、分钟级估计、少客套；参考副本在 `docs/reference/i-have-adhd/`，未直接执行其代码。
+- **diagram-design**（MIT）— [cathrynlavery/diagram-design](https://github.com/cathrynlavery/diagram-design) — 导师图解默认渲染规范；内置副本在 `skills/diagram-design/`。
+- **OpenUI**（MIT）— [thesysdev/openui](https://github.com/thesysdev/openui) — UI token / 组件结构参考；`openui-app/` 保留 OpenUI + React 运行时。
+- **awesome-design-md**（MIT）— [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) — Raycast / Vercel 设计分析，用于黑白双主题的层次、边框与强调色参考。
+- **RhineLabUI**（MIT）— [LBEILC/RhineLabUI](https://github.com/LBEILC/RhineLabUI) — ARCHIVE 3D 的 `ArchiveScene`、`archive-cassette.glb`、SSAO / 档案盒构成与卡片表面视觉参考。
+- **Umi-OCR**（MIT）— [hiroi-sora/Umi-OCR](https://github.com/hiroi-sora/Umi-OCR) — 内置离线 OCR 引擎与模型，用于扫描版 PDF 的文字层识别；许可证随便携包放在 `docs/umi-ocr/LICENSE`。
+- **RapidOCR**（Apache-2.0）— [RapidAI/RapidOCR](https://github.com/RapidAI/RapidOCR) — Umi-OCR 内置的 OCR 运行时；Memory Lab 以独立引擎方式调用。
+- **FSRS 算法参考** — [open-spaced-repetition/fsrs4anki](https://github.com/open-spaced-repetition/fsrs4anki)、[open-spaced-repetition/ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)、[SqueakyRobot/fsrs](https://github.com/SqueakyRobot/fsrs) — 间隔重复调度公式与 v4.5 文档参考；Memory Lab 为自写 Java 实现（`FsrsScheduler`），未直接打包这些库的代码。
+
+> 视觉素材说明：P5R-CallingCard 的呼叫卡底图/Logo、KoreanKRSM 字体等素材由项目作者提供；原仓库地址为 `https://github.com/skyventuree/P5R-CallingCard`，截至 2026-12-20 该地址返回 404，故未计入上述 GitHub 仓库数量。Persona 5 / Persona 3 版权归 ATLUS / SEGA 所有，本项目为非商业 fan project，与其无关联。Aphrodite 3D 扫描、字体、音乐等素材署名见 [p5/assets/CREDITS.md](p5/assets/CREDITS.md) 与 [NOTICE](NOTICE)。
+
+### 前端与可视化
+
+- **Three.js**（MIT）— [mrdoob/three.js](https://github.com/mrdoob/three.js) — 应用使用 r183：ARCHIVE 3D（OrbitControls / GLTFLoader）；开场影像片源使用 r160 离线渲染。
+- **Apache ECharts**（Apache-2.0）— [apache/echarts](https://github.com/apache/echarts) — STATS 页统计图、全年复习热力图、新学热力图。
+- **KaTeX**（MIT）— [KaTeX/KaTeX](https://github.com/KaTeX/KaTeX) — 数学公式渲染。
+- **Mermaid**（MIT）— [mermaid-js/mermaid](https://github.com/mermaid-js/mermaid) — 用户明确要求时的 Mermaid 图解渲染（v10.9.5）。
+- **PDF.js**（Apache-2.0）— [mozilla/pdf.js](https://github.com/mozilla/pdf.js) — PDF 预览（`p5/vendor/pdfjs`）。
+- **React**（MIT）— [facebook/react](https://github.com/facebook/react) — `openui-app/` 运行时。
+- **Vite**（MIT）— [vitejs/vite](https://github.com/vitejs/vite) — `openui-app/` 构建工具。
+
+### 后端与运行时
+
+- **Spring Boot / Spring Framework**（Apache-2.0）— [spring-projects/spring-boot](https://github.com/spring-projects/spring-boot) — 记忆后端。
+- **MyBatis-Plus**（Apache-2.0）— [baomidou/mybatis-plus](https://github.com/baomidou/mybatis-plus) — 持久层。
+- **H2 Database**（MPL-2.0 / EPL-1.0）— [h2database/h2database](https://github.com/h2database/h2database) — 便携版本地文件数据库。
+- **Flyway**（Apache-2.0）— [flyway/flyway](https://github.com/flyway/flyway) — 数据库迁移。
+- **Flask**（BSD-3-Clause）— [pallets/flask](https://github.com/pallets/flask) — 文档 / 导师服务。
+- **PyMuPDF / MuPDF**（AGPL-3.0）— [pymupdf/PyMuPDF](https://github.com/pymupdf/PyMuPDF) — PDF 解析与页面/图片提取；对应源码在本仓库 `docs-service/`。
+- **Nginx**（BSD-2-Clause）— [nginx/nginx](https://github.com/nginx/nginx) — 静态页面与 API 反向代理。
+- **OpenJDK / Eclipse Temurin**（GPLv2 + Classpath Exception）— [openjdk/jdk](https://github.com/openjdk/jdk) — 便携版 Java 运行时。
+- **SQLite**（Public Domain）— [sqlite/sqlite](https://github.com/sqlite/sqlite) — 文档服务、任务板、DeepTutor 工作区的本地存储。
+
+另有 Flask-CORS、python-docx、python-pptx、Pillow、lxml、requests 等传递依赖，许可证与说明见 [NOTICE](NOTICE)。
+
+再次感谢所有作者与维护者。若名单有遗漏，或署名方式 / 链接需要调整，欢迎提 issue 或 PR 指正。
+
 

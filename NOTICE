@@ -15,6 +15,20 @@ Bundled third-party components keep their own licenses:
 - Flask, Flask-CORS — BSD 3-Clause
 - PyMuPDF / MuPDF — AGPL 3.0 (see upstream license; source is included in this repository)
 - python-docx, python-pptx, Pillow, lxml, requests — their respective open-source licenses
+- SQLite — Public Domain
+- DeepTutor — Apache License 2.0
+- OpenUI — MIT License
+- Apache ECharts — Apache License 2.0
+- KaTeX — MIT License
+- Mermaid — MIT License
+- PDF.js — Apache License 2.0
+- React, Vite — MIT License
+- Umi-OCR — MIT License; RapidOCR — Apache License 2.0
+- diagram-design — MIT License
+- awesome-design-md — MIT License
+
+Full acknowledgements and upstream GitHub repository links are listed in
+README: “致谢与开源项目”.
 
 Visual assets and fonts
 -----------------------
