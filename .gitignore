@@ -30,6 +30,7 @@ desktop/build/*.exe
 desktop/build/*.pdb
 desktop/dist/
 desktop/webview2/
+installer/build/
 
 # IDE / OS
 .idea/

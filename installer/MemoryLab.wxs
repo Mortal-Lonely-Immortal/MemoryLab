@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="Memory Lab 记忆实验室"
+           Language="2052"
+           Codepage="936"
+           Version="1.0.22.0"
+           Manufacturer="Mortal-Lonely-Immortal"
+           UpgradeCode="8C946BB9-32DA-4F01-BD22-7F06F53B06B1">
+
+    <!-- Per-user install: no UAC, data directory under the install folder stays writable. -->
+    <Package InstallerVersion="500" Compressed="yes" InstallPrivileges="limited" Platform="x64" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="mszip" />
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of Memory Lab is already installed." />
+
+    <Icon Id="MemoryLabIcon" SourceFile="$(var.InstallerDir)\assets\MemoryLab.ico" />
+    <Property Id="ARPPRODUCTICON" Value="MemoryLabIcon" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/Mortal-Lonely-Immortal/MemoryLab" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/Mortal-Lonely-Immortal/MemoryLab" />
+    <Property Id="ARPCONTACT" Value="Mortal-Lonely-Immortal" />
+    <Property Id="ARPCOMMENTS" Value="Focused reading, spaced repetition and AI tutor workspace. Local-first, single-user." />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLDIR" Name="MemoryLab">
+            <Directory Id="DeepTutorDir" Name="deep-tutor" />
+          </Directory>
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="Memory Lab" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <DirectoryRef Id="INSTALLDIR">
+      <Component Id="AppRegistry" Guid="1710432E-19E1-4259-9BFA-BAABD5188262">
+        <RegistryKey Root="HKCU" Key="Software\MemoryLab">
+          <RegistryValue Name="InstallDir" Type="string" Value="[INSTALLDIR]" KeyPath="yes" />
+          <RegistryValue Name="Version" Type="string" Value="1.0.22" />
+        </RegistryKey>
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="StartMenuShortcut" Guid="0A3F3A66-D30D-4BB7-8CAF-0261101DC2BA">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Memory Lab"
+                  Description="Memory Lab 记忆实验室：阅读、复习与 AI 导师"
+                  Target="[INSTALLDIR]MemoryLabNext10.exe"
+                  WorkingDirectory="INSTALLDIR"
+                  Icon="MemoryLabIcon" />
+        <RemoveFolder Id="CleanUpStartMenuFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\MemoryLab" Name="StartMenuShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="715ED289-2E37-42EF-97DA-3EEA6CE09AAF">
+        <Shortcut Id="ApplicationDesktopShortcut"
+                  Name="Memory Lab"
+                  Description="Memory Lab 记忆实验室：阅读、复习与 AI 导师"
+                  Target="[INSTALLDIR]MemoryLabNext10.exe"
+                  WorkingDirectory="INSTALLDIR"
+                  Icon="MemoryLabIcon" />
+        <RegistryValue Root="HKCU" Key="Software\MemoryLab" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Core" Title="Memory Lab" Description="Memory Lab 主程序：P5 工作台、记忆后端、文档/OCR 服务、Nginx 与运行时。" Level="1" ConfigurableDirectory="INSTALLDIR">
+      <ComponentGroupRef Id="CoreFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+      <ComponentRef Id="AppRegistry" />
+    </Feature>
+
+    <?if $(var.IncludeDeepTutor) = 1 ?>
+    <Feature Id="DeepTutor" Title="DeepTutor 全科工作台" Description="DeepTutor v1.7.3 全功能工作台（约 1 GB，可选）。" Level="1">
+      <ComponentGroupRef Id="DeepTutorFiles" />
+    </Feature>
+    <?endif?>
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(var.InstallerDir)\assets\License.rtf" />
+    <WixVariable Id="WixUIBannerBmp" Value="$(var.InstallerDir)\assets\banner.bmp" />
+    <WixVariable Id="WixUIDialogBmp" Value="$(var.InstallerDir)\assets\dialog.bmp" />
+
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLDIR" />
+    <UIRef Id="WixUI_InstallDir" />
+  </Product>
+</Wix>

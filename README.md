@@ -47,6 +47,26 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 > 便携版 exe 目前没有代码签名。若 Windows 弹出 “Windows 已保护你的电脑”，
 > 右键 exe → 属性 → 勾选“解除锁定”，或点“更多信息” → “仍要运行”。
 
+## MSI 安装版（1.0.22）
+
+不习惯便携版可以下载 MSI（带安装向导）：
+
+```text
+desktop\dist\MemoryLab-1.0.22-win64-core.msi          核心版（472 MB，已构建并验证）
+```
+
+> 含 DeepTutor 的完整版需用 `installer\build-msi.ps1 -IncludeDeepTutor` 自行构建（约 1.9 GB；本机压缩耗时过长，本次未交付）；核心版不含 DeepTutor。
+
+- 双击进入**中文安装向导**：欢迎 → 许可协议 → 目标文件夹 → 准备安装 → 进度 → 完成。
+- 默认按当前用户安装到 `%LocalAppData%\Programs\MemoryLab`，**无需管理员权限**；可在向导里改到其他可写目录（不要选 `Program Files`，数据要写入安装目录）。
+- 自动创建开始菜单 `Memory Lab` 文件夹和桌面快捷方式；写入 `HKCU\Software\MemoryLab`；可正常在“设置 → 应用”中卸载。
+- **不包含个人 `data/`**；首次启动创建空数据；卸载默认保留 `data/`。已有便携版数据请先备份并复制到安装目录的 `data/`。
+- 不向系统目录写 DLL、不写 `HKLM`、不注册服务、不自动开机启动。
+- 不包含独立的 `exam-ai` 出题服务（仍按 README 的 `exam-ai/start-exam-ai.cmd` 另行启动）；核心版不含 DeepTutor（便携包中它也是可选目录）。
+- 未做代码签名，SmartScreen 可能提示未知发布者；请按 SHA256 核对。
+
+构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版）。构建、验证与限制见 [installer/README.md](installer/README.md) 和 [docs/安装包MSI-20261220.md](docs/安装包MSI-20261220.md)。
+
 ## Docker 开发版
 
 前置：Docker Desktop，Java 17 + Maven。
