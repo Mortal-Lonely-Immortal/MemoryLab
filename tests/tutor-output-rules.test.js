@@ -79,7 +79,7 @@ test('inspect and visualize prompts use the adapted rules', () => {
 });
 
 test('frontend cache-busting version is bumped for the persona change', () => {
-  assert.ok(html.includes("deeptutor.js?v=20261220e"));
+  assert.ok(html.includes("deeptutor.js?v=20261220f"));
 });
 
 test('source references and MIT licenses are kept for both projects', () => {

@@ -49,6 +49,6 @@ test('reader/card styles exist and are readable rather than 8px', () => {
 });
 
 test('asset versions are bumped for the UI refresh', () => {
-  assert.ok(html.includes("deeptutor.js?v=20261220e"));
+  assert.ok(html.includes("deeptutor.js?v=20261220f"));
   assert.ok(html.includes("deeptutor.css?v=20261220f"));
 });

@@ -2599,11 +2599,29 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     return t.toUpperCase();
   }
 
+  function firstNoteSentence(text) {
+    var clean = cleanPlainNote(text);
+    if (!clean) return '';
+    var m = clean.match(/^(.{6,110}?[。！？!?])/);
+    if (m) return m[1].trim();
+    if (clean.length > 100) return clean.slice(0, 100).replace(/[，。；、,.;:\s]+$/, '') + '…';
+    return clean;
+  }
+
   function noteDisplayTitle(r) {
     var t = String((r && (r.title || r.summary || r.output || r.user_query)) || '未命名记录').replace(/\s+/g, ' ').trim();
     var body = String((r && (r.output || r.summary)) || '').replace(/\s+/g, ' ').trim();
     var type = r && (r.type || r.record_type);
-    if (type === 'chat' && t && body.indexOf(t) === 0 && body.length > t.length) t += '…';
+    // Chat records are saved with a 70-char truncated title. When the body starts
+    // with that title, use its first complete sentence instead of ending mid-clause.
+    if (type === 'chat') {
+      var cleanBody = cleanPlainNote(body);
+      var cleanTitle = cleanPlainNote(t);
+      if (cleanTitle && cleanBody.indexOf(cleanTitle) === 0) {
+        var first = firstNoteSentence(cleanBody);
+        if (first && first.length >= 6) return first;
+      }
+    }
     return t || '未命名记录';
   }
 

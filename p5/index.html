@@ -3129,7 +3129,7 @@ function ensureDeepTutor() {
     ].map(function (href) { return _loadAsset('css', href); });
     var js = _loadAsset('js', 'vendor/katex/katex.min.js?v=20261203a')
       .then(function () { return _loadAsset('js', 'vendor/katex/contrib/auto-render.min.js?v=20261203a'); })
-      .then(function () { return _loadAsset('js', 'deeptutor.js?v=20261220e'); });
+      .then(function () { return _loadAsset('js', 'deeptutor.js?v=20261220f'); });
     Promise.all([Promise.all(css), js]).then(function () {
       if (window.DTWorkspace) resolve(window.DTWorkspace);
       else reject(new Error('DeepTutor 初始化失败'));
