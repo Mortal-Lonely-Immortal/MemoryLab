@@ -14,12 +14,17 @@
 到 GitHub 的 **Releases** 页面下载（若 Releases 尚未上传附件，构建产物与校验值在 `desktop/dist/`）：
 
 ```text
-MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（体积接近 2 GB 上限）
+MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，安装后约 1.96 GB）
 MemoryLab-1.0.23-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（478.8 MB）
 SHA256SUMS.txt                      校验值
 ```
 
-- 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
+```text
+3500E932EE56A0C5F08CFA87DC78E0E801E5A569CF7ECE7C9F9B8D38F658C29C  MemoryLab-1.0.23-win64-core.msi
+105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5  MemoryLab-1.0.23-win64.msi
+```
+
+- 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
 - SHA256 用于校验下载完整性，**不是代码签名**；安装包暂未签名，SmartScreen 可能提示未知发布者。
 - 公开分发前请先确认 Persona 素材版权：[NOTICE](NOTICE) 已说明 Persona 素材不适用 MIT、仅非商业 fan 使用；详见发布文档的“开源发布前必须处理的事项”。
 - **1.0.23 以 MSI 为当前发布形态**；下面的 1.0.15 便携包是上一版基线，尚未重建为 1.0.23 便携 zip。
@@ -70,8 +75,8 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 不习惯便携版可以下载 MSI（带安装向导）：
 
 ```text
-desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.8 MB）
-desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai
+desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.8 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，已构建并验证）
 ```
 
 - 双击进入**中文安装向导**：欢迎 → 许可协议 → 目标文件夹 → 准备安装 → 进度 → 完成。
@@ -80,7 +85,7 @@ desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科�
 - **不包含个人 `data/`**；首次启动创建空数据；卸载默认保留 `data/`。已有便携版数据请先备份并复制到安装目录的 `data/`。
 - 不向系统目录写 DLL、不写 `HKLM`、不注册服务、不自动开机启动。
 - **已包含 exam-ai**：启动器启动后端、文档服务、Nginx 时一并启动 `exam-ai\ExamAI.exe`，等 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。不需要手动运行 `start-exam-ai.cmd`；18083 被占用时启动器会提示“AI 出题不可用”。
-- 核心版不含 DeepTutor（便携包中它也是可选目录）；完整版含 DeepTutor。完整版构建受本机压缩耗时影响，交付状态以 `desktop/dist/` 与发布说明为准。
+- 核心版不含 DeepTutor（便携包中它也是可选目录）；完整版含 DeepTutor（首次启动约 90–120 秒，启动器日志可能先出现 `DeepTutor not ready; tab will retry`，随后可用）。
 - 未做代码签名，SmartScreen 可能提示未知发布者；请按 `SHA256SUMS.txt` 核对。
 
 构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版；PowerShell 5.1 下脚本需 UTF-8 BOM，已保存）。构建、验证与限制见 [installer/README.md](installer/README.md)、[docs/安装包MSI-1.0.23-20261221.md](docs/安装包MSI-1.0.23-20261221.md) 和 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。

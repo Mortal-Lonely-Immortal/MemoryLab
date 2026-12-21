@@ -37,7 +37,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 输出：
 
 - 核心版：`desktop\dist\MemoryLab-1.0.23-win64-core.msi`（已构建并验证，478.8 MB）
-- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（负载约 1.96 GB / 55k 文件；构建状态与 SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
+- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（已构建并验证，860.6 MB；安装后约 1.96 GB / 55k 文件；SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
 
 构建脚本会自动：
 
@@ -81,7 +81,7 @@ start "" "desktop\dist\MemoryLab-1.0.23-win64-core.msi"
 ## 文件
 
 - `installer\MemoryLab.wxs`：Product、目录、快捷方式、注册表、Feature、WixUI。
-- `installer\build-msi.ps1`：打包脚本（见上；核心版约 4–8 分钟；完整版 55k 文件压缩明显更久，需在空闲机器上运行并预留足够时间）。
+- `installer\build-msi.ps1`：打包脚本（见上；核心版约 4–8 分钟；完整版约 18–20 分钟，55k 文件压缩较慢，建议空闲机器运行；支持 `-BuildDir` 分目录并发构建）。
 - `installer\make-assets.py`：生成横幅/侧图/许可 RTF 与图标。
 - `installer\make-wxl.py`：由 `WixUI_en-us-full.wxl` 生成中文 `WixUI_zh-cn.wxl`（156 条）。
 - `installer\WixUI_en-us-full.wxl`：WiX 3.14 完整英文 UI 字符串（本地化源）。

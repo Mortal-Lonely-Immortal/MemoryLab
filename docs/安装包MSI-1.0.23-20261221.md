@@ -5,12 +5,15 @@
 | 产物 | 内容 | 状态 |
 |---|---|---|
 | `MemoryLab-1.0.23-win64-core.msi` | 核心版：P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor | 478.8 MB；已构建并在干净环境安装验证 |
-| `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 构建中/见 `desktop/dist/` 与 SHA256SUMS |
-| `SHA256SUMS.txt` | 校验值 | 构建完成后生成 |
+| `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 860.6 MB；已构建并在干净环境安装验证 |
+| `SHA256SUMS.txt` | 校验值 | 已生成（核心版 + 完整版） |
 | `说明-1.0.23.txt` / `RELEASE_NOTES-1.0.23.md` | 更新说明 | 已生成 |
 
 核心版 SHA256：`3500E932EE56A0C5F08CFA87DC78E0E801E5A569CF7ECE7C9F9B8D38F658C29C`
 （最终版，含启动器 `ExamAIUp()` 健康校验修复；此前一次构建为 `2503A85B...`，已废弃）。
+
+完整版 SHA256：`105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5`
+（860.6 MB；安装后约 1.96 GB / 55,024 文件；低于 GitHub Releases 2 GB 上限）。
 
 ## 2. 相较 1.0.22 的安装包变化
 
@@ -40,7 +43,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 
 
 - 核心版负载：约 958 MB / 10,731 文件；完整版额外 DeepTutor 负载约 1,006 MB / 44,291 文件，合计约 1.96 GB / 55k 文件。
 - 核心版构建：staging + heat + candle + light 约 4 分钟（light 压缩约 3.5 分钟）。
-- 完整版构建：见 `desktop/dist/` 与发布文档；日志在 `D:\learn\.os_update\full-msi-build-1023.log`。
+- 完整版构建：完整版在空闲机器上约 18–20 分钟（staging + candle 约 5 分钟，light 压缩约 14 分钟）；日志在 `D:\learn\.os_update\full-msi-build-1023b.log`。
+- 并发构建：脚本新增 `-BuildDir` 参数，核心版与完整版可用不同目录同时构建；默认仍为 `installer\build`。
 - 安装包目录：`installer\build\`（不入库）；产物在 `desktop\dist\`（不入库）。
 
 ## 4. 干净安装验证（核心版）
@@ -72,6 +76,23 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64-core.msi" /qn /norestart /l*
 - 结束外部占用后再次正常启动：约 6 秒内 exam-ai health 返回 200，`model` 为空/`llm_configured:false`（干净数据，符合预期）；`--shutdown` 后 18083 释放；随后卸载并删除测试安装目录。
 - **注意**：`--shutdown` 只停止服务，不自动关闭已打开的启动器窗口；正常关闭窗口同样停止服务。
 
+### 4.2 完整版干净安装验证
+
+```powershell
+msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:\learn\.os_update\msi-install-full-1023.log"
+```
+
+结果：
+
+- 安装退出码 0；安装后 55,024 个文件 / 1,963.8 MB；目录包含 `deep-tutor\`（venv/node/python/certs/启动脚本）、`exam-ai\`、中文手册与说明。
+- 启动器 `--no-ui` 启动：exam-ai 在数秒内健康；DeepTutor 首次启动约 90–120 秒（日志先出现 `DeepTutor not ready; tab will retry`，随后 8001/3782 就绪，DeepTutor 页面返回 200）；网页 18082 返回 200。
+- 最终端口：18081/18082/15002/18083/8001/3782 均监听；`exam-ai` 健康载荷正常。
+- `--shutdown` 退出码 0，约 10 秒后所有服务停止、全部端口释放。
+- 卸载：`msiexec /x {8ECE6FB3-5CAD-4013-B157-8107C2717D29} /qn` 移除卸载项与安装目录（安装目录与测试数据已清理，无 API Key/资料残留）。
+- 说明：完整版首次启动 DeepTutor 可能超过启动器的 90 秒等待；启动器会记录 `DeepTutor not ready; tab will retry` 并继续打开页面，等 DeepTutor 就绪后其页面可重试/刷新；不影响核心功能与 exam-ai。
+- 完整版 MSI 压缩后 860.6 MB，远低于 GitHub 2 GB 上限；安装展开约 1.96 GB。
+- 测试未在完整版里重复跑 AI 出题（核心版/便携环境已跑完整入库流程，完整版仅验证 exam-ai 与 DeepTutor 服务启动）；完整版自带 DeepTutor KB API，AI 出题可同时选知识库或资料。
+
 ## 5. 便携环境验证（同一启动器/exam-ai）
 
 - 启动器自动启动 exam-ai 后，在 REVIEW → AI 出题选择知识库「操作系统」/「操作系统原理-精讲（重构版）.docx」+ 主题“进程与线程”生成 5 题，用时 50 秒，自动入库。
@@ -82,8 +103,10 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64-core.msi" /qn /norestart /l*
 ## 6. 已知限制
 
 - 未做代码签名；SmartScreen 可能提示未知发布者，先核对 `SHA256SUMS.txt`。
-- 完整版 MSI 体积接近 GitHub Releases 单附件 2 GB 上限；如上传受限，可改用核心版 + 可选 DeepTutor 附加包。
+- 完整版 MSI 860.6 MB（安装后约 1.96 GB）；低于 GitHub Releases 单附件 2 GB 上限。
 - 干净安装没有知识库/资料，AI 出题需要用户先导入资料或配置知识库；模型 Key 也由用户填写。
+- 完整版首次启动 DeepTutor 可能需 90–120 秒；启动器等 90 秒后会先打开页面并记录 `DeepTutor not ready; tab will retry`，DeepTutor 稍后可用。
+- 未做代码签名；公开分发前需决定 Persona 素材处理方式（见 `docs/开源发布与SHA256-1.0.23.md`）。
 - 核心版没有 DeepTutor，AI 出题的“知识库”来源为空；可用“资料/讲义”来源，或安装完整版。
 - 启动器 `--shutdown` 只停止服务，不会自动关闭已打开的启动器窗口；正常关闭窗口同样会停止服务。
 - 首次点击未签名的新启动器时，Windows SmartScreen 可能拦截；这是缺少代码签名的预期行为（可用“更多信息 → 仍要运行”或解除锁定）。
