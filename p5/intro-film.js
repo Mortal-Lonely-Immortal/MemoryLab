@@ -124,9 +124,9 @@
   /* ---------------------------------------------------------- */
   var SKINS = {
     black: {
-      kicker: 'TAKE YOUR HEART',
+      kicker: 'KEEP YOUR MEMORY',
       kickerB: '001',
-      cn: '偷走这一刻，记住它。',
+      cn: '留住这一刻，记住它。',
       meta: ['OPENING FILM / 001', 'MEMORY LAB · P5'],
       enter: 'ENTER 进入',
       skip: 'SKIP 跳过'

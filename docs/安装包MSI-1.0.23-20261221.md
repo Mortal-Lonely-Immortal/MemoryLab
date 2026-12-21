@@ -4,12 +4,12 @@
 
 | 产物 | 内容 | 状态 |
 |---|---|---|
-| `MemoryLab-1.0.23-win64-core.msi` | 核心版：P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor | 478.8 MB；已构建并在干净环境安装验证 |
+| `MemoryLab-1.0.23-win64-core.msi` | 核心版：P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor | 478.6 MB；已构建并在干净环境安装验证 |
 | `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 860.6 MB；已构建并在干净环境安装验证 |
 | `SHA256SUMS.txt` | 校验值 | 已生成（核心版 + 完整版） |
 | `说明-1.0.23.txt` / `RELEASE_NOTES-1.0.23.md` | 更新说明 | 已生成 |
 
-核心版 SHA256：`3500E932EE56A0C5F08CFA87DC78E0E801E5A569CF7ECE7C9F9B8D38F658C29C`
+核心版 SHA256：`48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5`
 （最终版，含启动器 `ExamAIUp()` 健康校验修复；此前一次构建为 `2503A85B...`，已废弃）。
 
 完整版 SHA256：`105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5`
@@ -106,7 +106,8 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:
 - 完整版 MSI 860.6 MB（安装后约 1.96 GB）；低于 GitHub Releases 单附件 2 GB 上限。
 - 干净安装没有知识库/资料，AI 出题需要用户先导入资料或配置知识库；模型 Key 也由用户填写。
 - 完整版首次启动 DeepTutor 可能需 90–120 秒；启动器等 90 秒后会先打开页面并记录 `DeepTutor not ready; tab will retry`，DeepTutor 稍后可用。
-- 未做代码签名；公开分发前需决定 Persona 素材处理方式（见 `docs/开源发布与SHA256-1.0.23.md`）。
+- 未做代码签名；公开分发前建议先按 `docs/开源发布与SHA256-1.0.23.md` 核对许可与 SHA256。
+- 1.0.23 已移除 Persona 第三方素材（P5R 底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理），替换为原创素材；P5/P3 风格语言保留。
 - 核心版没有 DeepTutor，AI 出题的“知识库”来源为空；可用“资料/讲义”来源，或安装完整版。
 - 启动器 `--shutdown` 只停止服务，不会自动关闭已打开的启动器窗口；正常关闭窗口同样会停止服务。
 - 首次点击未签名的新启动器时，Windows SmartScreen 可能拦截；这是缺少代码签名的预期行为（可用“更多信息 → 仍要运行”或解除锁定）。

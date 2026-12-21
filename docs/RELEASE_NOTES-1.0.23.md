@@ -6,7 +6,7 @@
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `MemoryLab-1.0.23-win64-core.msi` | 478.8 MB | `3500E932EE56A0C5F08CFA87DC78E0E801E5A569CF7ECE7C9F9B8D38F658C29C` |
+| `MemoryLab-1.0.23-win64-core.msi` | 478.6 MB | `48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5` |
 | `MemoryLab-1.0.23-win64.msi` | 860.6 MB | `105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5` |
 
 - 核心版：含 P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor。
@@ -37,6 +37,14 @@ SHA256 用于完整性校验，**不是代码签名**；本版未签名，SmartS
 - Notebook 记录改为大标题独立卡片（标题 20px、预览 14px）；点标题或 OPEN 打开完整阅读页（标题 26px、正文 15px / 行高 1.9，支持标题、列表、加粗、代码块、引用，带提问上下文）。
 - 聊天记录标题取正文第一句完整句子，不再半句截断。
 
+### 3. 素材与合规
+
+- 按项目作者决定：**保留 P5/P3 风格语言，移除全部 Persona 第三方素材**。
+- 移除：P5R 呼叫卡底图/边框/Logo（原 `p5r/base.png`、`canvas.png`、`logo.png`、`bg-pattern.svg`）、`KoreanKRSM` 字体、P3RE 波浪、P5 风格星纹/纸张纹理，以及 `TAKE YOUR HEART`、`THE PHANTOM THIEVES`、`YOUR MEMORY IS OURS` 等 P5 口号。
+- 替换：`p5/assets/card/` 下的红黑靶心、纸框、ML 菱形星徽；原创星纹 `star-field.svg` / `star-band.svg`；原创蓝白波浪 `wave-1..5.svg`；文案改为 `KEEP YOUR MEMORY`、`HOLD THE MOMENT`、`YOUR MEMORY IS YOURS`；回忆卡字体改为开源 Archivo Black（`ML Card`）。
+- 保留：黑红纸片、拼贴、硬阴影、星芒、蓝白波浪的风格；开场影像、原创音乐、Aphrodite 扫描、开源字体等非 Persona 素材继续保留并署名。
+- `NOTICE`、`THIRD_PARTY_NOTICES.md`、安装许可页、`p5/assets/CREDITS.md` 已同步；Persona 5 / Persona 3 为 ATLUS / SEGA 商标，本项目独立、无关联、未获背书。
+
 ## 验证摘要
 
 - 核心版：干净安装退出码 0；启动器自动启动 exam-ai；AI 出题选择资料生成 5 题（38.9 秒）并入库；`--shutdown` 后 18081/18082/15002/18083 全部释放；卸载清理成功。
@@ -44,6 +52,8 @@ SHA256 用于完整性校验，**不是代码签名**；本版未签名，SmartS
 - 完整版：干净安装 55,024 文件 / 1.96 GB；启动后 exam-ai 200、DeepTutor 3782/8001 200、网页 200；`--shutdown` 后全部端口释放；卸载清理成功。
 - 完整版首次启动 DeepTutor 约 90–120 秒；启动器 90 秒超时后可能先打开页面并记录 `DeepTutor not ready; tab will retry`，DeepTutor 就绪后刷新/重试即可。
 - 便携环境：启动器自动启动 exam-ai，知识库来源生成 5 题（50 秒）并入库；退出释放全部端口；测试数据已清理。
+- 素材移除后的最终核心 MSI（478.6 MB，SHA256 `48880134...`）：干净安装后 `app/assets/p5r`、KoreanKRSM 均不存在；旧 `/assets/p5r/logo.png`、`/assets/fonts/KoreanKRSM-P5R.woff2` 返回 404；新回忆卡 `KEEP YOUR MEMORY / YOUR MEMORY IS YOURS`、`ML Card` 字体、`assets/card/logo.png` 正常渲染；页面无 404 资源/JS 错误；exam-ai 自动启动正常。
+- 完整版重新构建并复测（见下方产物校验值）。
 
 ## 已知问题
 
@@ -56,6 +66,8 @@ SHA256 用于完整性校验，**不是代码签名**；本版未签名，SmartS
 ## 开源与版权提醒
 
 - 代码使用 MIT License；`exam-ai/` 按 MIT 随仓库发布。
-- Persona 风格素材/开场影像/音频由项目作者提供，Persona 5 / Persona 3 为 ATLUS / SEGA 版权与商标作品；**MIT 不覆盖这些素材**，当前项目为非商业 fan project。公开、全球分发前请确认权利或移除/替换相关素材；详见 `NOTICE`、`p5/assets/CREDITS.md` 与 `docs/开源发布与SHA256-1.0.23.md`。
+- **1.0.23 已移除全部 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均已移除，替换为原创靶心/纸框/ML 徽章、星纹与波浪；同时移除 `TAKE YOUR HEART`、`THE PHANTOM THIEVES` 等口号，改为原创文案。保留黑红纸片与蓝白波浪的**风格语言**；P5/P3 仅作主题代号。详见 `p5/assets/CREDITS.md`、`NOTICE` 与 `docs/开源发布与SHA256-1.0.23.md`。
+- Persona 5 / Persona 3 是 ATLUS / SEGA 的商标与版权作品；本项目为独立项目，与 ATLUS/SEGA 无关联、未获背书。
+- 开场影像、音乐、Aphrodite 3D 扫描（Three D Scans 署名，非商业用途）、开源字体（SIL OFL）等非 Persona 素材保留并署名。
 - PyMuPDF/MuPDF 为 AGPL-3.0（对应源码在 `docs-service/`）；DeepTutor 为 Apache-2.0；其他组件见 `NOTICE`、`THIRD_PARTY_NOTICES.md`。
 - 更多发布检查、SHA256 和 GitHub Releases 步骤：[docs/开源发布与SHA256-1.0.23.md](../docs/开源发布与SHA256-1.0.23.md)（仓库内路径）。

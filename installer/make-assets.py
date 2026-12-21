@@ -103,7 +103,7 @@ def rtf_escape(text):
 def make_license():
     blocks = [
         ("b", "Memory Lab 记忆实验室 — 软件许可与使用说明", 26),
-        ("", "版本 1.0.22  ·  2026-12-20", 18),
+        ("", "版本 1.0.23  ·  2026-12-21", 18),
         ("b", "一、MIT 许可证", 21),
         ("", "Memory Lab 源代码采用 MIT License。", 19),
         ("", "Copyright (c) 2026 Mortal-Lonely-Immortal", 18),
@@ -113,8 +113,8 @@ def make_license():
         ("b", "二、第三方组件与素材", 21),
         ("", "本软件包含或参考了多个开源项目，原仓库地址与许可证见安装目录中的 NOTICE、THIRD_PARTY_NOTICES.md 与 README 的「致谢与开源项目」。", 18),
         ("", "重要提示：PyMuPDF / MuPDF 采用 AGPL-3.0；Umi-OCR（MIT）、RapidOCR（Apache-2.0）、DeepTutor（Apache-2.0）、OpenUI（MIT）、RhineLabUI（MIT）、Three.js（MIT）、KaTeX（MIT）、Mermaid（MIT）、ECharts（Apache-2.0）等分别遵循各自许可证。", 18),
-        ("b", "三、Persona 素材与非商业声明", 21),
-        ("", "Persona 5 / Persona 3 版权归 ATLUS / SEGA 所有。本项目是非商业 fan project，与 ATLUS / SEGA 无关联、未获其背书。P5R-CallingCard 素材、P3RE 效果素材、DeepSeek Harness 皮肤素材等由项目作者提供；如你是权利人并希望移除相关素材，请通过 GitHub issue 联系。", 18),
+        ("b", "三、独立项目与视觉风格声明", 21),
+        ("", "Memory Lab 是独立项目，与 ATLUS / SEGA 无关联、未获其背书。界面采用黑/红/米白纸片与蓝白波浪等原创视觉语言，风格灵感来自 P5/P3 风格；P5/P3 仅为黑/白主题的风格代号。自 1.0.23 起，安装包不再包含 Persona 5 / Persona 5 Royal / Persona 3 / Persona 3 Reload 的任何美术、Logo、字体、音乐或其它第三方素材；此前使用的 P5R-CallingCard 素材、KoreanKRSM 字体、P3RE 波浪与 P5 风格星纹/纸张纹理已移除并替换为原创素材。详见安装目录的 NOTICE、p5/assets/CREDITS.md；如你是权利人并认为仍有素材需要移除，请通过 GitHub issue 联系。", 18),
         ("b", "四、本地数据与网络", 21),
         ("", "Memory Lab 是本地单用户应用：卡片、复习记录、文档、知识库与设置保存在安装目录下的 data 目录（或便携版 data 目录）。安装包不包含个人 data 目录；卸载默认保留用户数据，请按需备份或手动删除。软件仅在本地启动服务，除你配置的 AI 接口外不主动上传学习数据。", 18),
         ("b", "五、安装与卸载", 21),

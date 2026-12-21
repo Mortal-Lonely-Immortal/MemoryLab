@@ -36,7 +36,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 
 输出：
 
-- 核心版：`desktop\dist\MemoryLab-1.0.23-win64-core.msi`（已构建并验证，478.8 MB）
+- 核心版：`desktop\dist\MemoryLab-1.0.23-win64-core.msi`（已构建并验证，478.6 MB）
 - 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（已构建并验证，860.6 MB；安装后约 1.96 GB / 55k 文件；SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
 
 构建脚本会自动：
@@ -72,6 +72,7 @@ start "" "desktop\dist\MemoryLab-1.0.23-win64-core.msi"
 - **已包含 `exam-ai` 出题服务**：`exam-ai\ExamAI.exe`（PyInstaller onedir，约 22 MB）随安装包安装；启动器启动后端、文档服务、Nginx 时一并启动它，等待 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。18083 被占用或启动失败时启动器弹出提示（其他功能可用），日志在 `data\exam-ai\exam-ai.log`。已移除旧的 HKCU 开机自启项 `MemoryLabExamAI`，避免与启动器重复拉起。
 - **DeepTutor 为可选组件**：默认核心 MSI 不含（约 1 GB）；加 `-IncludeDeepTutor` 生成完整版；便携包中 DeepTutor 本来也是“检测到 `.venv` 才启动”的可选目录。
 - **exam-ai 模型 Key 不随包分发**：读取用户在 CONFIG 中填写的模型配置（`data\docs\tutor.db` 的 `app_settings`）；未配置 Key 时 AI 出题会提示“未配置模型”。
+- **1.0.23 移除 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均不再进入安装包；替换为原创靶心/纸框/ML 徽章、星纹、波浪，并更新 `NOTICE`、`p5/assets/CREDITS.md`、安装许可页与文案（`KEEP YOUR MEMORY` 等）。保留 P5/P3 风格语言。
 - **未做代码签名**：SmartScreen 会提示未知发布者；正式分发前建议用 EV/OV 代码签名证书签名 MSI 和 exe。
 - **卸载不删除 `data/`**：默认保留用户数据；彻底清理需手动删除安装目录的 `data/`。
 - **升级**：使用固定 `UpgradeCode` 和 `MajorUpgrade`；同版本/更高版本 MSI 可覆盖安装程序文件，`data/` 保留。当前 `heat` 生成的组件 GUID 在每次重新构建时可能变化，正式长期升级建议固定组件 GUID 或改为确定性 GUID 生成。

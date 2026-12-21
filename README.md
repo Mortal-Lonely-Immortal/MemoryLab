@@ -15,18 +15,19 @@
 
 ```text
 MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，安装后约 1.96 GB）
-MemoryLab-1.0.23-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（478.8 MB）
+MemoryLab-1.0.23-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（478.6 MB）
 SHA256SUMS.txt                      校验值
 ```
 
 ```text
-3500E932EE56A0C5F08CFA87DC78E0E801E5A569CF7ECE7C9F9B8D38F658C29C  MemoryLab-1.0.23-win64-core.msi
+48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5  MemoryLab-1.0.23-win64-core.msi
 105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5  MemoryLab-1.0.23-win64.msi
 ```
 
 - 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
 - SHA256 用于校验下载完整性，**不是代码签名**；安装包暂未签名，SmartScreen 可能提示未知发布者。
-- 公开分发前请先确认 Persona 素材版权：[NOTICE](NOTICE) 已说明 Persona 素材不适用 MIT、仅非商业 fan 使用；详见发布文档的“开源发布前必须处理的事项”。
+- **1.0.23 已移除全部 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均已移除，替换为原创靶心/纸框/ML 徽章/星纹/波浪（见 `p5/assets/CREDITS.md`）；保留黑红纸片与蓝白波浪的**风格语言**。P5/P3 仅作黑/白主题的风格代号；Persona 5 / Persona 3 为 ATLUS / SEGA 商标，本项目独立、无关联、未获背书。
+  ![原创回忆卡组件（1.0.23）](docs/screenshots/memory-card-original-1.0.23.png)
 - **1.0.23 以 MSI 为当前发布形态**；下面的 1.0.15 便携包是上一版基线，尚未重建为 1.0.23 便携 zip。
 
 ## 快速开始（便携版 1.0.15 基线）
@@ -75,7 +76,7 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 不习惯便携版可以下载 MSI（带安装向导）：
 
 ```text
-desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.8 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.6 MB，已构建并验证）
 desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，已构建并验证）
 ```
 
@@ -173,7 +174,7 @@ Docker 开发版：
 首屏加载已做一轮不改变视觉的优化：
 
 - DeepTutor / KaTeX / Archive 3D 模型改为按需加载；卡片页不再预下载 3D 档案馆模型；
-- P5R 合同字体由 1.42 MB 精简为 9 KB 子集，Anton / Archivo 转为 20 / 17 KB WOFF2；
+- 回忆卡字体改用开源 Archivo Black（SIL OFL，17 KB WOFF2）；Anton 转为 20 KB WOFF2（1.0.23 移除了 KoreanKRSM/P5R 字体）；
 - Docker 与便携版 nginx 开启 gzip，`assets/` 与 `vendor/` 缓存 1 天；
 - 移动端导航改为单行横向滑动，内容上移，窄屏多出约 90 px；
 - 开场影像的片头体积：1.0.22 二十四帧成片 1.46–3.14 MB/套 + 全幅海报 0.15–0.30 MB/套；桌面黑：流 3.14 MB + 海报 0.30 MB ≈ 3.44 MB，首次片头约 4.9 MB / 24 请求（1.0.21 为 3.23 MB / 4.7 MB；1.0.19 为 2.54 + 0.02 MB）。首屏基础传输 ≈1.28 MB 与「按需加载、不预下载模型/three」策略未变；预滚海报约 0.05 s 就绪，视频 0.3–0.5 s 就绪。
@@ -294,7 +295,7 @@ memory-app/
 
 代码 MIT，见 [LICENSE](LICENSE)。第三方组件与视觉素材见 [NOTICE](NOTICE) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)；开源项目致谢与原仓库地址见 [致谢与开源项目](#致谢与开源项目)。
 
-Persona 5 / Persona 3 © ATLUS / SEGA。本项目是非商业 fan project，与 ATLUS/SEGA 无关联。
+Persona 5 / Persona 3 是 ATLUS / SEGA 的商标与版权作品。本项目是独立项目，与 ATLUS/SEGA 无关联、未获其背书；P5/P3 仅作为黑/白主题的风格代号。自 1.0.23 起，项目不再包含 Persona 5 / Persona 5 Royal / Persona 3 / Persona 3 Reload 的任何美术、Logo、字体、音乐或其它第三方素材。
 ## DeepTutor 原生 P5 工作台
 - 顶栏 `DEEPTUTOR 全科` 不嵌入 iframe，使用 Memory Lab 自己的 P5 页面：Overview / Tutor / Learning / Knowledge / Notebook / Memory / Calendar / Tasks / Partners / Research / Visualize。
 - Tutor 直接使用 DeepTutor WebSocket（`/dt-ws`），支持 Chat / Explain / Solve / Research / Visualize 模式。
@@ -345,7 +346,7 @@ Memory Lab 能走到今天，离不开这些开源项目的作者与维护者。
 - **RapidOCR**（Apache-2.0）— [RapidAI/RapidOCR](https://github.com/RapidAI/RapidOCR) — Umi-OCR 内置的 OCR 运行时；Memory Lab 以独立引擎方式调用。
 - **FSRS 算法参考** — [open-spaced-repetition/fsrs4anki](https://github.com/open-spaced-repetition/fsrs4anki)、[open-spaced-repetition/ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs)、[SqueakyRobot/fsrs](https://github.com/SqueakyRobot/fsrs) — 间隔重复调度公式与 v4.5 文档参考；Memory Lab 为自写 Java 实现（`FsrsScheduler`），未直接打包这些库的代码。
 
-> 视觉素材说明：P5R-CallingCard 的呼叫卡底图/Logo、KoreanKRSM 字体等素材由项目作者提供；原仓库地址为 `https://github.com/skyventuree/P5R-CallingCard`，截至 2026-12-20 该地址返回 404，故未计入上述 GitHub 仓库数量。Persona 5 / Persona 3 版权归 ATLUS / SEGA 所有，本项目为非商业 fan project，与其无关联。Aphrodite 3D 扫描、字体、音乐等素材署名见 [p5/assets/CREDITS.md](p5/assets/CREDITS.md) 与 [NOTICE](NOTICE)。
+> 视觉素材说明：1.0.23 起，原先的 P5R-CallingCard 底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪与 P5 风格星纹/纸张纹理已全部移除，替换为原创红黑靶心/纸框/ML 徽章、星纹与波浪（`p5/assets/card/`、`p5/assets/p5/`、`p5/assets/waves/`）；开场影像、音乐、Aphrodite 3D 扫描、字体等署名见 [p5/assets/CREDITS.md](p5/assets/CREDITS.md) 与 [NOTICE](NOTICE)。保留的是黑红纸片与蓝白波浪的风格语言；Persona 5 / Persona 3 为 ATLUS / SEGA 商标，本项目独立、无关联。
 
 ### 前端与可视化
 

@@ -32,25 +32,36 @@ README: “致谢与开源项目”.
 
 Visual assets and fonts
 -----------------------
-The Persona-inspired visual assets, intro films and audio in p5/assets were
-supplied by the project author for this project. Persona 5 and Persona 3 are
-trademarks and copyrighted works of ATLUS / SEGA. This is a non-commercial fan
-project and is not affiliated with or endorsed by ATLUS or SEGA.
+Memory Lab uses a black/red/ivory cut-paper and blue/white wave visual language
+inspired by the general look of P5/P3-style interfaces. P5 and P3 are used as
+shorthand for the app's black and white themes. Persona 5 and Persona 3 are
+trademarks of ATLUS / SEGA; this is an independent project and is not affiliated
+with or endorsed by ATLUS or SEGA.
 
-The MIT License in LICENSE applies to the project's source code only. It does
-not grant any rights to Persona-inspired visual/audio assets, fonts, or
-third-party trademarks. Before redistributing a build publicly, verify that
-you have the necessary rights, or remove/replace those assets. If you reuse
-the assets, keep this notice and do not use them commercially.
+No Persona 5 / Persona 5 Royal / Persona 3 / Persona 3 Reload art, logos,
+fonts, music or other third-party assets are included as of 1.0.23. The
+previously supplied P5R-CallingCard calling-card base/canvas/logo, KoreanKRSM
+font, P3RE wave SVGs and P5-style star/paper textures were removed and replaced
+with original assets generated for this project (see p5/assets/CREDITS.md).
 
-- P5R calling-card base/canvas/logo, KoreanKRSM font: from the P5R-CallingCard
-  project (skyventuree/P5R-CallingCard), supplied by the project author.
-- P3RE wave SVGs: Persona 3 Reload effect assets, supplied by the project
-  author for the white theme.
-- P5 paper/star textures: from the Persona 5-like DeepSeek Harness skin pack,
-  supplied by the project author.
+Original/project-licensed assets:
+- Memory card target/frame/ML emblem (p5/assets/card/*), star fields
+  (p5/assets/p5/star-*.svg) and wave SVGs (p5/assets/waves/*): original,
+  generated for Memory Lab.
+- Opening film (p5/assets/film/*), film renderer (film-src/) and music
+  (p5/assets/audio/*): original/CC0; the Aphrodite bust scan is credited in
+  p5/assets/CREDITS.md (Three D Scans / Oliver Laric; non-commercial use).
+- Fonts: Anton, Archivo Black, Barlow Semi Condensed, CcHeavyBold-SC and
+  Noto Sans SC (CcSans-SC) under SIL Open Font License 1.1; see
+  p5/assets/CREDITS.md.
+- RhineLabUI (MIT) archive-cassette.glb and Three.js (MIT) are credited in
+  NOTICE and THIRD_PARTY_NOTICES.md.
 
-If you are the rights holder and want an asset removed, open an issue.
+The MIT License in LICENSE applies to the project's source code and original
+assets. Third-party assets/fonts keep their own licenses (e.g. SIL OFL for the
+fonts, Three D Scans attribution for the Aphrodite scan, RhineLabUI MIT for the
+archive cassette). If you are a rights holder and believe an asset should be
+removed, open an issue.
 
 
 Card surface treatment (glass, scanline, lift and decrypt reveal) is visually inspired by RhineLabUI (MIT):

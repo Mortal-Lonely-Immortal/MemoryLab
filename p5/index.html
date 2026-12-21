@@ -11,7 +11,7 @@
 <script>document.documentElement.classList.add("ui-refresh")</script>
 <style>
 /* ================================================================
-   Persona 5 战斗状态画面 — 设计系统
+   P5 风格战斗状态画面 — 设计系统（原创实现；不含 Persona 素材）
    ================================================================ */
 * { margin:0; padding:0; box-sizing:border-box; }
 
@@ -1724,7 +1724,7 @@ html[data-theme="white"] .rail-note { color:#3d5f85; }
 
 
 /* ================================================================
-   P3RE wave motion — adapted from the supplied web-effect reference:
+   Wave motion — original implementation in the P3-inspired visual language:
    five layered SVG waterlines, curtain drop, delayed copy, wipe transition.
    ================================================================ */
 .p3-intro {
@@ -1934,7 +1934,7 @@ html[data-theme="black"] .bg-pattern::before {
 }
 html[data-theme="black"] .bg-pattern::after {
   content: ''; position: absolute; right: -10%; top: -14%; width: 62%; height: 70%;
-  background: url('assets/p5/star-field.svg') center / 760px auto repeat;
+  background: url('assets/p5/star-field.svg?v=20261221a') center / 760px auto repeat;
   opacity: .085; transform: rotate(-15deg); mix-blend-mode: screen;
 }
 html[data-theme="black"] .p3-ghost {
@@ -2412,15 +2412,15 @@ html[data-theme="black"] .wipe-slash::after { background: #f7f4ee; }
 }
 
 /* ================================================================
-   P5R Calling Card component — base.png spiral, canvas.png frame,
-   logo.png, KoreanKRSM font, ransom-note character tiles.
+   Memory Card component — original target/frame/emblem assets,
+   open-licensed Archivo Black for Latin, ransom-note character tiles.
+   Style-inspired by P5/P3; contains no Persona art or fonts.
    ================================================================ */
 @font-face {
-  font-family: 'P5R Card';
-  /* Subset of KoreanKRSM covering Latin, digits and calling-card punctuation
-     only (9 KB instead of the original 1.4 MB TTF); CJK falls back to
-     P5 Heavy / system fonts. */
-  src: url('assets/fonts/KoreanKRSM-P5R.woff2') format('woff2');
+  font-family: 'ML Card';
+  /* Archivo Black (SIL OFL 1.1), latin/digits/punctuation; CJK falls back
+     to P5 Heavy / system fonts. */
+  src: url('assets/fonts/ArchivoBlack-Regular.woff2') format('woff2');
   font-weight: 400 900;
   font-style: normal;
   font-display: swap;
@@ -2428,21 +2428,21 @@ html[data-theme="black"] .wipe-slash::after { background: #f7f4ee; }
 html[data-theme="black"] .p5i-copy h1,
 html[data-theme="black"] .p5i-kicker,
 html[data-theme="black"] .stat-box .n {
-  font-family: 'P5R Card', 'P5 Anton', 'P5 Heavy', sans-serif;
+  font-family: 'ML Card', 'P5 Anton', 'P5 Heavy', sans-serif;
   font-weight: 900;
 }
 
 .calling-card {
   position: relative; width: 100%; aspect-ratio: 2200 / 1672;
   container-type: inline-size;
-  background: url('assets/p5r/canvas.png') center / 100% 100% no-repeat;
+  background: url('assets/card/canvas.png') center / 100% 100% no-repeat;
   filter: drop-shadow(10px 10px 0 rgba(12,12,12,.35));
   transform: rotate(-3deg);
   isolation: isolate;
 }
 .calling-card .cc-base {
   position: absolute; left: 7.7%; top: 8.6%; right: 7.7%; bottom: 8.6%;
-  overflow: hidden; background: #c60010 url('assets/p5r/base.png') center / cover no-repeat;
+  overflow: hidden; background: #c60010 url('assets/card/base.png') center / cover no-repeat;
   display: flex; flex-direction: column; justify-content: center;
   padding: 7.2% 7.5% 8.5%;
 }
@@ -2452,7 +2452,7 @@ html[data-theme="black"] .stat-box .n {
 }
 .calling-card .cc-kicker {
   position: relative; z-index: 2; display: inline-block; align-self: flex-start;
-  background: #0c0c0c; color: #fff; font-family: 'P5R Card', sans-serif; font-weight: 900;
+  background: #0c0c0c; color: #fff; font-family: 'ML Card', sans-serif; font-weight: 900;
   font-size: clamp(8px, 2.5cqw, 14px); letter-spacing: .12em; line-height: 1;
   padding: .35em .65em .4em; transform: rotate(-2deg); margin-bottom: 5.5%;
   box-shadow: .18em .18em 0 #e60012;
@@ -2462,7 +2462,7 @@ html[data-theme="black"] .stat-box .n {
 .calling-card .cc-line { display: flex; justify-content: center; align-items: center; flex-wrap: nowrap; gap: .04em; max-width: 100%; }
 .calling-card .cc-char {
   display: inline-flex; align-items: center; justify-content: center;
-  font-family: 'P5R Card', 'P5 Anton', sans-serif; font-weight: 900;
+  font-family: 'ML Card', 'P5 Anton', sans-serif; font-weight: 900;
   font-size: clamp(13px, 7.1cqw, 40px); line-height: .92;
   padding: .03em .07em .06em; color: #0c0c0c; background: #f7f4ee;
   transform: rotate(var(--r, 0deg)) scale(var(--s, 1));
@@ -2476,7 +2476,7 @@ html[data-theme="black"] .stat-box .n {
 .calling-card .cc-space { width: .42em; flex: 0 0 auto; }
 .calling-card .cc-sub {
   position: relative; z-index: 2; margin-top: 5%; align-self: flex-end;
-  font-family: 'P5R Card', sans-serif; font-weight: 900; font-size: clamp(7px, 2.1cqw, 12px);
+  font-family: 'ML Card', sans-serif; font-weight: 900; font-size: clamp(7px, 2.1cqw, 12px);
   letter-spacing: .12em; color: #fff; background: #e60012; padding: .32em .55em .36em;
   transform: rotate(1.5deg); box-shadow: .16em .16em 0 #0c0c0c;
 }
@@ -2857,14 +2857,14 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 </head>
 <body>
 
-<!-- P3RE-style wave intro / transitions -->
+<!-- Original wave intro / transitions -->
 <div class="p3-intro" id="p3-intro" aria-hidden="true">
   <div class="p3-intro-waves" aria-hidden="true">
-    <img src="assets/waves/wave-1.svg" alt="">
-    <img src="assets/waves/wave-2.svg" alt="">
-    <img src="assets/waves/wave-3.svg" alt="">
-    <img src="assets/waves/wave-4.svg" alt="">
-    <img src="assets/waves/wave-5.svg" alt="">
+    <img src="assets/waves/wave-1.svg?v=20261221a" alt="">
+    <img src="assets/waves/wave-2.svg?v=20261221a" alt="">
+    <img src="assets/waves/wave-3.svg?v=20261221a" alt="">
+    <img src="assets/waves/wave-4.svg?v=20261221a" alt="">
+    <img src="assets/waves/wave-5.svg?v=20261221a" alt="">
   </div>
   <div class="p3-intro-slash" aria-hidden="true"></div>
   <div class="p3-intro-copy">
@@ -2880,18 +2880,18 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
   <div class="p5i-paper" aria-hidden="true"></div>
   <div class="p5i-red" aria-hidden="true"></div>
   <div class="p5i-copy">
-    <span class="p5i-kicker">TAKE YOUR HEART</span>
+    <span class="p5i-kicker">KEEP YOUR MEMORY</span>
     <h1>MEMORY<br><em>LAB</em></h1>
-    <p>STEAL THE MOMENT · REMEMBER IT<br><span>你的记忆，由我们收下了！</span></p>
+    <p>HOLD THE MOMENT · REMEMBER IT<br><span>你的记忆，由你亲手记住。</span></p>
   </div>
   <div class="p5i-card-slot" id="p5i-card-slot" aria-hidden="true"></div>
   <div class="p5i-stamp" aria-hidden="true">P5</div>
   <button class="p5i-skip" onclick="closeP5Intro()">SKIP 跳过</button>
 </div>
 <div class="p3-waterline" id="p3-waterline" aria-hidden="true">
-  <img src="assets/waves/wave-1.svg" alt="">
-  <img src="assets/waves/wave-3.svg" alt="">
-  <img src="assets/waves/wave-5.svg" alt="">
+  <img src="assets/waves/wave-1.svg?v=20261221a" alt="">
+  <img src="assets/waves/wave-3.svg?v=20261221a" alt="">
+  <img src="assets/waves/wave-5.svg?v=20261221a" alt="">
 </div>
 
 <div class="bg-pattern"></div>
@@ -2936,7 +2936,7 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 
 const API = '/api';
 let userId = 1;
-let characterName = 'Phantom';
+let characterName = 'Memory';
 
 const DEPTH_LABELS = { basic:'Foundation 基础', medium:'Intermediate 进阶', deep:'Mastery 精通' };
 const DEPTH_LABELS_SHORT = { basic:'Basic 基础', medium:'Medium 中级', deep:'Deep 深入' };
@@ -3783,7 +3783,7 @@ async function renderSettings(main) {
       '<div class="p5-card" id="dt-embedding-card" style="margin-top:14px;"><div class="p5-card-header">EMBEDDING 向量模型 · 知识库搜索</div>' +
         '<div id="dt-embedding-body"></div>' +
       '</div>';
-    mountCallingCard(document.getElementById('about-calling-card'), ['YOUR MEMORY', 'IS OURS'], 'TAKE YOUR HEART');
+    mountCallingCard(document.getElementById('about-calling-card'), ['YOUR MEMORY', 'IS YOURS'], 'KEEP YOUR MEMORY');
     try { await ensureDeepTutor(); } catch (e) { console.warn('DeepTutor load failed', e); }
     if (window.DTWorkspace) window.DTWorkspace.mountModelConfig(document.getElementById('dt-model-body'));
     if (window.DTWorkspace) window.DTWorkspace.mountEmbeddingConfig(document.getElementById('dt-embedding-body'));
@@ -6163,10 +6163,10 @@ function callingCardHTML(lines, kicker, sub) {
   }).join('');
   return '<div class="calling-card">' +
     '<div class="cc-base">' +
-      '<div class="cc-kicker">' + escapeHtml(kicker || 'TAKE YOUR HEART') + '</div>' +
+      '<div class="cc-kicker">' + escapeHtml(kicker || 'KEEP YOUR MEMORY') + '</div>' +
       '<div class="cc-lines">' + body + '</div>' +
-      '<div class="cc-sub">' + escapeHtml(sub || 'THE PHANTOM THIEVES') + '</div>' +
-      '<img class="cc-logo" src="assets/p5r/logo.png" alt="">' +
+      '<div class="cc-sub">' + escapeHtml(sub || 'MEMORY LAB') + '</div>' +
+      '<img class="cc-logo" src="assets/card/logo.png" alt="">' +
     '</div>' +
   '</div>';
 }
@@ -6218,7 +6218,7 @@ function showP5Intro(ms, force) {
   fresh.classList.remove('is-out');
   old.parentNode.replaceChild(fresh, old);
   fresh.classList.add('is-on');
-  mountCallingCard(fresh.querySelector('.p5i-card-slot'), ['YOUR MEMORY', 'IS OURS'], 'TAKE YOUR HEART');
+  mountCallingCard(fresh.querySelector('.p5i-card-slot'), ['YOUR MEMORY', 'IS YOURS'], 'KEEP YOUR MEMORY');
   void fresh.offsetWidth;
   try { sessionStorage.setItem('memoryLabIntroSeen', '1'); } catch (e) {}
   _themeIntroTimer = setTimeout(closeP5Intro, ms || 2400);
