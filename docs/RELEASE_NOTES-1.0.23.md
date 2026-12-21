@@ -6,8 +6,8 @@
 
 | 文件 | 大小 | SHA256 |
 |---|---|---|
-| `MemoryLab-1.0.23-win64-core.msi` | 478.6 MB | `48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5` |
-| `MemoryLab-1.0.23-win64.msi` | 860.6 MB | `105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5` |
+| `MemoryLab-1.0.23-win64-core.msi` | 478.6 MB | `DA309E1659A5FF87735251699F8118B9582FC52C87A63B8AB6FED0A479E6ABAA` |
+| `MemoryLab-1.0.23-win64.msi` | 860.4 MB | `E17A28B7802AEB1BB563958EDC34D8EECE160CF06240382CE735C9EA7CB442F7` |
 
 - 核心版：含 P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor。
 - 完整版：核心版 + DeepTutor v1.7.3 全科工作台（安装后约 1.96 GB / 55,024 文件）。
@@ -49,10 +49,10 @@ SHA256 用于完整性校验，**不是代码签名**；本版未签名，SmartS
 
 - 核心版：干净安装退出码 0；启动器自动启动 exam-ai；AI 出题选择资料生成 5 题（38.9 秒）并入库；`--shutdown` 后 18081/18082/15002/18083 全部释放；卸载清理成功。
 - 端口占用：在 18083 启动非 exam-ai HTTP 服务时，启动器记录占用警告、不启动 exam-ai、不误杀外部服务，其他服务正常。
-- 完整版：干净安装 55,024 文件 / 1.96 GB；启动后 exam-ai 200、DeepTutor 3782/8001 200、网页 200；`--shutdown` 后全部端口释放；卸载清理成功。
+- 完整版（最终重建，860.4 MB，SHA256 `E17A28B7...`）：干净安装 55k 文件 / 1.96 GB；启动后 exam-ai 200、网页 200、DeepTutor 3782/8001 就绪；`--shutdown` 后全部端口释放；旧 `/assets/p5r/logo.png` 404、新 `/assets/card/logo.png` 200。
 - 完整版首次启动 DeepTutor 约 90–120 秒；启动器 90 秒超时后可能先打开页面并记录 `DeepTutor not ready; tab will retry`，DeepTutor 就绪后刷新/重试即可。
 - 便携环境：启动器自动启动 exam-ai，知识库来源生成 5 题（50 秒）并入库；退出释放全部端口；测试数据已清理。
-- 素材移除后的最终核心 MSI（478.6 MB，SHA256 `48880134...`）：干净安装后 `app/assets/p5r`、KoreanKRSM 均不存在；旧 `/assets/p5r/logo.png`、`/assets/fonts/KoreanKRSM-P5R.woff2` 返回 404；新回忆卡 `KEEP YOUR MEMORY / YOUR MEMORY IS YOURS`、`ML Card` 字体、`assets/card/logo.png` 正常渲染；页面无 404 资源/JS 错误；exam-ai 自动启动正常。
+- 素材移除后的最终核心 MSI（478.6 MB，SHA256 `DA309E16...`）：干净安装后 `app/assets/p5r`、KoreanKRSM 均不存在；旧 `/assets/p5r/logo.png`、`/assets/fonts/KoreanKRSM-P5R.woff2` 返回 404；新回忆卡 `KEEP YOUR MEMORY / YOUR MEMORY IS YOURS`、`ML Card` 字体、`assets/card/logo.png` 正常渲染；页面无 404 资源/JS 错误；exam-ai 自动启动正常。
 - 完整版重新构建并复测（见下方产物校验值）。
 
 ## 已知问题

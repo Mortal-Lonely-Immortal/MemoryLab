@@ -5,15 +5,15 @@
 | 产物 | 内容 | 状态 |
 |---|---|---|
 | `MemoryLab-1.0.23-win64-core.msi` | 核心版：P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor | 478.6 MB；已构建并在干净环境安装验证 |
-| `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 860.6 MB；已构建并在干净环境安装验证 |
+| `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 860.4 MB；已构建并在干净环境安装验证 |
 | `SHA256SUMS.txt` | 校验值 | 已生成（核心版 + 完整版） |
 | `说明-1.0.23.txt` / `RELEASE_NOTES-1.0.23.md` | 更新说明 | 已生成 |
 
-核心版 SHA256：`48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5`
+核心版 SHA256：`DA309E1659A5FF87735251699F8118B9582FC52C87A63B8AB6FED0A479E6ABAA`
 （最终版，含启动器 `ExamAIUp()` 健康校验修复；此前一次构建为 `2503A85B...`，已废弃）。
 
-完整版 SHA256：`105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5`
-（860.6 MB；安装后约 1.96 GB / 55,024 文件；低于 GitHub Releases 2 GB 上限）。
+完整版 SHA256：`E17A28B7802AEB1BB563958EDC34D8EECE160CF06240382CE735C9EA7CB442F7`
+（860.4 MB；安装后约 1.96 GB / 55,024 文件；低于 GitHub Releases 2 GB 上限）。
 
 ## 2. 相较 1.0.22 的安装包变化
 
@@ -90,8 +90,18 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:
 - `--shutdown` 退出码 0，约 10 秒后所有服务停止、全部端口释放。
 - 卸载：`msiexec /x {8ECE6FB3-5CAD-4013-B157-8107C2717D29} /qn` 移除卸载项与安装目录（安装目录与测试数据已清理，无 API Key/资料残留）。
 - 说明：完整版首次启动 DeepTutor 可能超过启动器的 90 秒等待；启动器会记录 `DeepTutor not ready; tab will retry` 并继续打开页面，等 DeepTutor 就绪后其页面可重试/刷新；不影响核心功能与 exam-ai。
-- 完整版 MSI 压缩后 860.6 MB，远低于 GitHub 2 GB 上限；安装展开约 1.96 GB。
+- 完整版 MSI 压缩后 860.4 MB，远低于 GitHub 2 GB 上限；安装展开约 1.96 GB。
 - 测试未在完整版里重复跑 AI 出题（核心版/便携环境已跑完整入库流程，完整版仅验证 exam-ai 与 DeepTutor 服务启动）；完整版自带 DeepTutor KB API，AI 出题可同时选知识库或资料。
+
+### 4.3 Persona 素材移除与最终核心 MSI
+
+按作者决定，1.0.23 保留 P5/P3 风格但移除全部 Persona 第三方素材并替换为原创素材。最终核心 MSI（478.6 MB，SHA256 `DA309E16...`）验证：
+
+- 干净安装后 `app/assets/p5r` 不存在、`KoreanKRSM.ttf` 不存在；新 `app/assets/card/logo.png` 存在；`NOTICE` 已更新为“No Persona 5 / Persona 5 Royal / Persona 3 / Persona 3 Reload art, logos, fonts, music... included”。
+- 启动后 HTTP 检查：`/assets/card/logo.png`、`/assets/p5/star-field.svg?v=20261221a`、`/assets/waves/wave-1.svg?v=20261221a`、`/assets/fonts/ArchivoBlack-Regular.woff2` 均 200；旧 `/assets/p5r/logo.png`、`/assets/fonts/KoreanKRSM-P5R.woff2` 返回 404。
+- 设置页回忆卡渲染正常：`KEEP YOUR MEMORY / YOUR MEMORY IS YOURS`、`ML Card`（Archivo Black）、新 ML 菱形星徽 logo；无 404 资源、无 JS 错误。截图见 `docs/screenshots/memory-card-original-1.0.23.png`。
+- 启动器自动启动 exam-ai 正常；`--shutdown` 退出 0；卸载清理成功。
+- 完整版重新构建包含同样的素材移除与更新后的 `NOTICE` / 许可页；复测见 4.2（重建后）。
 
 ## 5. 便携环境验证（同一启动器/exam-ai）
 
@@ -103,7 +113,7 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:
 ## 6. 已知限制
 
 - 未做代码签名；SmartScreen 可能提示未知发布者，先核对 `SHA256SUMS.txt`。
-- 完整版 MSI 860.6 MB（安装后约 1.96 GB）；低于 GitHub Releases 单附件 2 GB 上限。
+- 完整版 MSI 860.4 MB（安装后约 1.96 GB）；低于 GitHub Releases 单附件 2 GB 上限。
 - 干净安装没有知识库/资料，AI 出题需要用户先导入资料或配置知识库；模型 Key 也由用户填写。
 - 完整版首次启动 DeepTutor 可能需 90–120 秒；启动器等 90 秒后会先打开页面并记录 `DeepTutor not ready; tab will retry`，DeepTutor 稍后可用。
 - 未做代码签名；公开分发前建议先按 `docs/开源发布与SHA256-1.0.23.md` 核对许可与 SHA256。

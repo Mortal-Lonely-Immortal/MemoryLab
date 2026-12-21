@@ -14,14 +14,14 @@
 到 GitHub 的 **Releases** 页面下载（若 Releases 尚未上传附件，构建产物与校验值在 `desktop/dist/`）：
 
 ```text
-MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，安装后约 1.96 GB）
+MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（860.4 MB，安装后约 1.96 GB）
 MemoryLab-1.0.23-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（478.6 MB）
 SHA256SUMS.txt                      校验值
 ```
 
 ```text
-48880134584F5966300D3EA64CB02E3CB8141076BDAECEF439647BFCA62D2CD5  MemoryLab-1.0.23-win64-core.msi
-105A719E5E3BB38F9F0FE62AE0821880B962C6D8A0ED6C3B5D194F31330861B5  MemoryLab-1.0.23-win64.msi
+DA309E1659A5FF87735251699F8118B9582FC52C87A63B8AB6FED0A479E6ABAA  MemoryLab-1.0.23-win64-core.msi
+E17A28B7802AEB1BB563958EDC34D8EECE160CF06240382CE735C9EA7CB442F7  MemoryLab-1.0.23-win64.msi
 ```
 
 - 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
@@ -77,7 +77,7 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 
 ```text
 desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.6 MB，已构建并验证）
-desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（860.6 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（860.4 MB，已构建并验证）
 ```
 
 - 双击进入**中文安装向导**：欢迎 → 许可协议 → 目标文件夹 → 准备安装 → 进度 → 完成。

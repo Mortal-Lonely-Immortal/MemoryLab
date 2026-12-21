@@ -37,7 +37,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 输出：
 
 - 核心版：`desktop\dist\MemoryLab-1.0.23-win64-core.msi`（已构建并验证，478.6 MB）
-- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（已构建并验证，860.6 MB；安装后约 1.96 GB / 55k 文件；SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
+- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（已构建并验证，860.4 MB；安装后约 1.96 GB / 55k 文件；SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
 
 构建脚本会自动：
 
