@@ -1,4 +1,4 @@
-# Portable Windows build
+﻿# Portable Windows build
 
 The portable distribution runs without Docker, Java, Python, Node.js, or WebView2.
 It needs Windows 10/11 x64 and Microsoft Edge.
@@ -33,11 +33,42 @@ Ports:
 
 | Service | Port |
 |---|---|
-| Nginx / UI | 18080 |
+| Nginx / UI | 18082 |
 | Spring Boot | 18081 |
-| Flask docs | 15000 |
+| Flask docs | 15002 |
 
 All bind to `127.0.0.1`.
+
+## Update package
+
+The launcher supports in-place updates from its `UPDATE 导入更新包（可拖拽）`
+button, by dragging a zip onto the launcher window, or headlessly with
+`MemoryLabNext10.exe --update <package.zip> --yes`.
+
+Package layout (one root folder inside the zip; do not ship `data/`):
+
+```
+MemoryLab-Update-<version>/
+├── VERSION.txt              first non-empty line is shown as target version
+├── 更新说明-<version>.txt    optional notes; never copied into the install
+├── 使用说明.txt             optional; copied into the install
+├── app/                     full p5 runtime (index.html, CSS/JS, assets, vendor)
+├── nginx/
+│   └── conf/nginx.conf      gzip + static-asset cache config
+└── backend/
+    └── memory-app.jar       required by the validator (current jar is fine)
+```
+
+The launcher extracts to `data/updates/staging-*`, validates `VERSION.txt` +
+`app/index.html` + `backend/memory-app.jar`, stops services, backs up every file
+it will overwrite to `data/updates/backup-*`, copies the package tree over the
+install (it never deletes files absent from the package and preserves `data/`),
+then restarts. Zip entries must use forward slashes; build with Python
+`zipfile` or .NET `ZipArchive` writing `/` separators. A byte-identical package
+can be verified against the installed tree by comparing hashes of `app/` and
+`backend/` before publishing.
+
+Current package: `desktop/dist/MemoryLab-Update-1.0.22.zip` (~86.9 MB, 134 entries, SHA256 `C4580AA9F2AEE2790589B9F75325B630E385FC848369CB714DF4F8023740AFE8`; 1.0.22 reference-driven brain rework: deep cobalt wet-lacquer material with analytical blue-white wet highlights, ~65k-vertex dense worm gyri from domain-warped iso-ridge noise, anatomical massing (tapered frontal pole, temporal lobes, wider longitudinal fissure, larger foliated cerebellum), pure blue with no vessels/blood/meninges; six 24 fps streams and posters re-rendered at `?v=20261217c`; 1.0.21 marble chisel marks / spalls / dust and wet waterline + meniscus retained).
 
 ## Build
 
@@ -98,3 +129,4 @@ and `stop.cmd`, and zip. See `desktop/portable` after a build.
   signing certificate and timestamp it.
 - `docs-service` uses PyMuPDF, which is AGPL-3.0. Keep the full source
   available and review AGPL obligations before commercial distribution.
+

@@ -4130,7 +4130,7 @@ async function examAiCall(path, body) {
   if (body) { opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
   var r;
   try { r = await fetch(EXAM_AI_API + path, opts); }
-  catch (e) { throw new Error('连不上 AI 出题服务（127.0.0.1:18083）。请双击 D:\\learn\\memory-app\\exam-ai\\start-exam-ai.cmd 启动后重试。'); }
+  catch (e) { throw new Error('连不上 AI 出题服务（127.0.0.1:18083）。请确认 MemoryLab 启动器已正常运行；若仍失败请重启软件，或查看 data\\exam-ai\\exam-ai.log。'); }
   var data = null;
   try { data = await r.json(); } catch (e) { data = null; }
   if (!data || data.ok === false) throw new Error((data && data.error) || ('AI 出题服务返回异常 HTTP ' + r.status));

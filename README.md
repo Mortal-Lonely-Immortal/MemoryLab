@@ -6,9 +6,25 @@
 - 教程按章节一键生成记忆卡，进入 FSRS 间隔重复队列；
 - 卡片管理、FSRS 统计、五维自评、学习方法周复盘；
 - 黑色 P5 / 白色 P3 双主题；
-- **便携版不依赖 Docker / Java / Python，解压双击即可运行**。
+- **便携版不依赖 Docker / Java / Python，解压双击即可运行**；
+- **1.0.23 起 AI 出题服务（exam-ai）随安装包/启动器自动启停**。
 
-## 快速开始（便携版，推荐）
+## 最新发布（1.0.23）
+
+到 GitHub 的 **Releases** 页面下载（若 Releases 尚未上传附件，构建产物与校验值在 `desktop/dist/`）：
+
+```text
+MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（体积接近 2 GB 上限）
+MemoryLab-1.0.23-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（478.8 MB）
+SHA256SUMS.txt                      校验值
+```
+
+- 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
+- SHA256 用于校验下载完整性，**不是代码签名**；安装包暂未签名，SmartScreen 可能提示未知发布者。
+- 公开分发前请先确认 Persona 素材版权：[NOTICE](NOTICE) 已说明 Persona 素材不适用 MIT、仅非商业 fan 使用；详见发布文档的“开源发布前必须处理的事项”。
+- **1.0.23 以 MSI 为当前发布形态**；下面的 1.0.15 便携包是上一版基线，尚未重建为 1.0.23 便携 zip。
+
+## 快速开始（便携版 1.0.15 基线）
 
 到 GitHub 的 **Releases** 页面下载：
 
@@ -43,29 +59,31 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 | 网页 / 反向代理 | `18082` |
 | Spring Boot API | `18081` |
 | 文档 / 导师服务 | `15002` |
+| AI 出题（exam-ai） | `18083` |
+| DeepTutor（完整版/便携包含） | `8001` / `3782` |
 
 > 便携版 exe 目前没有代码签名。若 Windows 弹出 “Windows 已保护你的电脑”，
 > 右键 exe → 属性 → 勾选“解除锁定”，或点“更多信息” → “仍要运行”。
 
-## MSI 安装版（1.0.22）
+## MSI 安装版（1.0.23）
 
 不习惯便携版可以下载 MSI（带安装向导）：
 
 ```text
-desktop\dist\MemoryLab-1.0.22-win64-core.msi          核心版（472 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.23-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（478.8 MB）
+desktop\dist\MemoryLab-1.0.23-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai
 ```
-
-> 含 DeepTutor 的完整版需用 `installer\build-msi.ps1 -IncludeDeepTutor` 自行构建（约 1.9 GB；本机压缩耗时过长，本次未交付）；核心版不含 DeepTutor。
 
 - 双击进入**中文安装向导**：欢迎 → 许可协议 → 目标文件夹 → 准备安装 → 进度 → 完成。
 - 默认按当前用户安装到 `%LocalAppData%\Programs\MemoryLab`，**无需管理员权限**；可在向导里改到其他可写目录（不要选 `Program Files`，数据要写入安装目录）。
 - 自动创建开始菜单 `Memory Lab` 文件夹和桌面快捷方式；写入 `HKCU\Software\MemoryLab`；可正常在“设置 → 应用”中卸载。
 - **不包含个人 `data/`**；首次启动创建空数据；卸载默认保留 `data/`。已有便携版数据请先备份并复制到安装目录的 `data/`。
 - 不向系统目录写 DLL、不写 `HKLM`、不注册服务、不自动开机启动。
-- 不包含独立的 `exam-ai` 出题服务（仍按 README 的 `exam-ai/start-exam-ai.cmd` 另行启动）；核心版不含 DeepTutor（便携包中它也是可选目录）。
-- 未做代码签名，SmartScreen 可能提示未知发布者；请按 SHA256 核对。
+- **已包含 exam-ai**：启动器启动后端、文档服务、Nginx 时一并启动 `exam-ai\ExamAI.exe`，等 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。不需要手动运行 `start-exam-ai.cmd`；18083 被占用时启动器会提示“AI 出题不可用”。
+- 核心版不含 DeepTutor（便携包中它也是可选目录）；完整版含 DeepTutor。完整版构建受本机压缩耗时影响，交付状态以 `desktop/dist/` 与发布说明为准。
+- 未做代码签名，SmartScreen 可能提示未知发布者；请按 `SHA256SUMS.txt` 核对。
 
-构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版）。构建、验证与限制见 [installer/README.md](installer/README.md) 和 [docs/安装包MSI-20261220.md](docs/安装包MSI-20261220.md)。
+构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版；PowerShell 5.1 下脚本需 UTF-8 BOM，已保存）。构建、验证与限制见 [installer/README.md](installer/README.md)、[docs/安装包MSI-1.0.23-20261221.md](docs/安装包MSI-1.0.23-20261221.md) 和 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
 
 ## Docker 开发版
 

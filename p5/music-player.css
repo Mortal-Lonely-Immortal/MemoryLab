@@ -1,0 +1,533 @@
+/* ============================================================
+   MEMORY LAB · MUSIC PLAYER  (music-player.css)
+   ------------------------------------------------------------
+   Square, draggable, resizable frosted-glass player floating
+   over the workspace. The visual inside is drawn by
+   music-player.js on a canvas: the faceted 12-vertex crystal
+   (icosahedron) + four orbit rings, both audio reactive.
+
+   Layers inside .mlm-window (z):
+     0  .mlm-glass      frosted glass tint + inner light
+     1  .mlm-stage      canvas (crystal + orbit rings, transparent)
+     2  .mlm-scrim      bottom gradient so the controls stay legible
+     4  .mlm-hint       "press play" until playing
+     5  .mlm-head / .mlm-bottom
+     7  .mlm-resize     bottom-right square-resize grip
+     9  .mlm-drop       drag & drop audio overlay
+
+   The window is a CSS size container: everything inside scales in
+   cqw units, so the 190–560 px square keeps its proportions.
+   Themes: black (P5) / white (P3).
+   ============================================================ */
+
+.mlm-window,
+.mlm-bubble {
+  --mlm-ink: #f7f4ee;
+  --mlm-dim: #c9c0b5;
+  --mlm-accent: #ff2a36;
+  --mlm-accent-ink: #fff;
+  --mlm-accent-glow: rgba(230, 0, 18, 0.55);
+  --mlm-border: rgba(247, 244, 238, 0.22);
+  --mlm-soft: rgba(247, 244, 238, 0.1);
+  --mlm-track: rgba(247, 244, 238, 0.2);
+  --mlm-glass:
+    radial-gradient(120% 100% at 28% 14%, rgba(230, 0, 18, 0.38) 0%, rgba(48, 10, 14, 0.76) 54%, rgba(8, 2, 3, 0.92) 100%),
+    linear-gradient(160deg, rgba(34, 9, 12, 0.88), rgba(7, 2, 3, 0.95));
+  --mlm-glass-flat: rgba(26, 8, 10, 0.66);
+  --mlm-scrim: rgba(8, 2, 3, 0.94);
+  --mlm-drop: rgba(34, 9, 12, 0.92);
+  --mlm-shadow: 0 26px 70px rgba(0, 0, 0, 0.62), 0 4px 14px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --mlm-bubble-shadow: 0 10px 26px rgba(0, 0, 0, 0.46), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --mlm-title-shadow: 0 1px 16px rgba(0, 0, 0, 0.62);
+  --mlm-title-style: normal;
+  --mlm-title-space: 0.02em;
+  --mlm-font-display: "P5 Anton", "P5 Heavy", Impact, "Arial Black", sans-serif;
+  --mlm-font-body: "P5 Latin", "P5 Sans", "Microsoft YaHei", sans-serif;
+  --mlm-font-mono: "P5 Latin", "Courier New", monospace;
+}
+
+html[data-theme="white"] .mlm-window,
+html[data-theme="white"] .mlm-bubble {
+  --mlm-ink: #0a1c55;
+  --mlm-dim: #3f5c92;
+  --mlm-accent: #1b57ff;
+  --mlm-accent-ink: #fff;
+  --mlm-accent-glow: rgba(27, 87, 255, 0.38);
+  --mlm-border: rgba(255, 255, 255, 0.86);
+  --mlm-soft: rgba(27, 87, 255, 0.1);
+  --mlm-track: rgba(10, 40, 110, 0.24);
+  --mlm-glass:
+    radial-gradient(120% 100% at 26% 14%, rgba(255, 255, 255, 0.78) 0%, rgba(196, 236, 255, 0.56) 52%, rgba(146, 214, 255, 0.44) 100%),
+    linear-gradient(160deg, rgba(246, 252, 255, 0.74), rgba(203, 238, 255, 0.52));
+  --mlm-glass-flat: rgba(238, 250, 255, 0.66);
+  --mlm-scrim: rgba(240, 251, 255, 0.92);
+  --mlm-drop: rgba(236, 250, 255, 0.94);
+  --mlm-shadow: 0 26px 70px rgba(6, 26, 86, 0.36), 0 4px 14px rgba(6, 26, 86, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --mlm-bubble-shadow: 0 10px 26px rgba(6, 26, 86, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --mlm-title-shadow: none;
+  --mlm-title-style: italic;
+  --mlm-title-space: -0.015em;
+  --mlm-font-display: "P5 Archivo", "Arial Black", "P5 Heavy", sans-serif;
+  --mlm-font-body: "P5 Sans", "Microsoft YaHei", "PingFang SC", sans-serif;
+  --mlm-font-mono: "P5 Latin", "Courier New", monospace;
+}
+
+/* ------------------------------------------------------------
+   Window shell
+   ------------------------------------------------------------ */
+.mlm-window {
+  position: fixed;
+  left: 22px;
+  top: 120px;
+  width: 320px;
+  height: 320px;
+  z-index: 38;
+  container-type: size;
+  border-radius: var(--mlm-r, 26px);
+  border: 1px solid var(--mlm-border);
+  background: var(--mlm-glass);
+  color: var(--mlm-ink);
+  font-family: var(--mlm-font-body);
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: var(--mlm-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  backdrop-filter: blur(24px) saturate(155%);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.97);
+  transition: opacity 0.22s ease, transform 0.26s ease, visibility 0s linear 0.28s;
+  outline: none;
+}
+.mlm-window.is-open {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s;
+}
+.mlm-window.is-dragging { cursor: grabbing; }
+.mlm-window *,
+.mlm-window *::before,
+.mlm-window *::after { box-sizing: border-box; }
+.mlm-window button { font: inherit; color: inherit; }
+
+/* glass material layer: soft top light, inner rim, fine grain */
+.mlm-glass {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--mlm-glass);
+}
+.mlm-glass::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(90% 70% at 18% 0%, rgba(255, 255, 255, 0.22), transparent 62%),
+    radial-gradient(80% 60% at 100% 100%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 30%);
+  mix-blend-mode: screen;
+  opacity: 0.8;
+}
+.mlm-glass::after {
+  content: ""; position: absolute; inset: 0;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+}
+html[data-theme="white"] .mlm-glass::before { opacity: 0.9; }
+html[data-theme="white"] .mlm-glass::after { opacity: 0.06; }
+html[data-theme="white"] .mlm-window {
+  -webkit-backdrop-filter: blur(22px) saturate(140%) brightness(1.04);
+  backdrop-filter: blur(22px) saturate(140%) brightness(1.04);
+}
+
+/* stage + canvas */
+.mlm-stage {
+  position: absolute; inset: 0; z-index: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+.mlm-window.is-dragging .mlm-stage { cursor: grabbing; }
+.mlm-canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+
+.mlm-scrim {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 54%;
+  z-index: 2; pointer-events: none;
+  background: linear-gradient(180deg, transparent 0%, var(--mlm-scrim) 78%, var(--mlm-scrim) 100%);
+  opacity: 0.96;
+}
+
+/* ------------------------------------------------------------
+   Header (drag handle)
+   ------------------------------------------------------------ */
+.mlm-head {
+  position: absolute; left: 0; right: 0; top: 0; z-index: 5;
+  display: flex; align-items: center; gap: 1.1cqw;
+  padding: 4.4cqw 4.2cqw 0 4.8cqw;
+  cursor: grab;
+  touch-action: none;
+}
+.mlm-window.is-dragging .mlm-head { cursor: grabbing; }
+.mlm-dot {
+  width: 1.6cqw; height: 1.6cqw; min-width: 5px; min-height: 5px;
+  border-radius: 50%;
+  background: var(--mlm-accent);
+  box-shadow: 0 0 0 0.7cqw rgba(255, 255, 255, 0.08), 0 0 10px var(--mlm-accent-glow);
+  flex: 0 0 auto;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+}
+.mlm-window.is-playing .mlm-dot {
+  opacity: 1;
+  animation: mlm-dot-pulse 2.2s ease-in-out infinite;
+}
+@keyframes mlm-dot-pulse {
+  0%, 100% { box-shadow: 0 0 0 0.5cqw rgba(255, 255, 255, 0.08), 0 0 8px var(--mlm-accent-glow); }
+  50% { box-shadow: 0 0 0 1.1cqw rgba(255, 255, 255, 0.06), 0 0 16px var(--mlm-accent-glow); }
+}
+.mlm-head-title {
+  font-family: var(--mlm-font-mono);
+  font-size: 2.9cqw; font-weight: 700; letter-spacing: 0.24em;
+  text-transform: uppercase; color: var(--mlm-ink); opacity: 0.94;
+  white-space: nowrap;
+}
+.mlm-head-cn {
+  font-family: var(--mlm-font-body);
+  font-size: 2.6cqw; font-weight: 600; letter-spacing: 0.18em;
+  color: var(--mlm-dim); white-space: nowrap;
+}
+.mlm-head-spacer { flex: 1 1 auto; }
+.mlm-head-idx {
+  font-family: var(--mlm-font-mono);
+  font-size: 2.5cqw; letter-spacing: 0.14em; color: var(--mlm-dim);
+  white-space: nowrap;
+}
+.mlm-head-idx b { font-weight: 600; }
+.mlm-head-idx i { display: none; }
+.mlm-btn {
+  -webkit-appearance: none; appearance: none;
+  border: 0; padding: 0; margin: 0;
+  background: transparent; color: var(--mlm-ink);
+  width: clamp(22px, 8cqw, 34px); height: clamp(22px, 8cqw, 34px);
+  border-radius: 50%;
+  display: inline-grid; place-items: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.16s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.mlm-btn svg { width: 46%; height: 46%; display: block; pointer-events: none; }
+.mlm-btn:hover { background: var(--mlm-soft); }
+.mlm-btn:active { transform: scale(0.94); }
+.mlm-btn:focus-visible,
+.mlm-bubble:focus-visible { outline: 1.5px solid var(--mlm-accent); outline-offset: 2px; }
+.mlm-close {
+  width: clamp(24px, 7.8cqw, 32px); height: clamp(24px, 7.8cqw, 32px);
+  border: 1px solid transparent;
+  color: var(--mlm-dim);
+}
+.mlm-close svg { width: 42%; height: 42%; }
+.mlm-close:hover { color: var(--mlm-ink); border-color: var(--mlm-border); background: var(--mlm-soft); }
+
+/* ------------------------------------------------------------
+   Hint line (until playing)
+   ------------------------------------------------------------ */
+.mlm-hint {
+  position: absolute; left: 50%; top: 62.5%; z-index: 4;
+  transform: translate(-50%, -50%);
+  font-family: var(--mlm-font-mono);
+  font-size: 2.35cqw; font-weight: 600; letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--mlm-dim);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 0.5s ease 0.1s;
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+html[data-theme="white"] .mlm-hint { text-shadow: none; }
+.mlm-window.is-playing .mlm-hint { opacity: 0; transition: opacity 0.3s ease; }
+
+/* ------------------------------------------------------------
+   Bottom: track, progress, transport
+   ------------------------------------------------------------ */
+.mlm-bottom {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+  padding: 0 4.6cqw 4cqw 4.8cqw;
+  cursor: default;
+}
+.mlm-track {
+  display: flex; align-items: baseline; gap: 2.4cqw;
+  margin-bottom: 1.7cqw;
+  min-height: 5.8cqw;
+}
+.mlm-title {
+  font-family: var(--mlm-font-display);
+  font-size: 5.7cqw; font-weight: 800; line-height: 1;
+  font-style: var(--mlm-title-style);
+  letter-spacing: var(--mlm-title-space);
+  text-transform: uppercase;
+  color: var(--mlm-ink);
+  text-shadow: var(--mlm-title-shadow);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  max-width: 72%;
+  padding-right: 0.1em;
+}
+.mlm-cn {
+  font-family: var(--mlm-font-body);
+  font-size: 2.8cqw; font-weight: 600; letter-spacing: 0.2em;
+  color: var(--mlm-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding-bottom: 0.4cqw;
+}
+.mlm-window.is-local .mlm-cn { color: var(--mlm-accent); }
+
+.mlm-progress {
+  display: flex; align-items: center; gap: 1.8cqw;
+  margin-bottom: 1.4cqw;
+}
+.mlm-time {
+  font-family: var(--mlm-font-mono);
+  font-size: 2.35cqw; font-weight: 600; letter-spacing: 0.04em;
+  color: var(--mlm-dim);
+  font-variant-numeric: tabular-nums;
+  min-width: 6.8cqw; text-align: center; flex: 0 0 auto;
+}
+
+/* range inputs: thin track painted on the input itself, round thumb */
+.mlm-window input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  margin: 0; padding: 0;
+  height: 18px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+.mlm-seek {
+  flex: 1 1 auto; min-width: 0;
+  background:
+    linear-gradient(to right,
+      var(--mlm-accent) 0%,
+      var(--mlm-accent) var(--mlm-p, 0%),
+      var(--mlm-track) var(--mlm-p, 0%),
+      var(--mlm-track) 100%) center / 100% 2px no-repeat;
+}
+.mlm-vol {
+  width: 13cqw; min-width: 46px; max-width: 78px; flex: 0 0 auto;
+  background:
+    linear-gradient(to right,
+      var(--mlm-ink) 0%,
+      var(--mlm-ink) var(--mlm-v, 55%),
+      var(--mlm-track) var(--mlm-v, 55%),
+      var(--mlm-track) 100%) center / 100% 2px no-repeat;
+  opacity: 0.85;
+}
+.mlm-seek::-webkit-slider-runnable-track,
+.mlm-vol::-webkit-slider-runnable-track { height: 2px; background: transparent; border-radius: 2px; }
+.mlm-seek::-webkit-slider-thumb,
+.mlm-vol::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 8px; height: 8px; margin-top: -3px;
+  border: 0; border-radius: 50%;
+  background: var(--mlm-ink);
+  box-shadow: 0 0 0 2px var(--mlm-soft);
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.mlm-seek:hover::-webkit-slider-thumb,
+.mlm-vol:hover::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--mlm-soft); }
+.mlm-seek::-moz-range-track,
+.mlm-vol::-moz-range-track { height: 2px; background: transparent; }
+.mlm-seek::-moz-range-thumb,
+.mlm-vol::-moz-range-thumb { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--mlm-ink); }
+.mlm-seek:focus-visible,
+.mlm-vol:focus-visible { outline: 1.5px solid var(--mlm-accent); outline-offset: 3px; border-radius: 6px; }
+
+.mlm-controls {
+  display: flex; align-items: center; gap: 1.5cqw;
+}
+.mlm-spacer { flex: 1 1 auto; }
+.mlm-play {
+  width: clamp(30px, 11.2cqw, 46px); height: clamp(30px, 11.2cqw, 46px);
+  background: var(--mlm-accent);
+  color: var(--mlm-accent-ink);
+  box-shadow: 0 4px 16px var(--mlm-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+.mlm-play svg { width: 48%; height: 48%; }
+.mlm-play:hover { background: var(--mlm-accent); filter: brightness(1.08); transform: scale(1.04); box-shadow: 0 6px 22px var(--mlm-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.34); }
+.mlm-play:active { transform: scale(0.97); }
+.mlm-import { color: var(--mlm-dim); }
+.mlm-import:hover { color: var(--mlm-ink); }
+.mlm-mute { color: var(--mlm-dim); }
+.mlm-mute:hover { color: var(--mlm-ink); }
+
+/* ------------------------------------------------------------
+   Resize grip (bottom-right) + drag/drop overlay
+   ------------------------------------------------------------ */
+.mlm-resize {
+  position: absolute; right: 4px; bottom: 4px; z-index: 7;
+  width: clamp(26px, 9cqw, 38px); height: clamp(26px, 9cqw, 38px);
+  cursor: nwse-resize;
+  touch-action: none;
+  display: block;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+.mlm-resize:hover { opacity: 1; }
+.mlm-resize::before,
+.mlm-resize::after {
+  content: ""; position: absolute; right: 8px; bottom: 8px;
+  border-right: 1.5px solid var(--mlm-dim);
+  border-bottom: 1.5px solid var(--mlm-dim);
+  border-radius: 0 0 3px 0;
+  pointer-events: none;
+}
+.mlm-resize::before { width: 13px; height: 13px; }
+.mlm-resize::after { width: 6px; height: 6px; right: 11px; bottom: 11px; }
+.mlm-window.is-resizing .mlm-resize { opacity: 1; }
+
+.mlm-drop {
+  position: absolute; inset: 0; z-index: 9;
+  display: grid; place-items: center;
+  border-radius: inherit;
+  background: var(--mlm-drop);
+  border: 2px dashed var(--mlm-accent);
+  color: var(--mlm-ink);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.mlm-drop span {
+  font-family: var(--mlm-font-mono);
+  font-size: 3cqw; font-weight: 700; letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--mlm-accent);
+  padding: 0 6cqw; text-align: center; line-height: 1.6;
+}
+.mlm-window.is-drop .mlm-drop,
+.mlm-drop.is-flash { opacity: 1; }
+.mlm-drop.is-flash { border-style: solid; }
+
+.mlm-file {
+  position: absolute; left: -9999px; top: 0;
+  width: 1px; height: 1px; opacity: 0; pointer-events: none;
+}
+
+/* ------------------------------------------------------------
+   Floating music chip (opens the window)
+   ------------------------------------------------------------ */
+.mlm-bubble {
+  position: fixed; left: 18px; bottom: 58px; z-index: 60;
+  width: 50px; height: 50px;
+  border-radius: 14px;
+  border: 1px solid var(--mlm-border);
+  background: var(--mlm-glass-flat);
+  color: var(--mlm-ink);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow: var(--mlm-bubble-shadow);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px;
+  padding: 0; margin: 0;
+  cursor: pointer;
+  font-family: var(--mlm-font-mono);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.25s ease;
+}
+.mlm-bubble:hover { transform: translateY(-2px); border-color: var(--mlm-accent); box-shadow: 0 14px 30px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--mlm-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+.mlm-bubble:active { transform: translateY(0) scale(0.96); }
+.mlm-bubble.is-hidden { display: none; }
+.mlm-bubble-icon { display: block; line-height: 0; }
+.mlm-bubble-icon svg { width: 17px; height: 17px; display: block; }
+.mlm-bubble-label {
+  font-size: 7.5px; font-weight: 700; letter-spacing: 0.16em;
+  line-height: 1; color: var(--mlm-ink); opacity: 0.9;
+}
+.mlm-bubble-eq { display: none; gap: 2px; align-items: flex-end; height: 11px; }
+.mlm-bubble.is-playing .mlm-bubble-label { display: none; }
+.mlm-bubble.is-playing .mlm-bubble-eq { display: flex; }
+.mlm-bubble-eq i {
+  display: block; width: 2.5px; height: 4px; border-radius: 1px;
+  background: var(--mlm-accent);
+  animation: mlm-eq 0.9s ease-in-out infinite;
+}
+.mlm-bubble-eq i:nth-child(2) { animation-delay: 0.18s; }
+.mlm-bubble-eq i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes mlm-eq {
+  0%, 100% { height: 4px; opacity: 0.65; }
+  50% { height: 11px; opacity: 1; }
+}
+.mlm-bubble.is-playing { border-color: var(--mlm-accent); }
+.mlm-bubble.is-playing::after {
+  content: ""; position: absolute; top: 7px; right: 7px;
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--mlm-accent);
+  box-shadow: 0 0 8px var(--mlm-accent-glow);
+  animation: mlm-dot-pulse 2.2s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------
+   Context overrides
+   ------------------------------------------------------------ */
+/* Keep the player usable while the paper focus overlay is on:
+   above .focus-paper-overlay (9990), below the opening film (12000). */
+body.focus-paper-mode .mlm-window { z-index: 9995; }
+body.focus-paper-mode .mlm-bubble { z-index: 9996; }
+
+/* ------------------------------------------------------------
+   Size-container queries: compact layouts for small windows
+   ------------------------------------------------------------ */
+@container (max-width: 268px) {
+  .mlm-head-cn { display: none; }
+  .mlm-head-title { letter-spacing: 0.18em; }
+  .mlm-vol { display: none; }
+  .mlm-title { font-size: 6.3cqw; }
+  .mlm-cn { font-size: 3.1cqw; letter-spacing: 0.14em; }
+  .mlm-controls { gap: 1.1cqw; }
+  .mlm-bottom { padding: 0 4.2cqw 3.8cqw 4.2cqw; }
+  .mlm-head { padding: 4.6cqw 3.8cqw 0 4.4cqw; }
+}
+@container (max-width: 240px) {
+  .mlm-hint { display: none; }
+  .mlm-controls { padding-right: 9.5cqw; gap: 0.7cqw; }
+  .mlm-title { font-size: 7.6cqw; }
+  .mlm-play { width: clamp(28px, 13.5cqw, 40px); height: clamp(28px, 13.5cqw, 40px); }
+  .mlm-btn { width: clamp(22px, 9.6cqw, 30px); height: clamp(22px, 9.6cqw, 30px); }
+  .mlm-cn { display: none; }
+  .mlm-head-title { font-size: 3.3cqw; letter-spacing: 0.14em; }
+  .mlm-head { gap: 0.8cqw; padding: 4.2cqw 3.4cqw 0 4.2cqw; }
+  .mlm-close { width: 24px; height: 24px; }
+}
+@container (max-width: 212px) {
+  .mlm-controls { padding-right: 14cqw; gap: 0.2cqw; }
+  .mlm-time { font-size: 3.4cqw; min-width: 9cqw; }
+  .mlm-title { font-size: 8.4cqw; }
+  .mlm-progress { margin-bottom: 0.8cqw; gap: 1.2cqw; }
+  .mlm-bottom { padding: 0 3.4cqw 3.4cqw 3.4cqw; }
+  .mlm-track { margin-bottom: 1.2cqw; }
+  .mlm-head-idx { display: none; }
+  .mlm-resize { right: 2px; bottom: 2px; }
+}
+
+/* ------------------------------------------------------------
+   Responsive bubble position
+   ------------------------------------------------------------ */
+@media (max-width: 720px) {
+  .mlm-bubble { left: 10px; bottom: 46px; width: 46px; height: 46px; border-radius: 13px; }
+  .mlm-bubble-icon svg { width: 15px; height: 15px; }
+  .mlm-bubble-label { font-size: 7px; }
+}
+
+/* ------------------------------------------------------------
+   Reduced motion: calmer UI; the visualizer also slows itself
+   (music-player.js reads the same media query).
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .mlm-window { transition: none; transform: none; }
+  .mlm-window.is-open { transition: none; }
+  .mlm-dot, .mlm-bubble-eq i, .mlm-bubble.is-playing::after { animation: none !important; }
+  .mlm-btn, .mlm-bubble, .mlm-resize { transition: none; }
+  .mlm-bubble:hover { transform: none; }
+}

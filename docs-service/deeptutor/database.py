@@ -242,6 +242,21 @@ def init_db():
         value TEXT DEFAULT ''                  -- 设置值
     )''')
 
+    # ---- 新学监视事件表 ----
+    # 记录知识库/文档阅读时长与 AI 出题；STATS 页的新学热力图按天聚合。
+    c.execute('''CREATE TABLE IF NOT EXISTS new_learning_events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL DEFAULT 1,
+        event_type TEXT NOT NULL,              -- doc_read / ai_quiz
+        source TEXT DEFAULT '',                -- knowledge_base / docs_tutorial / reading / book / exam-ai
+        title TEXT DEFAULT '',
+        seconds INTEGER NOT NULL DEFAULT 0,    -- 阅读秒数 / AI 出题生成用时
+        questions INTEGER NOT NULL DEFAULT 0,  -- AI 出题数量
+        event_date TEXT NOT NULL,              -- YYYY-MM-DD（本地日期）
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )''')
+    c.execute('CREATE INDEX IF NOT EXISTS idx_new_learning_user_date ON new_learning_events(user_id, event_date)')
+
     # 单用户模式：固定 id=1，保证文档外键可用
     c.execute("INSERT OR IGNORE INTO users (id, name, registered) VALUES (1, '学习者', 1)")
 

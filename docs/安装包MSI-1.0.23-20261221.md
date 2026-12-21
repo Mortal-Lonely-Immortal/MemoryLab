@@ -1,0 +1,77 @@
+# Memory Lab MSI 1.0.23（2026-12-21）
+
+## 1. 本次交付
+
+| 产物 | 内容 | 状态 |
+|---|---|---|
+| `MemoryLab-1.0.23-win64-core.msi` | 核心版：P5 工作台、后端、文档/OCR、Nginx、运行时、**exam-ai**；不含 DeepTutor | 478.8 MB；已构建并在干净环境安装验证 |
+| `MemoryLab-1.0.23-win64.msi` | 完整版：核心版 + DeepTutor v1.7.3 | 构建中/见 `desktop/dist/` 与 SHA256SUMS |
+| `SHA256SUMS.txt` | 校验值 | 构建完成后生成 |
+| `说明-1.0.23.txt` / `RELEASE_NOTES-1.0.23.md` | 更新说明 | 已生成 |
+
+核心版 SHA256：`2503A85B08596F41B3BD364EED7DA7D0B7A3E7F8C3ADC208C7607C6BB70B51F6`。
+
+## 2. 相较 1.0.22 的安装包变化
+
+1. **exam-ai 进包**
+   - `exam-ai/server.py` 改为支持安装态：优先读取 `MEMORYLAB_DATA_DIR`；PyInstaller frozen 下用 `sys.executable` 目录；日志/生成记录写到 `<安装目录>\data\exam-ai\`；LLM 配置读 `<数据目录>\docs\tutor.db`。
+   - 新增 PyInstaller onedir 构建：`ExamAI.exe` + `_internal/`，约 21.8 MB / 62 文件；MSI 内放在 `exam-ai\`。
+   - `ExamAI.exe` 独立运行，不依赖系统 Python；核心版也能用。
+2. **启动器**（`desktop/win/PortableLauncher.cs` → `MemoryLabNext10.exe`）
+   - 启动后端/文档/Nginx 的同时启动 exam-ai；等待 `http://127.0.0.1:18083/api/health` 后才完成启动并打开页面（超时 25 秒）。
+   - 关闭启动器/`--shutdown` 时停止 exam-ai，并验证 18083 释放。
+   - 18083 被占用或启动失败：启动器弹窗/状态提示“AI 出题不可用”，日志记录原因；其他功能不受影响。
+   - 启动器同时清理 `examai` 进程与 18083 端口；支持 `--no-ui` 自动化测试。
+   - 移除旧 HKCU 开机自启项 `MemoryLabExamAI`，避免重复拉起。
+3. **前端提示**
+   - AI 出题连不上时的提示由“双击 D:\learn\...\start-exam-ai.cmd”改为面向安装版的“确认启动器已运行/重启/查看 data\exam-ai\exam-ai.log”。
+4. **安装包内容**
+   - 增加 `exam-ai\`、`说明-1.0.23.txt`；更新 VERSION/安装说明/使用说明。
+   - 修复 PowerShell 5.1 读取无 BOM UTF-8 脚本导致中文文件名缺失/乱码的问题：`build-msi.ps1` 已保存为 UTF-8 with BOM。
+   - **不含用户 `data/` 和 API Key**：干净安装后 `data/` 为空，模型配置由用户填写；MSI 只带 `docs-next\_internal\data\tutor.db` 的空 schema 模板（0 行设置/文档，78 KB）。
+
+## 3. 构建记录
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
+  -OutputMsi 'D:\learn\memory-app\desktop\dist\MemoryLab-1.0.23-win64-core.msi'
+```
+
+- 核心版负载：约 958 MB / 10,731 文件；完整版额外 DeepTutor 负载约 1,006 MB / 44,291 文件，合计约 1.96 GB / 55k 文件。
+- 核心版构建：staging + heat + candle + light 约 4 分钟（light 压缩约 3.5 分钟）。
+- 完整版构建：见 `desktop/dist/` 与发布文档；日志在 `D:\learn\.os_update\full-msi-build-1023.log`。
+- 安装包目录：`installer\build\`（不入库）；产物在 `desktop\dist\`（不入库）。
+
+## 4. 干净安装验证（核心版）
+
+在未安装过 Memory Lab 的本机用户环境执行：
+
+```powershell
+msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64-core.msi" /qn /norestart /l*v "D:\learn\.os_update\msi-install-1023.log"
+```
+
+结果：
+
+- 安装退出码 0；安装到 `%LocalAppData%\Programs\MemoryLab`，约 479 MB；文件包含 `exam-ai\ExamAI.exe`、`_internal\`、`start-exam-ai.cmd`、中文手册、`说明-1.0.23.txt`、`INSTALL-README.txt`（中文正常，无乱码）。
+- 启动器（直接 CreateProcess `--no-ui`）：约 20 秒内后端、文档、Nginx、exam-ai 全部就绪；`18083/api/health` 返回 200；清理后无外置 exam-ai 手动启动。
+- 模型 Key：安装包含空数据，`llm_configured:false`；按设计由用户在 CONFIG 填写。测试时临时复制已有模型配置到安装目录 `data\docs\tutor.db`（不随包分发），health 立即变为 `llm_configured:true`。
+- 为测试资料导入类来源，临时复制少量资料到安装目录 `data\docs\`；在应用 REVIEW → AI 出题中选“资料/讲义”，5 题生成用时 38.9 秒，成功写入「AI 出题（卷式选择题）」新章节并计入新学。
+- 关闭：`--shutdown` 退出码 0，18081/18082/15002/18083 全部释放；关闭启动器进程后端口仍为空。
+- 卸载：`msiexec /x {AF21FC95-D3C7-4D29-83D0-028BDEB68BFA} /qn` 退出码 0；测试用安装目录（含复制进去的测试配置/资料）随后整目录删除，避免残留 API Key。
+- 测试生成的 5 题/新学记录已清理；安装测试不改变现有便携版数据。
+
+## 5. 便携环境验证（同一启动器/exam-ai）
+
+- 启动器自动启动 exam-ai 后，在 REVIEW → AI 出题选择知识库「操作系统」/「操作系统原理-精讲（重构版）.docx」+ 主题“进程与线程”生成 5 题，用时 50 秒，自动入库。
+- `--shutdown` 后 18081/18082/15002/18083/8001/3782 全部释放；日志记录 `all services stopped`。
+- 已从 HKCU Run 删除 `MemoryLabExamAI`。
+- 测试产生的 5 张卡/卡组/新学事件已从数据库清理（先备份到 `D:\learn\.os_update\backup-before-test-cleanup-20261221`）。
+
+## 6. 已知限制
+
+- 未做代码签名；SmartScreen 可能提示未知发布者，先核对 `SHA256SUMS.txt`。
+- 完整版 MSI 体积接近 GitHub Releases 单附件 2 GB 上限；如上传受限，可改用核心版 + 可选 DeepTutor 附加包。
+- 干净安装没有知识库/资料，AI 出题需要用户先导入资料或配置知识库；模型 Key 也由用户填写。
+- 核心版没有 DeepTutor，AI 出题的“知识库”来源为空；可用“资料/讲义”来源，或安装完整版。
+- 启动器 `--shutdown` 只停止服务，不会自动关闭已打开的启动器窗口；正常关闭窗口同样会停止服务。
+- 首次点击未签名的新启动器时，Windows SmartScreen 可能拦截；这是缺少代码签名的预期行为（可用“更多信息 → 仍要运行”或解除锁定）。

@@ -565,3 +565,40 @@ html.ui-refresh .empty-state p {
 html.ui-refresh .empty-state h3 {
   color: var(--oui-text-secondary);
 }
+
+/* ============================================================
+   Compact mobile shell (final layer, after theme skins)
+   The navigation is a single horizontally scrollable strip and the
+   page content starts right below it. Kept here because ui-refresh.css
+   is loaded after the inline theme styles, so these overrides win
+   without !important.
+   ============================================================ */
+@media (max-width: 900px) {
+  html.ui-refresh .p5-nav,
+  html.ui-refresh[data-theme="black"] .p5-nav,
+  html.ui-refresh[data-theme="white"] .p5-nav {
+    flex-wrap: nowrap;
+    padding: 6px 10px 8px;
+    gap: 4px;
+  }
+  html.ui-refresh .p5-nav .nav-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+  html.ui-refresh .main,
+  html.ui-refresh[data-theme="black"] .main,
+  html.ui-refresh[data-theme="white"] .main {
+    padding-top: 82px;
+  }
+  html.ui-refresh[data-theme="black"] .p5-nav .logo {
+    font-size: 20px;
+    margin-right: 6px;
+  }
+}
+@media (max-width: 420px) {
+  html.ui-refresh .main,
+  html.ui-refresh[data-theme="black"] .main,
+  html.ui-refresh[data-theme="white"] .main {
+    padding-top: 76px;
+  }
+}

@@ -32,11 +32,16 @@ README: “致谢与开源项目”.
 
 Visual assets and fonts
 -----------------------
-The Persona-inspired visual assets in p5/assets were supplied by the project
-author for this project. Persona 5 and Persona 3 are trademarks of ATLUS /
-SEGA. This is a non-commercial fan project and is not affiliated with or
-endorsed by ATLUS or SEGA. If you reuse or redistribute these assets, verify
-that you have the necessary rights.
+The Persona-inspired visual assets, intro films and audio in p5/assets were
+supplied by the project author for this project. Persona 5 and Persona 3 are
+trademarks and copyrighted works of ATLUS / SEGA. This is a non-commercial fan
+project and is not affiliated with or endorsed by ATLUS or SEGA.
+
+The MIT License in LICENSE applies to the project's source code only. It does
+not grant any rights to Persona-inspired visual/audio assets, fonts, or
+third-party trademarks. Before redistributing a build publicly, verify that
+you have the necessary rights, or remove/replace those assets. If you reuse
+the assets, keep this notice and do not use them commercially.
 
 - P5R calling-card base/canvas/logo, KoreanKRSM font: from the P5R-CallingCard
   project (skyventuree/P5R-CallingCard), supplied by the project author.

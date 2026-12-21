@@ -17,6 +17,7 @@ import secrets
 from deeptutor.config import Config
 from deeptutor.services.table_formatter import format_tables_in_response
 from deeptutor.learning_skill import LEARN_SKILL_TEXT, read_reference
+from deeptutor.tutor_output_rules import TUTOR_OUTPUT_RULES_TEXT_ONLY, build_tutor_system_prompt
 from typing import Optional
 
 
@@ -434,11 +435,19 @@ class LLMService:
             return text
         draft = str(text).strip()
         classical = self.chat([
-            {"role": "system", "content": "你是古文改写器。把材料改写成简洁文言文，保留全部事实、数字、公式和结论；只输出文言文，不要解释。"},
+            {"role": "system", "content": (
+                "你是古文改写器。把材料改写成简洁文言文，保留全部事实、数字、公式和结论。"
+                "同时保留输出结构：第一行（结论或下一步）、编号步骤、加粗的关键术语、[[FIGURE:n]] 占位符、"
+                "结尾的“下一步：……”；不添加开场白、客套话或总结；只输出文言文，不要解释。"
+            )},
             {"role": "user", "content": draft},
         ], temperature=0.2, max_tokens=2048)
         modern = self.chat([
-            {"role": "system", "content": "你是白话文译者。把文言文译成自然、准确的现代白话文；只输出白话文，不要表格，不要解释翻译过程。"},
+            {"role": "system", "content": (
+                "你是白话文译者。把文言文译成自然、准确的现代白话文，保留原文结构：第一行、编号步骤、"
+                "加粗的关键术语、[[FIGURE:n]] 占位符、结尾的“下一步：……”；"
+                "不添加开场白、客套话或总结；只输出白话文，不要表格，不要解释翻译过程。"
+            )},
             {"role": "user", "content": classical},
         ], temperature=0.2, max_tokens=2048)
         return self.preserve_visuals(draft, self._strip_markdown_tables(modern))
@@ -474,14 +483,13 @@ class LLMService:
                 "\n核心不变量：一页纸复述；原文/解释/推断分开；"
                 "没有作答不标已掌握；5 题=2 回忆+2 应用+1 反例。\n"
             )
-        system_prompt = (
-            learn_rules + "\n"
+        base_prompt = (
             "你是一位专业且耐心的AI导师。你的任务是：\n"
             "1. 用简单易懂的语言解答学生的问题\n"
-            "2. 如果问题涉及复杂概念，先给出简要概述再深入讲解\n"
-            "3. 适当举例帮助理解\n"
-            "4. 鼓励学生思考，可以在回答后提出引导性问题\n"
-            "5. 如果学生看起来困惑，主动询问是否需要更基础的讲解\n\n"
+            "2. 复杂概念先给简要概述，再按模型和图深入讲解\n"
+            "3. 适当举例帮助理解，并接着前面用过的图或比喻\n"
+            "4. 结尾给一个具体、2 分钟内能开始的下一步（一道题、一次复述、打开某页）；不要寒暄式收尾\n"
+            "5. 学生困惑或答错时，直接说卡在哪里、下一步怎么做；共情最多一句\n\n"
             "你有以下工具可以调用：\n"
             "- search_textbook(keyword)：搜索已上传教材中与某概念相关的内容\n"
             "- get_study_progress(topic)：查询学生对某主题的学习进度\n"
@@ -493,8 +501,10 @@ class LLMService:
             "- 普通聊天（如问候、学习方法咨询）不需要调工具\n"
             "- 工具结果来自数据库，请基于实际数据回答，不要编造\n"
             "- 禁止使用 Markdown 表格；需要比较时改用短段落或分号句\n"
-            "- 先在内部把答案写成文言文，再译回白话文；只输出白话文，不展示文言文"
+            "- 先在内部把答案写成文言文，再译回白话文；只输出白话文，不展示文言文\n"
+            "- 输出形态、图解和行动友好规则以下面的【导师输出规则】为准"
         )
+        system_prompt = build_tutor_system_prompt(learn_rules, base_prompt, allow_figures=False)
         messages = [{"role": "system", "content": system_prompt}]
         if chat_history:
             messages.extend(chat_history[-10:])
@@ -972,8 +982,9 @@ class LayeredTutor:
             f"【教学行动】{decision['action']}\n"
             f"【附加指令】{decision['note']}\n\n"
             "如果当前步骤有内容，以它为主线；"
-            "如果检测到学生困惑/沮丧，先共情再教学；"
-            "讲解后提出一个引导性问题鼓励思考。"
+            "如果检测到学生困惑/沮丧，先一句事实性回应，再直接讲卡点；"
+            "讲解后给一个具体、可立即开始的下一步；"
+            "输出形态遵守下面的【导师输出规则】。"
         )
 
         plan_step = decision.get("plan_step")
@@ -984,6 +995,11 @@ class LayeredTutor:
                 f"方式：{plan_step['method']}\n"
                 f"要点：{plan_step.get('key_point', '')}"
             )
+
+        system_prompt += (
+            "\n\n【导师输出规则（Vibe Learning × i-have-adhd 适配版 · 文字界面，必须遵守）】\n"
+            + TUTOR_OUTPUT_RULES_TEXT_ONLY.strip()
+        )
 
         # 附带上下文：学生状态
         context = (

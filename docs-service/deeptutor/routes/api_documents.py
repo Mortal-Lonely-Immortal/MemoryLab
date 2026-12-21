@@ -25,6 +25,7 @@ from deeptutor.services.document_service import DocumentProcessor
 from deeptutor.services.llm_service import shared_llm as llm
 from deeptutor.services.card_export import build_cards_docx, import_to_memory
 from deeptutor.services.tutorial_export import build_tutorial, open_tutorial_folder
+from deeptutor.new_learning import record_event as record_new_learning_event
 
 documents_bp = Blueprint('documents', __name__)
 
@@ -662,6 +663,15 @@ def record_study_time(doc_id):
         rank, rank_level = rank_for_progress(new_progress)
         conn.execute('''UPDATE skills SET progress = ?, rank = ?, rank_level = ?
             WHERE id = ?''', (new_progress, rank, rank_level, skill['id']))
+
+    # 同步写入新学监视数据（教程阅读），供 STATS 新学热力图使用。
+    try:
+        record_new_learning_event(
+            'doc_read', seconds=duration_seconds, source='docs_tutorial',
+            title=doc['original_name'], user_id=user_id, _conn=conn,
+        )
+    except Exception:
+        pass
 
     conn.commit()
     conn.close()

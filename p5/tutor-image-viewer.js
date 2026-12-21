@@ -71,6 +71,22 @@
     return Math.round((Number(scale) || 1) * 100) + '%';
   }
 
+  /**
+   * Fit a fixed logical canvas (the 1200x800 HTML/SVG diagram canvas) inside
+   * the viewer stage, leaving a little padding. Never upscales past maxScale.
+   */
+  function fitScale(contentWidth, contentHeight, stageWidth, stageHeight, padding, maxScale) {
+    var cw = Number(contentWidth);
+    var ch = Number(contentHeight);
+    var sw = Number(stageWidth);
+    var sh = Number(stageHeight);
+    var pad = Number.isFinite(Number(padding)) ? Math.max(0, Number(padding)) : 24;
+    var cap = Number.isFinite(Number(maxScale)) ? Number(maxScale) : 1;
+    if (!(cw > 0 && ch > 0 && sw > 0 && sh > 0)) return 1;
+    var fit = Math.min((sw - pad) / cw, (sh - pad) / ch, cap);
+    return fit > 0 && Number.isFinite(fit) ? fit : 1;
+  }
+
   var doc = typeof document !== 'undefined' ? document : null;
   var overlay = null;
   var stage = null;
@@ -78,6 +94,7 @@
   var titleEl = null;
   var zoomEl = null;
   var state = createState();
+  var baseScale = 1;
   var drag = null;
   var current = null;
   var boundMedia = false;
@@ -117,7 +134,7 @@
 
   function applyState() {
     if (!host) return;
-    host.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + state.scale + ')';
+    host.style.transform = 'translate(' + state.x + 'px,' + state.y + 'px) scale(' + (baseScale * state.scale) + ')';
     if (zoomEl) zoomEl.textContent = zoomPercent(state.scale);
   }
 
@@ -136,10 +153,16 @@
     applyState();
   }
 
+  function fitForCurrent() {
+    if (!stage || !current || current.kind !== 'html') return 1;
+    return fitScale(1200, 800, stage.clientWidth, stage.clientHeight, 28, 1);
+  }
+
   function resetView() {
     state = resetState();
     var item = host && host.firstChild;
     if (item && item.tagName === 'IMG') item.style.transform = '';
+    baseScale = fitForCurrent();
     applyState();
   }
 
@@ -222,6 +245,8 @@
     if (current.kind === 'html') {
       var frame = doc.createElement('iframe');
       frame.className = 'dt-iv-frame';
+      frame.width = '1200';
+      frame.height = '800';
       frame.setAttribute('sandbox', '');
       frame.setAttribute('title', current.title);
       frame.setAttribute('srcdoc', String(opts.html || ''));
@@ -235,10 +260,13 @@
       host.appendChild(img);
     }
     state = resetState();
-    applyState();
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
     doc.body.classList.add('dt-iv-lock');
+    // The stage only has a measurable size once the dialog is visible. Fit the
+    // whole 1200x800 HTML canvas inside it, so the initial view is complete.
+    baseScale = fitForCurrent();
+    applyState();
     var closeBtn = overlay.querySelector('[data-iv="close"]');
     if (closeBtn && closeBtn.focus) setTimeout(function () { try { closeBtn.focus(); } catch (err) { /* ignore */ } }, 0);
   }
@@ -314,7 +342,8 @@
       panBy: panBy,
       zoomAround: zoomAround,
       wheelFactor: wheelFactor,
-      zoomPercent: zoomPercent
+      zoomPercent: zoomPercent,
+      fitScale: fitScale
     }
   };
 });

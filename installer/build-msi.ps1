@@ -71,7 +71,7 @@ foreach ($tool in @($candle, $light, $heat, $uiExt)) {
 }
 
 if (-not $OutputMsi) {
-    $name = if ($IncludeDeepTutor) { 'MemoryLab-1.0.22-win64.msi' } else { 'MemoryLab-1.0.22-win64-core.msi' }
+    $name = if ($IncludeDeepTutor) { 'MemoryLab-1.0.23-win64.msi' } else { 'MemoryLab-1.0.23-win64-core.msi' }
     $OutputMsi = Join-Path $root "desktop\dist\$name"
 }
 $OutputMsi = [System.IO.Path]::GetFullPath($OutputMsi)
@@ -89,7 +89,7 @@ if (Test-Path $build) { Remove-Item -LiteralPath $build -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $payload, $deepPayload | Out-Null
 
 # Core runtime: no user data, no old launchers/backups, no PyInstaller temp folders.
-$coreDirs = @('app', 'runtime')
+$coreDirs = @('app', 'runtime', 'exam-ai')
 foreach ($d in $coreDirs) { Copy-Tree (Join-Path $PortableDir $d) (Join-Path $payload $d) }
 
 Copy-Tree (Join-Path $PortableDir 'backend') (Join-Path $payload 'backend')
@@ -105,7 +105,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $payload 'nginx\logs'), (Jo
 # Curated root files (current launcher + docs/notices; no old exes or portable.log).
 $rootFiles = @(
     'MemoryLabNext10.exe', 'MemoryLab.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md',
-    'VERSION.txt', '新手使用手册.docx', '新手使用手册.pdf', '说明-1.0.22.txt'
+    'VERSION.txt', '新手使用手册.docx', '新手使用手册.pdf', '说明-1.0.23.txt'
 )
 foreach ($f in $rootFiles) {
     $src = Join-Path $PortableDir $f
@@ -120,8 +120,8 @@ Memory Lab 记忆实验室 · 安装版说明
 启动
 ----
 安装完成后，双击桌面或开始菜单中的 “Memory Lab” 启动。
-启动器会启动本地后端、文档/OCR 服务与网页服务，随后打开 Edge 应用窗口；
-首次启动约 10–30 秒。
+启动器会启动本地后端、文档/OCR 服务、AI 出题服务（exam-ai）与网页服务，随后打开 Edge 应用窗口；
+首次启动约 10–40 秒。关闭启动器会一并停止这些本地服务并释放端口（含 18083）。
 
 默认安装位置
 ------------
@@ -130,9 +130,9 @@ Memory Lab 记忆实验室 · 安装版说明
 
 数据
 ----
-data\db       卡片、复习记录（SQLite）
-data\docs     文档数据库与上传文件
 data\sqlite   记忆后端 SQLite
+data\docs     文档数据库与上传文件
+data\exam-ai  AI 出题日志与生成记录
 data\deeptutor DeepTutor 工作区（如安装）
 升级/重装不会覆盖 data；卸载默认保留 data（重要数据请自行备份）。
 备份时复制整个 data 目录即可。
@@ -141,6 +141,13 @@ AI 配置
 -------
 打开 CONFIG 设置，填写 OpenAI 兼容接口的 API Key / Base URL / Model。
 未配置 Key 时，文档提取、阅读、卡片和复习仍然可用，只是不会调用 LLM 翻译/答疑。
+AI 出题（exam-ai）读取同一套模型配置，不需要单独填写 Key。
+
+AI 出题（exam-ai）
+-----------------
+启动器会自动启动 exam-ai（只监听 127.0.0.1:18083），无需手动运行 start-exam-ai.cmd。
+如果 18083 被其他程序占用，启动器会提示“AI 出题不可用”，其他功能仍可使用；
+日志位于 data\exam-ai\exam-ai.log。
 
 DeepTutor
 ---------
@@ -161,9 +168,9 @@ SmartScreen / 数字签名
 常见问题
 --------
 - 启动失败：查看安装目录下 data\ 的写权限，以及 nginx\logs\error.log；
-  确认 18082 / 18081 / 15002 未被其他程序占用。
+  确认 18082 / 18081 / 15002 / 18083 未被其他程序占用。
+- AI 出题不可用：查看 data\exam-ai\exam-ai.log，确认 18083 未被占用后重启 Memory Lab。
 - 不要同时启动两个 Memory Lab 实例。
-- 出题服务（exam-ai）目前仍按项目 README 的独立本地服务方式启动，不在本 MSI 内。
 - 项目主页与完整文档：https://github.com/Mortal-Lonely-Immortal/MemoryLab
 '@
 Write-Utf8NoBom (Join-Path $payload 'INSTALL-README.txt') (($installNote -replace "`r`n", "`n") + "`n")

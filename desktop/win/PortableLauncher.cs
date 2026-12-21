@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -6,6 +6,7 @@ using System.IO.Compression;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -64,6 +65,7 @@ namespace MemoryLabPortable
         private const string Url = "http://127.0.0.1:18082/";
         private const string BackendHealth = "http://127.0.0.1:18081/api/v1/settings";
         private const string DocsHealth = "http://127.0.0.1:15002/api/health";
+        private const string ExamAIHealth = "http://127.0.0.1:18083/api/health";
         private const string DeepTutorHealth = "http://127.0.0.1:3782/";
 
         private readonly string baseDir;
@@ -82,11 +84,15 @@ namespace MemoryLabPortable
         private Process docs;
         private Process nginx;
         private Process deepTutor;
+        private Process examAi;
         private bool ownBackend;
         private bool ownH2;
         private bool ownDocs;
         private bool ownNginx;
         private bool ownDeepTutor;
+        private bool ownExamAi;
+        private bool examAiReady;
+        private string examAiWarning;
         private bool closing;
         private bool updating;
 
@@ -184,14 +190,18 @@ namespace MemoryLabPortable
             update.Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Bold);
             update.Click += async delegate { await PickAndUpdateAsync(); };
             Controls.Add(update);
-            EnableDrop(this);
 
+            bool elevated = false;
+            try { elevated = new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator); } catch { }
             Label hint = new Label();
-            hint.Text = "拖 .zip 到窗口任意位置";
-            hint.ForeColor = Color.FromArgb(110, 110, 110);
+            hint.Text = elevated
+                ? "当前为管理员运行，Windows 会拦截拖拽；请点上面的按钮选择 .zip"
+                : "拖 .zip 到本窗口任意位置（窗口在任务栏 Memory Lab）";
+            hint.ForeColor = elevated ? Color.FromArgb(232, 174, 92) : Color.FromArgb(110, 110, 110);
             hint.AutoSize = true;
-            hint.Location = new Point(394, 242);
+            hint.Location = new Point(32, 276);
             Controls.Add(hint);
+            EnableDrop(this);
 
             Shown += async delegate
             {
@@ -273,7 +283,23 @@ namespace MemoryLabPortable
                 await Task.Run(new Action(StartAll));
 
                 Log("all services up");
-                SetStatus("服务已就绪", "本地数据库已连接");
+                if (!string.IsNullOrEmpty(examAiWarning))
+                {
+                    SetStatus("服务已就绪（AI 出题不可用）", examAiWarning);
+                    if (!noUi)
+                    {
+                        try { MessageBox.Show(examAiWarning + "\n\n其他功能仍可正常使用；修复后可重启 Memory Lab。", "Memory Lab", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+                        catch { }
+                    }
+                }
+                else if (examAiReady)
+                {
+                    SetStatus("服务已就绪", "本地数据库、文档与 AI 出题服务已连接");
+                }
+                else
+                {
+                    SetStatus("服务已就绪", "本地数据库与文档服务已连接（未检测到 AI 出题服务）");
+                }
                 progress.Style = ProgressBarStyle.Continuous;
                 progress.Value = 100;
                 open.Enabled = true;
@@ -313,7 +339,9 @@ namespace MemoryLabPortable
         private void StartAll()
         {
             Log("StartAll begin");
-            SetStatus("并行启动本地服务…", "后端 / 文档 / 网页同时启动");
+            SetStatus("并行启动本地服务…", "后端 / 文档 / AI 出题 / 网页同时启动");
+            examAiWarning = null;
+            examAiReady = false;
 
             bool needBackend = !Up(BackendHealth);
             bool needDocs = !Up(DocsHealth);
@@ -321,6 +349,21 @@ namespace MemoryLabPortable
             string deepTutorDir = Path.Combine(baseDir, "deep-tutor");
             string deepTutorExe = Path.Combine(deepTutorDir, ".venv", "Scripts", "deeptutor.exe");
             bool needDeepTutor = !Up(DeepTutorHealth) && File.Exists(deepTutorExe);
+            string examAiDir = Path.Combine(baseDir, "exam-ai");
+            string examAiExe = Path.Combine(examAiDir, "ExamAI.exe");
+            bool examAiUp = Up(ExamAIHealth);
+            bool examAiPortBusy = !examAiUp && PortOpen(18083);
+            bool needExamAi = !examAiUp && !examAiPortBusy && File.Exists(examAiExe);
+            if (examAiUp) examAiReady = true;
+            if (!examAiUp && examAiPortBusy)
+            {
+                examAiWarning = "AI 出题服务未启动：18083 端口已被其他程序占用。请关闭占用端口的程序后重启 Memory Lab。";
+                Log(examAiWarning);
+            }
+            else if (!examAiUp && !File.Exists(examAiExe))
+            {
+                Log("exam-ai exe not found; AI quiz service will not start");
+            }
             string sqliteDb = Path.Combine(baseDir, "data", "sqlite", "memorylab.db");
 
             // Portable mode uses a single-process SQLite file owned by the app.
@@ -367,6 +410,21 @@ namespace MemoryLabPortable
                 ownNginx = true;
             }
 
+            if (needExamAi)
+            {
+                Directory.CreateDirectory(Path.Combine(baseDir, "data", "exam-ai"));
+                examAi = StartProcess(examAiExe,
+                    "",
+                    examAiDir,
+                    new Dictionary<string, string>
+                    {
+                        { "MEMORYLAB_DATA_DIR", Path.Combine(baseDir, "data") },
+                        { "EXAM_AI_KB_API", "http://127.0.0.1:8001/api" },
+                        { "EXAM_AI_MEMORY_API", "http://127.0.0.1:18082/api/v1" }
+                    });
+                ownExamAi = true;
+            }
+
             if (needDeepTutor)
             {
                 string nodeDir = Path.Combine(deepTutorDir, "node");
@@ -388,6 +446,12 @@ namespace MemoryLabPortable
             if (needDocs && !WaitFor(DocsHealth, 90000)) throw new Exception("文档服务没有在 90 秒内启动。");
             if (needNginx && !WaitFor(Url, 30000)) throw new Exception("网页服务没有在 30 秒内启动。");
             if (needDeepTutor && !WaitFor(DeepTutorHealth, 90000)) Log("DeepTutor not ready; tab will retry");
+            if (needExamAi && !WaitFor(ExamAIHealth, 25000))
+            {
+                examAiWarning = "AI 出题服务启动失败或未响应（18083）。请查看 data\\exam-ai\\exam-ai.log；其他功能仍可正常使用。";
+                Log(examAiWarning);
+            }
+            examAiReady = Up(ExamAIHealth);
         }
 
 
@@ -413,6 +477,9 @@ namespace MemoryLabPortable
             control.DragEnter += OnPackageDragEnter;
             control.DragOver += OnPackageDragEnter;
             control.DragDrop += OnPackageDragDrop;
+            // Also cover controls added after EnableDrop (for example the hint label,
+            // or future progress/status controls) so dropping anywhere on the window works.
+            control.ControlAdded += delegate(object sender, ControlEventArgs e) { EnableDrop(e.Control); };
             foreach (Control child in control.Controls) EnableDrop(child);
         }
 
@@ -791,7 +858,7 @@ namespace MemoryLabPortable
 
         private void KillAppServiceProcesses()
         {
-            string[] names = { "python", "node", "java", "nginx", "memorylabdocs", "deeptutor" };
+            string[] names = { "python", "node", "java", "nginx", "memorylabdocs", "deeptutor", "examai" };
             foreach (Process p in Process.GetProcesses())
             {
                 if (p.Id == Process.GetCurrentProcess().Id) continue;
@@ -884,6 +951,7 @@ namespace MemoryLabPortable
                 Kill(deepTutor);
             }
 
+            if (ownExamAi) Kill(examAi);
             if (ownDocs) Kill(docs);
             if (ownBackend && backend != null && !backend.HasExited) Kill(backend);
 
@@ -897,7 +965,7 @@ namespace MemoryLabPortable
             // The launcher may not own services from a previous run, and DeepTutor
             // detaches python/node children. Clean every service process under this
             // installation and every known service port, then verify release.
-            int[] ports = { 8001, 3782, 18081, 18082, 15002 };
+            int[] ports = { 8001, 3782, 18081, 18082, 15002, 18083 };
             for (int attempt = 0; attempt < 3; attempt++)
             {
                 KillAppServiceProcesses();
@@ -910,7 +978,8 @@ namespace MemoryLabPortable
             }
             Log("all services stopped");
 
-            ownNginx = ownDocs = ownBackend = ownDeepTutor = ownH2 = false;
+            ownNginx = ownDocs = ownBackend = ownDeepTutor = ownExamAi = ownH2 = false;
+            examAiReady = false;
         }
 
         private void StopWithTimeout(Process p, int timeoutMs)

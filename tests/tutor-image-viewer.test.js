@@ -60,3 +60,20 @@ test('zoomPercent formats zoom for the toolbar', () => {
   assert.equal(t.zoomPercent(1.5), '150%');
   assert.equal(t.zoomPercent(0.333), '33%');
 });
+
+test('fitScale fits a 1200x800 canvas completely inside the viewer stage', () => {
+  const fit = t.fitScale(1200, 800, 1000, 700, 24, 1);
+  assert.ok(Math.abs(fit - Math.min((1000 - 24) / 1200, (700 - 24) / 800)) < 1e-9);
+  assert.ok(fit < 1);
+  assert.ok(fit * 1200 <= 1000 - 24 + 1e-9);
+  assert.ok(fit * 800 <= 700 - 24 + 1e-9);
+});
+
+test('fitScale never upscales a diagram beyond its logical size', () => {
+  assert.equal(t.fitScale(1200, 800, 1600, 1000, 28, 1), 1);
+});
+
+test('fitScale falls back safely when stage or content has no size', () => {
+  assert.equal(t.fitScale(0, 0, 1000, 700), 1);
+  assert.equal(t.fitScale(1200, 800, 0, 0), 1);
+});

@@ -18,9 +18,50 @@ from flask import Blueprint, request, jsonify, session, current_app, Response
 from deeptutor.services.llm_service import shared_llm as llm
 from deeptutor.config import Config
 from deeptutor.database import get_db, set_setting
+from deeptutor.tutor_output_rules import INSPECT_OUTPUT_RULES, VIBE_DIAGRAM_RULES
+from deeptutor.new_learning import record_event as record_new_learning_event, heatmap as new_learning_heatmap
 
 # 创建蓝图，所有路由以 /api/tutor 为前缀
 tutor_bp = Blueprint('tutor', __name__)
+
+
+@tutor_bp.route('/new-learning/event', methods=['POST'])
+def new_learning_event():
+    """记录新学事件：文档阅读（doc_read）或 AI 出题（ai_quiz）。"""
+    data = request.get_json(silent=True) or {}
+    try:
+        evt = record_new_learning_event(
+            event_type=data.get('event_type'),
+            seconds=data.get('seconds') or 0,
+            questions=data.get('questions') or 0,
+            source=data.get('source') or '',
+            title=data.get('title') or '',
+            user_id=data.get('user_id') or 1,
+            event_date=data.get('date') or data.get('event_date'),
+        )
+    except ValueError as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        return jsonify({"error": "记录新学数据失败：" + str(e)}), 500
+    return jsonify({"status": "ok", "event": evt})
+
+
+@tutor_bp.route('/new-learning/heatmap', methods=['GET'])
+def new_learning_heatmap_route():
+    """返回一年内新学热力图数据与摘要。"""
+    try:
+        days = int(request.args.get('days', 365))
+    except Exception:
+        days = 365
+    try:
+        user_id = int(request.args.get('user_id', 1))
+    except Exception:
+        user_id = 1
+    try:
+        data = new_learning_heatmap(days=days, user_id=user_id)
+        return jsonify(data)
+    except Exception as e:
+        return jsonify({"error": "读取新学热力数据失败：" + str(e)}), 500
 
 
 @tutor_bp.route('/config', methods=['GET'])
@@ -138,7 +179,7 @@ def inspect_selection():
     )
     try:
         answer = llm.format_answer(llm.chat([
-            {"role": "system", "content": "你是中文学习导师。只输出简洁的白话解释，不寒暄，不展开长篇；禁止表格。"},
+            {"role": "system", "content": "你是中文学习导师。" + INSPECT_OUTPUT_RULES},
             {"role": "user", "content": prompt},
         ], temperature=0.2, max_tokens=420))
     except Exception as e:
@@ -607,13 +648,14 @@ def visualize_answer():
             '{"figures":[{"id":1,"type":"mermaid","caption":"short Chinese caption",'
             '"code":"flowchart TD\\n A-->B"}]}. '
             "Mermaid code must be valid Mermaid 10 syntax. Do not invent facts. "
+            + VIBE_DIAGRAM_RULES +
             'If no structural content, return {"figures":[]}.'
         )
     else:
         system = (
             "You are diagram-design, an editorial information designer. Read a Chinese tutor answer "
             "and design at most 1 teaching diagram that makes its structure easier to understand. "
-            + style +
+            + style + " " + VIBE_DIAGRAM_RULES +
             " Return JSON only, no markdown fences: "
             '{"figures":[{"id":1,"type":"html","caption":"short Chinese caption",'
             '"html":"<!doctype html><html><body>...inline SVG...</body></html>"}]}. '

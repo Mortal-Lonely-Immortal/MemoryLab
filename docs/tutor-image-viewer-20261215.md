@@ -115,3 +115,48 @@ JS 错误：0
 6. Esc 或 CLOSE 关闭
 
 HTML/SVG 图解点击 `ZOOM 放大查看`。
+
+## 2026-12-16 修复：HTML 图解放大后仍不完整
+
+### 现象
+
+点击 `ZOOM 放大查看` 后，看到的仍是被滚动条裁掉一部分的图，只有画布左上区域；与消息里显示的“不完整图片”一致。
+
+### 根因
+
+这次的对象不是 `<img>` 生成图，而是 HTML/SVG 图解（消息下方有 `ZOOM 放大查看`、`SAVE TO NOTEBOOK 保存到笔记` 两个按钮，走 `tutorFigureHtml()` 的 HTML 分支）：
+
+- 图解按固定 `1200 × 800` 画布生成（SVG 固定宽高，或 `.canvas / .wrap { width:1200px; height:800px }`）。
+- 消息内的 iframe 原为 `width:100%; height:520px`，画布不缩放，于是出现内部滚动条，只看到左上角。
+- 查看器的 HTML iframe 原为 `min(92vw,1240px) × min(78vh,760px)`，在常见窗口高度下仍小于 `1200 × 800`；它只是把同一个固定画布放进另一个视口，所以放大后仍不完整。
+- 纯 `<img>` 生成图走的是另一条适配链路，本身能完整显示。
+
+### 修复
+
+- 消息内 HTML 图解：外层改为 `3:2` 画布容器，iframe 固定逻辑尺寸 `1200 × 800`，按容器宽度用 `transform: scale()` 整体缩放；`ResizeObserver` / `resize` 重新计算，内部 `overflow:hidden`，不再出现内部滚动条。
+- 查看器 HTML 分支：iframe 固定 `1200 × 800`，由 `fitScale()` 计算初始适配比例；初始 `100%` 即完整图解；滚轮缩放、拖动平移、`FIT 复位` 与双击复位保持可用。
+- 查看器 iframe 使用 `box-sizing: content-box`，避免 1px 边框把内部视口压成 `1198 × 798`、裁掉底部 2px。
+- 图片 `<img>` 分支的适配逻辑保持不变。
+
+### 验证
+
+单元测试新增 `fitScale` 用例：
+
+```text
+tests 11
+pass 11
+fail 0
+```
+
+无头 Edge E2E 覆盖当前 SVG 图解、旧 `.canvas` 图解、图片分支：
+
+```text
+消息内画布：iframe 与 738×492 容器完全重合，无滚动条
+查看器：iframe 1187×792 完整落在 1366×818 舞台内，初始 100%
+iframe 内部视口：1200×800；scrollWidth/Height：1200×800
+四角测试：TOP-LEFT / TOP-RIGHT / BOTTOM-LEFT / BOTTOM-RIGHT 全部可见
+滚轮放大：100% → 133%；FIT：回到 100% 且完整落在舞台内
+旧 .canvas 图解：同样完整
+图片 <img>：900×460 在舞台内完整适配
+RESULT: PASS
+```

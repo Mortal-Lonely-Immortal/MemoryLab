@@ -25,51 +25,53 @@ Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/wix/3.14.1/wix.3.
 Copy-Item "$env:TEMP\wix.3.14.1.nupkg" "$env:TEMP\wix.3.14.1.zip"
 Expand-Archive "$env:TEMP\wix.3.14.1.zip" -DestinationPath "$env:TEMP\wix314" -Force
 
-# 2) 生成核心 MSI（约 1 GB 内容，不含 DeepTutor）
+# 2) 生成核心 MSI（含 exam-ai，不含 DeepTutor）
 powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
   -WixTools "$env:TEMP\wix314\tools" -KeepStaging
 
-# 3) 可选：把 DeepTutor v1.7.3 全科工作台一起装进去（约 2 GB 内容）
+# 3) 可选：把 DeepTutor v1.7.3 全科工作台一起装进去（约 2 GB 内容，耗时明显更长）
 powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
   -WixTools "$env:TEMP\wix314\tools" -IncludeDeepTutor -KeepStaging
 ```
 
 输出：
 
-- 核心版：`desktop\dist\MemoryLab-1.0.22-win64-core.msi`（已构建并验证，471.6 MB）
-- 完整版（含 DeepTutor，可选）：`desktop\dist\MemoryLab-1.0.22-win64.msi`  
-  本次未交付：约 1.94 GB / 55k 文件，本机压缩耗时远超核心版，脚本虽支持 `-IncludeDeepTutor`，但构建未在合理时间内完成；如确需完整版，建议在空闲机器上单独构建，或把便携版的 `deep-tutor/` 自行复制到安装目录。
+- 核心版：`desktop\dist\MemoryLab-1.0.23-win64-core.msi`（已构建并验证，478.8 MB）
+- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.23-win64.msi`（负载约 1.96 GB / 55k 文件；构建状态与 SHA256 见 `docs/开源发布与SHA256-1.0.23.md`）
 
 构建脚本会自动：
 
-1. 在 `installer\build\payload\` 生成干净安装负载（排除 `data/`、旧启动器/旧 jar/日志/PyInstaller `tmp*` 临时目录）；
+1. 在 `installer\build\payload\` 生成干净安装负载（含 `exam-ai\`，排除 `data/`、旧启动器/旧 jar/日志/PyInstaller `tmp*` 临时目录）；完整版再准备 `payload-deeptutor\`；
 2. 用 `heat.exe` 生成 `CoreFiles.wxs`（以及可选的 `DeepTutorFiles.wxs`）；
 3. 用 `candle.exe` + `light.exe` 编译并嵌入 cabinet；
 4. 把 `%TEMP%` 重定向到 `installer\build\wix-temp`，避免系统临时目录被锁/被杀软占用时 `light` 失败（本机曾遇到 `UnauthorizedAccessException`）。
+
+> **PowerShell 5.1 编码注意**：`build-msi.ps1` 含中文文件名和中文安装说明，必须保存为 **UTF-8 with BOM**。若保存为无 BOM 的 UTF-8，Windows PowerShell 5.1 会按 ANSI 读取，导致 `新手使用手册.docx`、`说明-1.0.23.txt` 被静默跳过、`INSTALL-README.txt` 乱码。当前脚本已带 BOM；编辑后请保持。
 
 `installer\assets\` 下的 `banner.bmp`、`dialog.bmp`、`License.rtf` 由 `installer\make-assets.py` 生成；修改配色/文案后重新运行即可。
 
 ## 静默安装 / 卸载 / 测试
 
 ```powershell
-# 安装到临时目录（测试用；无需管理员）
-msiexec.exe /i "desktop\dist\MemoryLab-1.0.22-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-install.log" INSTALLDIR="D:\learn\.os_update\msi-test-install"
+# 安装到默认按用户目录（测试用；无需管理员）
+msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-install.log"
 
-# 卸载（使用同一个 MSI 或“设置 → 应用”）
-msiexec.exe /x "desktop\dist\MemoryLab-1.0.22-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-uninstall.log"
+# 卸载（使用产品码或“设置 → 应用”）
+msiexec.exe /x "{AF21FC95-D3C7-4D29-83D0-028BDEB68BFA}" /qn /l*v "D:\learn\.os_update\msi-uninstall.log"
 
 # 安装向导（人工）
-start "" "desktop\dist\MemoryLab-1.0.22-win64-core.msi"
+start "" "desktop\dist\MemoryLab-1.0.23-win64-core.msi"
 ```
 
-测试使用临时目录和测试用户；验证安装文件、快捷方式、注册表项、卸载清理与 `data/` 保留。详见 `docs/安装包MSI-20261220.md` 的验证记录。
+测试验证安装文件（含 exam-ai / 中文手册 / INSTALL-README）、快捷方式、注册表项、启动器自动启停 exam-ai、AI 出题入库、退出释放 18083、卸载清理与 `data/` 处理。详见 `docs/安装包MSI-1.0.23-20261221.md` 的验证记录。
 
 ## 范围与已知限制
 
 - **按当前用户安装**（`perUser`）：默认 `%LocalAppData%\Programs\MemoryLab`，不走 UAC、不写 `Program Files` / `HKLM` / 系统目录；如果要多用户共用/Program Files 安装，需要另做 per-machine 版本并处理数据目录重定向。
 - **向导界面为中文**（`installer\WixUI_zh-cn.wxl`；从 WiX 完整 en-US 字符串生成，主要页面/按钮/错误/维护流程已翻译，少数边缘错误字符串保留英文）；许可协议与安装说明为中文；品牌横幅/侧图是 Memory Lab 风格。
-- **不包含独立 `exam-ai` 出题服务**：当前便携包把 exam-ai 作为项目外部的本地服务（`127.0.0.1:18083`）；安装包装完后 AI 出题仍需按 README 的 `exam-ai/start-exam-ai.cmd` 另行启动。若需一起安装/自启动，需要把 exam-ai 与 Python 运行时一起接入启动器后重打包。
+- **已包含 `exam-ai` 出题服务**：`exam-ai\ExamAI.exe`（PyInstaller onedir，约 22 MB）随安装包安装；启动器启动后端、文档服务、Nginx 时一并启动它，等待 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。18083 被占用或启动失败时启动器弹出提示（其他功能可用），日志在 `data\exam-ai\exam-ai.log`。已移除旧的 HKCU 开机自启项 `MemoryLabExamAI`，避免与启动器重复拉起。
 - **DeepTutor 为可选组件**：默认核心 MSI 不含（约 1 GB）；加 `-IncludeDeepTutor` 生成完整版；便携包中 DeepTutor 本来也是“检测到 `.venv` 才启动”的可选目录。
+- **exam-ai 模型 Key 不随包分发**：读取用户在 CONFIG 中填写的模型配置（`data\docs\tutor.db` 的 `app_settings`）；未配置 Key 时 AI 出题会提示“未配置模型”。
 - **未做代码签名**：SmartScreen 会提示未知发布者；正式分发前建议用 EV/OV 代码签名证书签名 MSI 和 exe。
 - **卸载不删除 `data/`**：默认保留用户数据；彻底清理需手动删除安装目录的 `data/`。
 - **升级**：使用固定 `UpgradeCode` 和 `MajorUpgrade`；同版本/更高版本 MSI 可覆盖安装程序文件，`data/` 保留。当前 `heat` 生成的组件 GUID 在每次重新构建时可能变化，正式长期升级建议固定组件 GUID 或改为确定性 GUID 生成。
@@ -79,11 +81,12 @@ start "" "desktop\dist\MemoryLab-1.0.22-win64-core.msi"
 ## 文件
 
 - `installer\MemoryLab.wxs`：Product、目录、快捷方式、注册表、Feature、WixUI。
-- `installer\build-msi.ps1`：打包脚本（见上；核心版约 5 分钟；完整版 55k 文件本次压缩超过 20 分钟未完成，未交付）。
+- `installer\build-msi.ps1`：打包脚本（见上；核心版约 4–8 分钟；完整版 55k 文件压缩明显更久，需在空闲机器上运行并预留足够时间）。
 - `installer\make-assets.py`：生成横幅/侧图/许可 RTF 与图标。
 - `installer\make-wxl.py`：由 `WixUI_en-us-full.wxl` 生成中文 `WixUI_zh-cn.wxl`（156 条）。
 - `installer\WixUI_en-us-full.wxl`：WiX 3.14 完整英文 UI 字符串（本地化源）。
 - `installer\test-msi.ps1`：静默安装 → 校验文件/快捷方式/HKCU/`Get-Package` → 卸载 → 校验清理与 `data/` 保留。
 - `installer\assets\`：生成的安装向导素材。
 - `installer\build\`：构建中间产物（已在 `.gitignore` 忽略）。
-- 详细构建过程与验证记录：[docs/安装包MSI-20261220.md](../docs/安装包MSI-20261220.md)。
+- 详细构建过程与验证记录：[docs/安装包MSI-1.0.23-20261221.md](../docs/安装包MSI-1.0.23-20261221.md)（历史 1.0.22 记录：[docs/安装包MSI-20261220.md](../docs/安装包MSI-20261220.md)）。
+- 发布校验与开源合规：[docs/开源发布与SHA256-1.0.23.md](../docs/开源发布与SHA256-1.0.23.md)。
