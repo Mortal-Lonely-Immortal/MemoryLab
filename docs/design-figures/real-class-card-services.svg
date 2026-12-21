@@ -116,6 +116,6 @@
 <line x1="1640.00" y1="480.00" x2="1640.00" y2="430.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
 <rect x="1608.10" y="439.75" width="63.80" height="14.50" fill="white"/>
 <text x="1640.00" y="447.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="10" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">«realize»</text>
-<rect x="217.93" y="1440.58" width="564.14" height="18.85" fill="white"/>
-<text x="500.00" y="1450.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：Controller/Service 的字段均为 final 注入；Mapper 是 MyBatis-Plus 接口，不是实体对象。</text>
+<rect x="161.51" y="1440.58" width="676.98" height="18.85" fill="white"/>
+<text x="500.00" y="1450.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：Controller/Service 的字段均为 final 注入；Mapper 是 MyBatis-Plus 接口，访问 SQLite 业务库，不是实体对象。</text>
 </svg>

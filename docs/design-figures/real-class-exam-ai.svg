@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1080" viewBox="0 0 1800 1080">
+<rect width="100%" height="100%" fill="white"/>
+<text x="900.00" y="36.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="23" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">exam-ai 出题服务类图（Python 真实模块/函数与外部依赖）</text>
+<rect x="70.00" y="110.00" width="340.00" height="235.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
+<line x1="70.00" y1="158.00" x2="410.00" y2="158.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
+<text x="240.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">P5 REVIEW 前端</text>
+<text x="240.00" y="148.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#2E5E8C" text-anchor="middle" dominant-baseline="central">&lt;&lt;module&gt;&gt;</text>
+<text x="79.00" y="166.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«browser module»</text>
+<text x="79.00" y="189.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- examAiState / result</text>
+<text x="79.00" y="212.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- source_type / topic / count</text>
+<line x1="70.00" y1="232.00" x2="410.00" y2="232.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
+<text x="79.00" y="240.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ openExamAI()</text>
+<text x="79.00" y="263.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ examAiCall(path, body)</text>
+<text x="79.00" y="286.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ runExamAI()</text>
+<text x="79.00" y="309.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ examAiGoReview()</text>
+<rect x="560.00" y="90.00" width="560.00" height="350.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="560.00" y1="138.00" x2="1120.00" y2="138.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="840.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="19" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">exam-ai : server.py</text>
+<text x="840.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;module&gt;&gt;</text>
+<text x="569.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«Python stdlib HTTP» 127.0.0.1:18083</text>
+<text x="569.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- MEMORY_API : http://127.0.0.1:18082/api/v1</text>
+<text x="569.00" y="192.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- KB_API : http://127.0.0.1:8001/api</text>
+<text x="569.00" y="215.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- DATA_DIR : data/exam-ai</text>
+<text x="569.00" y="238.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- ROOT_DECK_NAME : AI 出题（卷式选择题）</text>
+<line x1="560.00" y1="258.00" x2="1120.00" y2="258.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="569.00" y="266.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ _resolve_data_root()</text>
+<text x="569.00" y="289.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ http_json() / call_llm()</text>
+<text x="569.00" y="312.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ build_document() / build_prompt()</text>
+<text x="569.00" y="335.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ pick_sections() / parse_json()</text>
+<text x="569.00" y="358.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ normalize_payload()</text>
+<text x="569.00" y="381.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ save_cards()</text>
+<text x="569.00" y="404.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ generate(req)</text>
+<rect x="1240.00" y="90.00" width="400.00" height="166.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<line x1="1240.00" y1="138.00" x2="1640.00" y2="138.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1440.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">Spring Boot :18081</text>
+<text x="1440.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;external&gt;&gt;</text>
+<text x="1249.00" y="146.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«external» Memory API</text>
+<text x="1249.00" y="169.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">/api/v1/decks、/api/v1/cards</text>
+<line x1="1240.00" y1="189.00" x2="1640.00" y2="189.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1249.00" y="197.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ POST /decks</text>
+<text x="1249.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ POST /cards（MCQ）</text>
+<rect x="1240.00" y="330.00" width="400.00" height="143.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="1240.00" y1="378.00" x2="1640.00" y2="378.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1440.00" y="348.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">DeepTutor :8001</text>
+<text x="1440.00" y="368.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;external&gt;&gt;</text>
+<text x="1249.00" y="386.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«external» 知识库 API</text>
+<line x1="1240.00" y1="406.00" x2="1640.00" y2="406.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1249.00" y="414.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ GET /knowledge-bases</text>
+<text x="1249.00" y="437.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ GET /files / raw text</text>
+<rect x="1240.00" y="570.00" width="400.00" height="143.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="1240.00" y1="618.00" x2="1640.00" y2="618.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="1440.00" y="588.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">LLM API</text>
+<text x="1440.00" y="608.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;external&gt;&gt;</text>
+<text x="1249.00" y="626.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«external» OpenAI 兼容</text>
+<text x="1249.00" y="649.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">Key/Base/Model 来自 tutor.db</text>
+<line x1="1240.00" y1="669.00" x2="1640.00" y2="669.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<text x="1249.00" y="677.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ POST /chat/completions</text>
+<rect x="70.00" y="540.00" width="360.00" height="143.00" fill="#F3EEF9" stroke="#6A5691" stroke-width="1.5"/>
+<line x1="70.00" y1="588.00" x2="430.00" y2="588.00" stroke="#6A5691" stroke-width="1.1" stroke-linecap="round"/>
+<text x="250.00" y="558.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#392A57" text-anchor="middle" dominant-baseline="central" font-weight="bold">SQLite tutor.db</text>
+<text x="250.00" y="578.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#6A5691" text-anchor="middle" dominant-baseline="central">&lt;&lt;database&gt;&gt;</text>
+<text x="79.00" y="596.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#26384A" text-anchor="start" dominant-baseline="central">«external» data/docs/tutor.db</text>
+<text x="79.00" y="619.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#26384A" text-anchor="start" dominant-baseline="central">app_settings：llm_api_key / llm_api_base / llm_model</text>
+<line x1="70.00" y1="639.00" x2="430.00" y2="639.00" stroke="#6A5691" stroke-width="0.9" stroke-linecap="round"/>
+<rect x="560.00" y="600.00" width="480.00" height="166.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
+<line x1="560.00" y1="648.00" x2="1040.00" y2="648.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
+<text x="800.00" y="618.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="17" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">data/exam-ai/</text>
+<text x="800.00" y="638.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;filesystem&gt;&gt;</text>
+<text x="569.00" y="656.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#26384A" text-anchor="start" dominant-baseline="central">«file system»</text>
+<text x="569.00" y="679.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#26384A" text-anchor="start" dominant-baseline="central">exam-ai.log</text>
+<text x="569.00" y="702.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#26384A" text-anchor="start" dominant-baseline="central">generations/failed-*.json、生成记录</text>
+<line x1="560.00" y1="722.00" x2="1040.00" y2="722.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
+<line x1="410.00" y1="210.00" x2="560.00" y2="210.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="560.00,210.00 552.00,214.00 552.00,206.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="361.65" y="193.03" width="246.70" height="15.95" fill="white"/>
+<text x="485.00" y="201.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">GET /api/sources、POST /api/generate</text>
+<line x1="1120.00" y1="200.00" x2="1240.00" y2="200.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1240.00,200.00 1232.00,204.00 1232.00,196.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1169.18" y="183.03" width="21.64" height="15.95" fill="white"/>
+<text x="1180.00" y="191.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">写卡</text>
+<line x1="1120.00" y1="300.00" x2="1240.00" y2="380.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1240.00,380.00 1231.12,378.89 1235.56,372.23" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1155.54" y="323.02" width="48.92" height="15.95" fill="white"/>
+<text x="1180.00" y="331.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">取知识库原文</text>
+<line x1="1120.00" y1="390.00" x2="1240.00" y2="610.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1240.00,610.00 1232.66,604.89 1239.68,601.06" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1162.36" y="483.02" width="35.28" height="15.95" fill="white"/>
+<text x="1180.00" y="491.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">生成题目</text>
+<line x1="560.00" y1="380.00" x2="430.00" y2="560.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="430.00,560.00 431.44,551.17 437.93,555.86" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="473.95" y="453.02" width="42.10" height="15.95" fill="white"/>
+<text x="495.00" y="461.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">读模型配置</text>
+<line x1="900.00" y1="520.00" x2="900.00" y2="600.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="900.00,600.00 896.00,592.00 904.00,592.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="861.90" y="543.02" width="76.20" height="15.95" fill="white"/>
+<text x="900.00" y="551.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">写日志 / 失败记录</text>
+<rect x="137.33" y="860.58" width="725.34" height="18.85" fill="white"/>
+<text x="500.00" y="870.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：server.py 只依赖 Python 标准库；题目生成后经 /api/v1/decks 与 /api/v1/cards 写入业务库（经 Nginx 18082 转发）；</text>
+<rect x="258.23" y="888.58" width="483.54" height="18.85" fill="white"/>
+<text x="500.00" y="898.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">生成记录留在 data/exam-ai；每张题卡 cardType=MCQ，默认存入「AI 出题（卷式选择题）」卡组。</text>
+</svg>

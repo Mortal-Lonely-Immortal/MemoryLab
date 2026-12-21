@@ -26,11 +26,45 @@ def _actor(cv, x, y, name):
     cv.text(x, y + 86, name, 18, INK, True)
 
 
+def _text_width(text, size):
+    """Approximate rendered width for Microsoft YaHei."""
+    width = 0.0
+    for ch in str(text):
+        if ord(ch) > 0x2E7F:
+            width += size
+        elif ch == " ":
+            width += size * 0.32
+        elif ch in "iljI.,:;'|!()[]{}":
+            width += size * 0.34
+        elif ch.isupper() or ch in "mwMW@#%&":
+            width += size * 0.68
+        else:
+            width += size * 0.56
+    return width
+
+
+def _object_header(cv, x, name, color, max_w, base_size=18):
+    """Draw a UML object header: boxed, underlined, with ':Name' notation."""
+    fill, edge, ink = color
+    label = name if name.startswith(":") else ":" + name
+    size = base_size
+    tw = _text_width(label, size)
+    if tw + 30 > max_w:
+        size = max(12, size * (max_w - 24) / max(tw, 1))
+        tw = _text_width(label, size)
+    bw = min(max_w, max(160, tw + 30))
+    cv.rect(x - bw / 2, 58, bw, 58, fill, edge, 1.5)
+    cv.text(x, 83, label, size, ink, True)
+    cv.line(x - tw / 2, 83 + size * 0.62, x + tw / 2, 83 + size * 0.62, ink, 1.2)
+
+
 def render(parts, msgs, out, width=1800, step=60, self_step=82,
            frames=None, font=18, margin=56):
     n = len(parts)
     left, right = 130, width - 130
     xs = [left + (right - left) * i / (n - 1) for i in range(n)] if n > 1 else [width / 2]
+    spacing = (right - left) / (n - 1) if n > 1 else width - 260
+    max_head_w = max(140.0, spacing - 18) if n > 1 else width - 260
     head_y = 110
 
     y0 = 225
@@ -66,9 +100,7 @@ def render(parts, msgs, out, width=1800, step=60, self_step=82,
             _actor(cv, x, 62, p["name"])
             top = 150
         else:
-            fill, edge, ink = p.get("color", BLUE)
-            cv.rect(x - 92, 58, 184, 58, fill, edge, 1.5)
-            cv.text(x, 87, p["name"], 18, ink, True)
+            _object_header(cv, x, p["name"], p.get("color", BLUE), max_head_w)
         cv.line(x, top, x, bottom, C_LIFE, 1.2, dash="10 8")
         span[i] = [None, None]
 

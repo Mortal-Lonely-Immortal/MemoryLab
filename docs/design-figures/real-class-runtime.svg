@@ -8,24 +8,28 @@
 <text x="79.00" y="156.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">«static class»</text>
 <line x1="70.00" y1="176.00" x2="410.00" y2="176.00" stroke="#2E5E8C" stroke-width="0.9" stroke-linecap="round"/>
 <text x="79.00" y="184.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="14" fill="#26384A" text-anchor="start" dominant-baseline="central">+ Main() : void</text>
-<rect x="520.00" y="100.00" width="460.00" height="373.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
-<line x1="520.00" y1="148.00" x2="980.00" y2="148.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
-<text x="750.00" y="118.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="19" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">PortableForm : Form</text>
-<text x="750.00" y="138.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;launcher&gt;&gt;</text>
+<rect x="520.00" y="100.00" width="520.00" height="465.00" fill="#EDF3F0" stroke="#3F7A5E" stroke-width="1.5"/>
+<line x1="520.00" y1="148.00" x2="1040.00" y2="148.00" stroke="#3F7A5E" stroke-width="1.1" stroke-linecap="round"/>
+<text x="780.00" y="118.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="19" fill="#1E4A2E" text-anchor="middle" dominant-baseline="central" font-weight="bold">PortableForm : Form</text>
+<text x="780.00" y="138.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#3F7A5E" text-anchor="middle" dominant-baseline="central">&lt;&lt;launcher&gt;&gt;</text>
 <text x="529.00" y="156.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- backend : Process</text>
-<text x="529.00" y="179.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- h2 : Process</text>
-<text x="529.00" y="202.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- docs : Process</text>
-<text x="529.00" y="225.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- nginx : Process</text>
-<text x="529.00" y="248.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deepTutor : Process</text>
-<text x="529.00" y="271.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- ownBackend/ownH2/ownDocs/... : bool</text>
-<text x="529.00" y="294.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- baseDir : String</text>
-<line x1="520.00" y1="314.00" x2="980.00" y2="314.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
-<text x="529.00" y="322.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartAllAsync() : Task</text>
-<text x="529.00" y="345.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartAll() : void</text>
-<text x="529.00" y="368.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StopAll() : void</text>
-<text x="529.00" y="391.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartProcess(...) : Process</text>
-<text x="529.00" y="414.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ Up(url) : bool</text>
-<text x="529.00" y="437.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ OpenApp() : void</text>
+<text x="529.00" y="179.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- docs : Process</text>
+<text x="529.00" y="202.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- nginx : Process</text>
+<text x="529.00" y="225.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- deepTutor : Process</text>
+<text x="529.00" y="248.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- examAi : Process</text>
+<text x="529.00" y="271.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- h2 : Process（旧版兼容）</text>
+<text x="529.00" y="294.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- ownBackend/ownExamAi/ownDeepTutor/... : bool</text>
+<text x="529.00" y="317.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- examAiReady : bool</text>
+<text x="529.00" y="340.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- examAiWarning : String</text>
+<text x="529.00" y="363.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- baseDir : String</text>
+<line x1="520.00" y1="383.00" x2="1040.00" y2="383.00" stroke="#3F7A5E" stroke-width="0.9" stroke-linecap="round"/>
+<text x="529.00" y="391.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartAllAsync() : Task</text>
+<text x="529.00" y="414.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartAll() : void</text>
+<text x="529.00" y="437.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StopAll() : void</text>
+<text x="529.00" y="460.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ StartProcess(...) : Process</text>
+<text x="529.00" y="483.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ Up(url) : bool</text>
+<text x="529.00" y="506.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ ExamAIUp() : bool</text>
+<text x="529.00" y="529.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ OpenApp() : void</text>
 <rect x="1120.00" y="100.00" width="300.00" height="120.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
 <line x1="1120.00" y1="148.00" x2="1420.00" y2="148.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
 <text x="1270.00" y="118.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="16" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">System.Windows.Forms.Form</text>
@@ -57,21 +61,21 @@
 <polygon points="520.00,220.00 512.00,224.00 512.00,216.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
 <rect x="406.44" y="203.03" width="117.12" height="15.95" fill="white"/>
 <text x="465.00" y="211.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">new PortableForm</text>
-<line x1="980.00" y1="220.00" x2="1120.00" y2="220.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
-<rect x="1018.10" y="204.75" width="63.80" height="14.50" fill="white"/>
-<text x="1050.00" y="212.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="10" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">«realize»</text>
-<line x1="980.00" y1="330.00" x2="1120.00" y2="600.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
-<polygon points="1120.00,600.00 1112.77,594.74 1119.87,591.06" fill="#33475B" stroke="#33475B" stroke-width="1.3" stroke-linejoin="round"/>
-<rect x="1001.36" y="446.30" width="97.28" height="17.40" fill="white"/>
-<text x="1050.00" y="455.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">1..5 Process</text>
+<line x1="1040.00" y1="220.00" x2="1120.00" y2="220.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<rect x="1048.10" y="204.75" width="63.80" height="14.50" fill="white"/>
+<text x="1080.00" y="212.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="10" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">«realize»</text>
+<line x1="1040.00" y1="350.00" x2="1120.00" y2="600.00" stroke="#33475B" stroke-width="1.3" stroke-linecap="round"/>
+<polygon points="1120.00,600.00 1113.75,593.60 1121.37,591.16" fill="#33475B" stroke="#33475B" stroke-width="1.3" stroke-linejoin="round"/>
+<rect x="1031.36" y="456.30" width="97.28" height="17.40" fill="white"/>
+<text x="1080.00" y="465.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">1..6 Process</text>
 <line x1="750.00" y1="500.00" x2="750.00" y2="650.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
 <polygon points="750.00,650.00 746.00,642.00 754.00,642.00" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
 <rect x="739.18" y="558.02" width="21.64" height="15.95" fill="white"/>
 <text x="750.00" y="566.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">创建</text>
-<line x1="980.00" y1="500.00" x2="1120.00" y2="820.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
-<polygon points="1120.00,820.00 1113.13,814.27 1120.46,811.07" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
-<rect x="998.26" y="643.02" width="103.48" height="15.95" fill="white"/>
-<text x="1050.00" y="651.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">HttpWebRequest</text>
-<rect x="133.15" y="1070.58" width="773.70" height="18.85" fill="white"/>
-<text x="520.00" y="1080.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：源码中没有 ProcessSpec/HealthChecker 自定义类；进程由 System.Diagnostics.Process 管理，健康检查用 HttpWebRequest。</text>
+<line x1="1040.00" y1="500.00" x2="1120.00" y2="820.00" stroke="#6D7F93" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<polygon points="1120.00,820.00 1114.18,813.21 1121.94,811.27" fill="#6D7F93" stroke="#6D7F93" stroke-width="1.2" stroke-linejoin="round"/>
+<rect x="1028.26" y="643.02" width="103.48" height="15.95" fill="white"/>
+<text x="1080.00" y="651.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">HttpWebRequest</text>
+<rect x="-60.29" y="1070.58" width="1160.58" height="18.85" fill="white"/>
+<text x="520.00" y="1080.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：1.0.23 新增 examAi : Process / ownExamAi / examAiReady / examAiWarning；ExamAIUp() 校验 18083 返回的 exam-ai JSON，端口被占用时不误判、不杀外部进程；h2 字段仅用于旧版遗留进程清理。</text>
 </svg>

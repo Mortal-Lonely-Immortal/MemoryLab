@@ -76,13 +76,14 @@ def usecase():
         {
             "x": 950, "title": "复习与分析", "color": ORANGE,
             "items": ["复习卡片", "按书籍/章节筛选", "主动回忆",
-                      "查看统计", "方法周实验"],
+                      "查看统计", "方法周实验", "AI 出题（卷式选择题）",
+                      "新学热力与统计"],
         },
         {
             "x": 1340, "title": "导师与设置", "color": PURPLE,
             "items": ["AI 导师答疑", "划线提问", "导师生成卡片",
                       "导师回答改写", "导师图解", "配置模型",
-                      "使用 DeepTutor 工作台"],
+                      "使用 DeepTutor 工作台", "笔记与图解阅读"],
         },
     ]
 
@@ -116,7 +117,7 @@ def usecase():
     actor(cv, 1740, 560, "AI 模型 / DeepTutor", "<<external>>")
     cv.line(1705, 560, 1660, 560, "#6B4410", 1.2)
     ai_names = ["AI 导师答疑", "划线提问", "导师生成卡片", "配置模型",
-                "使用 DeepTutor 工作台"]
+                "使用 DeepTutor 工作台", "AI 出题（卷式选择题）", "笔记与图解阅读"]
     ai_ys = [positions[n][1] for n in ai_names]
     cv.line(1660, min(ai_ys), 1660, max(ai_ys), "#6B4410", 1.2)
     for name in ai_names:
@@ -125,7 +126,7 @@ def usecase():
 
     # 文档服务/启动器是内部组件，不画成用例参与者，避免底部线交叉
     cv.text(950, 1020,
-            "注：文档服务/启动器是系统内部组件，其调用见导入时序图；不作为独立用例参与者。",
+            "注：1.0.23 新增 AI 出题、新学热力与统计、笔记与图解阅读；文档服务/启动器/exam-ai 是内部组件，不作为独立用例参与者。",
             13, "#5D6D7E")
 
     cv.save(os.path.join(FIG, "usecase.svg"))
@@ -298,9 +299,10 @@ def sequence():
         {"name": "P5 前端", "kind": "object", "color": BLUE},
         {"name": "Flask 文档服务", "kind": "object", "color": ORANGE},
         {"name": "SQLite 文档库", "kind": "object", "color": GREY},
-        {"name": "LLM 服务", "kind": "object", "color": RED},
-        {"name": "Spring Boot", "kind": "object", "color": GREEN},
-        {"name": "H2 / MySQL", "kind": "object", "color": PURPLE},
+        {"name": "LLMService", "kind": "object", "color": RED},
+        {"name": "ImportController", "kind": "object", "color": GREEN},
+        {"name": "ImportService", "kind": "object", "color": GREEN},
+        {"name": "H2 业务库", "kind": "object", "color": PURPLE},
     ]
     msgs = [
         {"kind": "sync", "f": 0, "t": 1, "text": "1  上传 PDF/Word/PPT"},
@@ -310,25 +312,28 @@ def sequence():
         {"kind": "ret", "f": 2, "t": 1, "text": "4  返回 doc_id"},
         {"kind": "sync", "f": 0, "t": 1, "text": "5  EXTRACT 提取"},
         {"kind": "sync", "f": 1, "t": 2, "text": "6  POST /process"},
-        {"kind": "self", "f": 2, "text": "7  PyMuPDF/docx/pptx 提取"},
-        {"kind": "sync", "f": 2, "t": 3, "text": "7.1  写 document_blocks"},
-        {"kind": "ret", "f": 3, "t": 2, "text": "7.2  返回块数"},
-        {"kind": "ret", "f": 2, "t": 1, "text": "8  返回块数/章节"},
-        {"kind": "sync", "f": 0, "t": 1, "text": "9  SIMPLIFY 简化"},
-        {"kind": "sync", "f": 1, "t": 2, "text": "10  POST /simplify"},
-        {"kind": "sync", "f": 2, "t": 4, "text": "11  chat/completions"},
-        {"kind": "ret", "f": 4, "t": 2, "text": "12  简化文本"},
-        {"kind": "sync", "f": 2, "t": 3, "text": "12.1  更新 simplified_text"},
-        {"kind": "ret", "f": 3, "t": 2, "text": "12.2  更新完成"},
+        {"kind": "self", "f": 2, "text": "7  读取 uploads 文件"},
+        {"kind": "self", "f": 2, "text": "8  extract_pdf/docx/pptx 提取"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "8.1  写 document_blocks"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "8.2  返回块数"},
+        {"kind": "ret", "f": 2, "t": 1, "text": "9  返回块数/章节"},
+        {"kind": "sync", "f": 0, "t": 1, "text": "10  SIMPLIFY 简化"},
+        {"kind": "sync", "f": 1, "t": 2, "text": "11  POST /simplify"},
+        {"kind": "sync", "f": 2, "t": 4, "text": "12  simplify_batch(blocks)"},
+        {"kind": "ret", "f": 4, "t": 2, "text": "12.1  简化文本"},
+        {"kind": "sync", "f": 2, "t": 3, "text": "12.2  更新 simplified_text"},
+        {"kind": "ret", "f": 3, "t": 2, "text": "12.3  更新完成"},
         {"kind": "ret", "f": 2, "t": 1, "text": "13  返回进度与教程"},
         {"kind": "sync", "f": 0, "t": 1, "text": "14  MAKE CARDS 生成卡片"},
         {"kind": "self", "f": 2, "text": "15  导出结构化 DOCX"},
         {"kind": "sync", "f": 2, "t": 5, "text": "16  POST /api/v1/import/docx"},
-        {"kind": "sync", "f": 5, "t": 6, "text": "17  INSERT import_job / note / card"},
-        {"kind": "ret", "f": 6, "t": 5, "text": "17.1  写入成功"},
-        {"kind": "ret", "f": 5, "t": 2, "text": "18  导入结果"},
-        {"kind": "ret", "f": 2, "t": 1, "text": "19  返回卡片数量"},
-        {"kind": "ret", "f": 1, "t": 0, "text": "20  进入 REVIEW 队列"},
+        {"kind": "sync", "f": 5, "t": 6, "text": "17  importDocx(file)"},
+        {"kind": "sync", "f": 6, "t": 7, "text": "18  INSERT import_job / note / card"},
+        {"kind": "ret", "f": 7, "t": 6, "text": "18.1  写入成功"},
+        {"kind": "ret", "f": 6, "t": 5, "text": "19  ImportResult"},
+        {"kind": "ret", "f": 5, "t": 2, "text": "20  200 JSON"},
+        {"kind": "ret", "f": 2, "t": 1, "text": "21  返回卡片数量"},
+        {"kind": "ret", "f": 1, "t": 0, "text": "22  进入 REVIEW 队列"},
     ]
     render_seq(parts, msgs, os.path.join(FIG, "sequence.svg"), width=1800, step=60, self_step=82, font=18)
 

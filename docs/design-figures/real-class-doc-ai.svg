@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300">
 <rect width="100%" height="100%" fill="white"/>
-<text x="950.00" y="36.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="24" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">文档与导师服务类图（Python 真实类 + 模块边界）</text>
+<text x="950.00" y="36.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="24" fill="#1B2B3A" text-anchor="middle" dominant-baseline="central" font-weight="bold">Flask 文档服务类图（Python 真实类 + 模块边界）</text>
 <rect x="50.00" y="90.00" width="380.00" height="189.00" fill="#E8F1FB" stroke="#2E5E8C" stroke-width="1.5"/>
 <line x1="50.00" y1="138.00" x2="430.00" y2="138.00" stroke="#2E5E8C" stroke-width="1.1" stroke-linecap="round"/>
 <text x="240.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#123B5E" text-anchor="middle" dominant-baseline="central" font-weight="bold">documents_api</text>
@@ -51,9 +51,9 @@
 <text x="529.00" y="627.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ recognize(image)</text>
 <rect x="520.00" y="860.00" width="420.00" height="143.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
 <line x1="520.00" y1="908.00" x2="940.00" y2="908.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
-<text x="730.00" y="878.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">database</text>
+<text x="730.00" y="878.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">SQLite 文档库</text>
 <text x="730.00" y="898.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#8796A8" text-anchor="middle" dominant-baseline="central">&lt;&lt;module&gt;&gt;</text>
-<text x="529.00" y="916.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«module» sqlite3 + Config.DATABASE</text>
+<text x="529.00" y="916.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">«module» database · sqlite3 + Config.DATABASE</text>
 <line x1="520.00" y1="936.00" x2="940.00" y2="936.00" stroke="#8796A8" stroke-width="0.9" stroke-linecap="round"/>
 <text x="529.00" y="944.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">documents / document_blocks</text>
 <text x="529.00" y="967.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">chat_history / tutor_figures</text>

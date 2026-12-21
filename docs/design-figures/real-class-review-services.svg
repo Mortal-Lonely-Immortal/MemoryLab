@@ -43,7 +43,7 @@
 <text x="509.00" y="520.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ overview() : Overview</text>
 <text x="509.00" y="543.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ heatmap(int) : List</text>
 <text x="509.00" y="566.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ forecast(int) : List</text>
-<rect x="1050.00" y="90.00" width="400.00" height="189.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
+<rect x="1050.00" y="90.00" width="400.00" height="212.00" fill="#FDF1DC" stroke="#A9762A" stroke-width="1.5"/>
 <line x1="1050.00" y1="138.00" x2="1450.00" y2="138.00" stroke="#A9762A" stroke-width="1.1" stroke-linecap="round"/>
 <text x="1250.00" y="108.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#6B4410" text-anchor="middle" dominant-baseline="central" font-weight="bold">FsrsService</text>
 <text x="1250.00" y="128.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#A9762A" text-anchor="middle" dominant-baseline="central">&lt;&lt;service&gt;&gt;</text>
@@ -52,7 +52,8 @@
 <text x="1059.00" y="192.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">- objectMapper : ObjectMapper</text>
 <line x1="1050.00" y1="212.00" x2="1450.00" y2="212.00" stroke="#A9762A" stroke-width="0.9" stroke-linecap="round"/>
 <text x="1059.00" y="220.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ scheduler() : FsrsScheduler</text>
-<text x="1059.00" y="243.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ requireCard(Card) : Card</text>
+<text x="1059.00" y="243.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ apply(card, rating) : Outcome</text>
+<text x="1059.00" y="266.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#26384A" text-anchor="start" dominant-baseline="central">+ requireCard(Card) : Card</text>
 <rect x="1050.00" y="400.00" width="380.00" height="120.00" fill="#F5F7FA" stroke="#8796A8" stroke-width="1.5"/>
 <line x1="1050.00" y1="448.00" x2="1430.00" y2="448.00" stroke="#8796A8" stroke-width="1.1" stroke-linecap="round"/>
 <text x="1240.00" y="418.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="18" fill="#34495E" text-anchor="middle" dominant-baseline="central" font-weight="bold">SettingsService</text>
@@ -92,6 +93,6 @@
 <text x="995.00" y="406.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="11" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">SettingsService</text>
 <rect x="1360.44" y="321.30" width="179.12" height="17.40" fill="white"/>
 <text x="1450.00" y="330.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="12" fill="#6D7F93" text-anchor="middle" dominant-baseline="central">Mapper 字段见服务左侧；箭头从略避免交叉</text>
-<rect x="141.36" y="1370.58" width="717.28" height="18.85" fill="white"/>
-<text x="500.00" y="1380.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：截图中的 ReviewService 同时持有 CardMapper/ReviewLogMapper/DailyStatMapper；StatsService 只读聚合。</text>
+<rect x="189.72" y="1370.58" width="620.56" height="18.85" fill="white"/>
+<text x="500.00" y="1380.00" font-family="'Microsoft YaHei', 'PingFang SC', sans-serif" font-size="13" fill="#5D6D7E" text-anchor="middle" dominant-baseline="central">说明：ReviewService 通过 Mapper 读写 SQLite 业务库中的 Card/ReviewLog；StatsService 只读聚合。</text>
 </svg>

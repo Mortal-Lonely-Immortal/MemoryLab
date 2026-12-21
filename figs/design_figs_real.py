@@ -74,7 +74,7 @@ def realize(cv, x1, y1, x2, y2):
 
 def entity_diagram():
     cv = Svg(1900, 1400)
-    cv.text(950, 40, "实体类图（严格按 Java Entity 字段，仅 ID 关联）", 25, INK, True)
+    cv.text(950, 40, "实体类图（SQLite 业务库，严格按 Java Entity 字段，仅 ID 关联）", 25, INK, True)
     user = cbox(cv, 60, 100, 340, "SysUser", [
         "- id : Long", "- username : String", "- timezone : String",
         "- dailyNewLimit : Integer", "- dailyReviewLimit : Integer",
@@ -153,7 +153,7 @@ def card_service_diagram():
     dep(cv, 900, 620, 980, 900, "解析 DOCX")
     dep(cv, 1360, 200, 1450, 200, "cardMapper")
     realize(cv, 1640, 480, 1640, 430)
-    cv.label(500, 1450, "说明：Controller/Service 的字段均为 final 注入；Mapper 是 MyBatis-Plus 接口，不是实体对象。", 13, "#5D6D7E")
+    cv.label(500, 1450, "说明：Controller/Service 的字段均为 final 注入；Mapper 是 MyBatis-Plus 接口，访问 SQLite 业务库，不是实体对象。", 13, "#5D6D7E")
     cv.save(os.path.join(OUT, "real-class-card-services.svg"))
 
 
@@ -178,7 +178,7 @@ def review_service_diagram():
     fs = cbox(cv, 1050, 90, 400, "FsrsService", [
         "- userMapper : SysUserMapper", "- paramMapper : FsrsParamMapper",
         "- objectMapper : ObjectMapper",
-    ], ["+ scheduler() : FsrsScheduler", "+ requireCard(Card) : Card"], ORANGE, "<<service>>", 18, 13)
+    ], ["+ scheduler() : FsrsScheduler", "+ apply(card, rating) : Outcome", "+ requireCard(Card) : Card"], ORANGE, "<<service>>", 18, 13)
     st = cbox(cv, 1050, 400, 380, "SettingsService", [
         "- userMapper : SysUserMapper",
     ], ["+ user() : SysUser"], GREY, "<<service>>", 18, 13)
@@ -193,13 +193,13 @@ def review_service_diagram():
     dep(cv, 940, 300, 1050, 220, "FsrsService")
     dep(cv, 940, 350, 1050, 480, "SettingsService")
     cv.label(1450, 330, "Mapper 字段见服务左侧；箭头从略避免交叉", 12, "#6D7F93")
-    cv.label(500, 1380, "说明：截图中的 ReviewService 同时持有 CardMapper/ReviewLogMapper/DailyStatMapper；StatsService 只读聚合。", 13, "#5D6D7E")
+    cv.label(500, 1380, "说明：ReviewService 通过 Mapper 读写 SQLite 业务库中的 Card/ReviewLog；StatsService 只读聚合。", 13, "#5D6D7E")
     cv.save(os.path.join(OUT, "real-class-review-services.svg"))
 
 
 def doc_ai_diagram():
     cv = Svg(1900, 1300)
-    cv.text(950, 36, "文档与导师服务类图（Python 真实类 + 模块边界）", 24, INK, True)
+    cv.text(950, 36, "Flask 文档服务类图（Python 真实类 + 模块边界）", 24, INK, True)
     api = cbox(cv, 50, 90, 380, "documents_api", [
         "«module» docs-service/deeptutor/routes",
     ], ["upload()", "process(id)", "simplify(id)", "tutorial(id)"], BLUE, "<<module>>", 18, 13)
@@ -217,8 +217,8 @@ def doc_ai_diagram():
     ocr = cbox(cv, 520, 520, 360, "RapidOCR", [
         "- engine : paddleocr",
     ], ["+ available()", "+ recognize(image)"], PURPLE, "<<component>>", 18, 13)
-    db = cbox(cv, 520, 860, 420, "database", [
-        "«module» sqlite3 + Config.DATABASE",
+    db = cbox(cv, 520, 860, 420, "SQLite 文档库", [
+        "«module» database · sqlite3 + Config.DATABASE",
     ], ["documents / document_blocks", "chat_history / tutor_figures"], GREY, "<<module>>", 18, 13)
     dep(cv, 430, 200, 520, 200, "创建")
     dep(cv, 430, 300, 520, 900, "写 documents")
@@ -236,13 +236,14 @@ def runtime_diagram():
     pg = cbox(cv, 70, 100, 340, "Program", [
         "«static class»",
     ], ["+ Main() : void"], BLUE, "<<entry>>", 19, 14)
-    pf = cbox(cv, 520, 100, 460, "PortableForm : Form", [
-        "- backend : Process", "- h2 : Process", "- docs : Process",
-        "- nginx : Process", "- deepTutor : Process",
-        "- ownBackend/ownH2/ownDocs/... : bool",
-        "- baseDir : String",
+    pf = cbox(cv, 520, 100, 520, "PortableForm : Form", [
+        "- backend : Process", "- docs : Process", "- nginx : Process",
+        "- deepTutor : Process", "- examAi : Process", "- h2 : Process（旧版兼容）",
+        "- ownBackend/ownExamAi/ownDeepTutor/... : bool",
+        "- examAiReady : bool", "- examAiWarning : String", "- baseDir : String",
     ], ["+ StartAllAsync() : Task", "+ StartAll() : void", "+ StopAll() : void",
-        "+ StartProcess(...) : Process", "+ Up(url) : bool", "+ OpenApp() : void"], GREEN, "<<launcher>>", 19, 13)
+        "+ StartProcess(...) : Process", "+ Up(url) : bool", "+ ExamAIUp() : bool",
+        "+ OpenApp() : void"], GREEN, "<<launcher>>", 19, 13)
     win = cbox(cv, 1120, 100, 300, "System.Windows.Forms.Form", [
         "«external base class»",
     ], [], GREY, "<<framework>>", 16, 12)
@@ -256,12 +257,51 @@ def runtime_diagram():
         "«external» 健康检查 GET",
     ], [], GREY, "<<framework>>", 16, 12)
     dep(cv, 410, 220, 520, 220, "new PortableForm")
-    realize(cv, 980, 220, 1120, 220)
-    assoc(cv, 980, 330, 1120, 600, "1..5 Process")
+    realize(cv, 1040, 220, 1120, 220)
+    assoc(cv, 1040, 350, 1120, 600, "1..6 Process")
     dep(cv, 750, 500, 750, 650, "创建")
-    dep(cv, 980, 500, 1120, 820, "HttpWebRequest")
-    cv.label(520, 1080, "说明：源码中没有 ProcessSpec/HealthChecker 自定义类；进程由 System.Diagnostics.Process 管理，健康检查用 HttpWebRequest。", 13, "#5D6D7E")
+    dep(cv, 1040, 500, 1120, 820, "HttpWebRequest")
+    cv.label(520, 1080, "说明：1.0.23 新增 examAi : Process / ownExamAi / examAiReady / examAiWarning；ExamAIUp() 校验 18083 返回的 exam-ai JSON，端口被占用时不误判、不杀外部进程；h2 字段仅用于旧版遗留进程清理。", 13, "#5D6D7E")
     cv.save(os.path.join(OUT, "real-class-runtime.svg"))
+
+
+def exam_ai_diagram():
+    cv = Svg(1800, 1080)
+    cv.text(900, 36, "exam-ai 出题服务类图（Python 真实模块/函数与外部依赖）", 23, INK, True)
+    p5 = cbox(cv, 70, 110, 340, "P5 REVIEW 前端", [
+        "«browser module»", "- examAiState / result", "- source_type / topic / count",
+    ], ["+ openExamAI()", "+ examAiCall(path, body)", "+ runExamAI()", "+ examAiGoReview()"], BLUE, "<<module>>", 18, 13)
+    svc = cbox(cv, 560, 90, 560, "exam-ai : server.py", [
+        "«Python stdlib HTTP» 127.0.0.1:18083", "- MEMORY_API : http://127.0.0.1:18082/api/v1",
+        "- KB_API : http://127.0.0.1:8001/api", "- DATA_DIR : data/exam-ai",
+        "- ROOT_DECK_NAME : AI 出题（卷式选择题）",
+    ], ["+ _resolve_data_root()", "+ http_json() / call_llm()", "+ build_document() / build_prompt()",
+        "+ pick_sections() / parse_json()", "+ normalize_payload()", "+ save_cards()", "+ generate(req)"], GREEN, "<<module>>", 19, 13)
+    spring = cbox(cv, 1240, 90, 400, "Spring Boot :18081", [
+        "«external» Memory API", "/api/v1/decks、/api/v1/cards",
+    ], ["+ POST /decks", "+ POST /cards（MCQ）"], ORANGE, "<<external>>", 17, 13)
+    kb = cbox(cv, 1240, 330, 400, "DeepTutor :8001", [
+        "«external» 知识库 API",
+    ], ["+ GET /knowledge-bases", "+ GET /files / raw text"], GREY, "<<external>>", 17, 13)
+    llm = cbox(cv, 1240, 570, 400, "LLM API", [
+        "«external» OpenAI 兼容", "Key/Base/Model 来自 tutor.db",
+    ], ["+ POST /chat/completions"], PURPLE, "<<external>>", 17, 13)
+    db = cbox(cv, 70, 540, 360, "SQLite tutor.db", [
+        "«external» data/docs/tutor.db", "app_settings：llm_api_key / llm_api_base / llm_model",
+    ], [], PURPLE, "<<database>>", 17, 12)
+    gen = cbox(cv, 560, 600, 480, "data/exam-ai/", [
+        "«file system»", "exam-ai.log", "generations/failed-*.json、生成记录",
+    ], [], GREY, "<<filesystem>>", 17, 12)
+
+    dep(cv, 410, 210, 560, 210, "GET /api/sources、POST /api/generate")
+    dep(cv, 1120, 200, 1240, 200, "写卡")
+    dep(cv, 1120, 300, 1240, 380, "取知识库原文")
+    dep(cv, 1120, 390, 1240, 610, "生成题目")
+    dep(cv, 560, 380, 430, 560, "读模型配置")
+    dep(cv, 900, 520, 900, 600, "写日志 / 失败记录")
+    cv.label(500, 870, "说明：server.py 只依赖 Python 标准库；题目生成后经 /api/v1/decks 与 /api/v1/cards 写入业务库（经 Nginx 18082 转发）；", 13, "#5D6D7E")
+    cv.label(500, 898, "生成记录留在 data/exam-ai；每张题卡 cardType=MCQ，默认存入「AI 出题（卷式选择题）」卡组。", 13, "#5D6D7E")
+    cv.save(os.path.join(OUT, "real-class-exam-ai.svg"))
 
 
 def main():
@@ -270,6 +310,7 @@ def main():
     review_service_diagram()
     doc_ai_diagram()
     runtime_diagram()
+    exam_ai_diagram()
     print("real class figures written")
 
 
