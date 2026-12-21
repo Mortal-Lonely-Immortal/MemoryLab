@@ -11,7 +11,7 @@
 
 ## 最新发布（1.0.23）
 
-到 GitHub 的 **Releases** 页面下载（若 Releases 尚未上传附件，构建产物与校验值在 `desktop/dist/`）：
+已发布到 GitHub Releases：[v1.0.23](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.23)。下载：
 
 ```text
 MemoryLab-1.0.23-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（860.4 MB，安装后约 1.96 GB）
@@ -24,7 +24,7 @@ DA309E1659A5FF87735251699F8118B9582FC52C87A63B8AB6FED0A479E6ABAA  MemoryLab-1.0.
 E17A28B7802AEB1BB563958EDC34D8EECE160CF06240382CE735C9EA7CB442F7  MemoryLab-1.0.23-win64.msi
 ```
 
-- 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md)。
+- 1.0.23 的重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；Persona 第三方素材移除并替换为原创视觉；详细说明见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md) 与 [Release v1.0.23](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.23)。
 - SHA256 用于校验下载完整性，**不是代码签名**；安装包暂未签名，SmartScreen 可能提示未知发布者。
 - **1.0.23 已移除全部 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均已移除，替换为原创靶心/纸框/ML 徽章/星纹/波浪（见 `p5/assets/CREDITS.md`）；保留黑红纸片与蓝白波浪的**风格语言**。P5/P3 仅作黑/白主题的风格代号；Persona 5 / Persona 3 为 ATLUS / SEGA 商标，本项目独立、无关联、未获背书。
   ![原创回忆卡组件（1.0.23）](docs/screenshots/memory-card-original-1.0.23.png)

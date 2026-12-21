@@ -84,7 +84,7 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:
 
 结果：
 
-- 安装退出码 0；安装后 55,024 个文件 / 1,963.8 MB；目录包含 `deep-tutor\`（venv/node/python/certs/启动脚本）、`exam-ai\`、中文手册与说明。
+- 安装退出码 0；安装后约 5.5 万个文件 / 1.96 GB；目录包含 `deep-tutor\`（venv/node/python/certs/启动脚本）、`exam-ai\`、中文手册与说明。
 - 启动器 `--no-ui` 启动：exam-ai 在数秒内健康；DeepTutor 首次启动约 90–120 秒（日志先出现 `DeepTutor not ready; tab will retry`，随后 8001/3782 就绪，DeepTutor 页面返回 200）；网页 18082 返回 200。
 - 最终端口：18081/18082/15002/18083/8001/3782 均监听；`exam-ai` 健康载荷正常。
 - `--shutdown` 退出码 0，约 10 秒后所有服务停止、全部端口释放。
@@ -101,7 +101,7 @@ msiexec.exe /i "desktop\dist\MemoryLab-1.0.23-win64.msi" /qn /norestart /l*v "D:
 - 启动后 HTTP 检查：`/assets/card/logo.png`、`/assets/p5/star-field.svg?v=20261221a`、`/assets/waves/wave-1.svg?v=20261221a`、`/assets/fonts/ArchivoBlack-Regular.woff2` 均 200；旧 `/assets/p5r/logo.png`、`/assets/fonts/KoreanKRSM-P5R.woff2` 返回 404。
 - 设置页回忆卡渲染正常：`KEEP YOUR MEMORY / YOUR MEMORY IS YOURS`、`ML Card`（Archivo Black）、新 ML 菱形星徽 logo；无 404 资源、无 JS 错误。截图见 `docs/screenshots/memory-card-original-1.0.23.png`。
 - 启动器自动启动 exam-ai 正常；`--shutdown` 退出 0；卸载清理成功。
-- 完整版重新构建包含同样的素材移除与更新后的 `NOTICE` / 许可页；复测见 4.2（重建后）。
+- 完整版重新构建包含同样的素材移除与更新后的 `NOTICE` / 许可页。最终完整版（860.4 MB，SHA256 `E17A28B7...`）复测：安装退出 0；`app/assets/p5r`、KoreanKRSM 不存在；`NOTICE` 已更新；启动后约 80 秒内 exam-ai 200、网页 200、DeepTutor 3782 200；新 `/assets/card/logo.png` 200、旧 `/assets/p5r/logo.png` 404；`--shutdown` 后 18081/18082/15002/18083/8001/3782 全部释放；卸载退出 0，安装目录与测试数据已清理（无 ARP 残留）。
 
 ## 5. 便携环境验证（同一启动器/exam-ai）
 
