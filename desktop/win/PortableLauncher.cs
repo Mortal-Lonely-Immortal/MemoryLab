@@ -351,7 +351,7 @@ namespace MemoryLabPortable
             bool needDeepTutor = !Up(DeepTutorHealth) && File.Exists(deepTutorExe);
             string examAiDir = Path.Combine(baseDir, "exam-ai");
             string examAiExe = Path.Combine(examAiDir, "ExamAI.exe");
-            bool examAiUp = Up(ExamAIHealth);
+            bool examAiUp = ExamAIUp();
             bool examAiPortBusy = !examAiUp && PortOpen(18083);
             bool needExamAi = !examAiUp && !examAiPortBusy && File.Exists(examAiExe);
             if (examAiUp) examAiReady = true;
@@ -451,7 +451,8 @@ namespace MemoryLabPortable
                 examAiWarning = "AI 出题服务启动失败或未响应（18083）。请查看 data\\exam-ai\\exam-ai.log；其他功能仍可正常使用。";
                 Log(examAiWarning);
             }
-            examAiReady = Up(ExamAIHealth);
+            examAiReady = ExamAIUp();
+            if (examAiReady) examAiWarning = null;
         }
 
 
@@ -786,6 +787,26 @@ namespace MemoryLabPortable
                 Thread.Sleep(300);
             }
             return false;
+        }
+
+        private static bool ExamAIUp()
+        {
+            try
+            {
+                HttpWebRequest req = (HttpWebRequest)WebRequest.Create(ExamAIHealth);
+                req.Timeout = 1800;
+                req.ReadWriteTimeout = 1800;
+                req.Method = "GET";
+                using (HttpWebResponse res = (HttpWebResponse)req.GetResponse())
+                using (StreamReader sr = new StreamReader(res.GetResponseStream()))
+                {
+                    if ((int)res.StatusCode < 200 || (int)res.StatusCode >= 300) return false;
+                    string body = sr.ReadToEnd();
+                    // Require the exam-ai health payload, not just any HTTP response on 18083.
+                    return body.Contains("\"service\"") && body.Contains("exam-ai") && body.Contains("\"ok\"");
+                }
+            }
+            catch { return false; }
         }
 
         private static bool Up(string url)

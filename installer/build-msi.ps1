@@ -21,6 +21,7 @@ param(
     [string]$PortableDir = (Join-Path $PSScriptRoot '..\desktop\dist\MemoryLab-1.0.15-win64'),
     [string]$WixTools = '',
     [string]$OutputMsi = '',
+    [string]$BuildDir = '',
     [switch]$IncludeDeepTutor,
     [switch]$KeepStaging
 )
@@ -28,7 +29,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $PortableDir = (Resolve-Path $PortableDir).Path
-$build = Join-Path $PSScriptRoot 'build'
+$build = if ($BuildDir) { [System.IO.Path]::GetFullPath($BuildDir) } else { Join-Path $PSScriptRoot 'build' }
 $payload = Join-Path $build 'payload'
 $deepPayload = Join-Path $build 'payload-deeptutor'
 $stagingLog = Join-Path $build 'staging.log'
