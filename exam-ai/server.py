@@ -84,9 +84,35 @@ try:
 except Exception:
     PORT = 18083
 
-ROOT_DECK_NAME = "AI 出题（卷式选择题）"
-ROOT_DECK_DESC = ("AI 从资料/知识库提炼考点，按考试卷的选择题形式生成："
-                  "题干（ ）+ A/B/C/D 四选项 + 答案 + 解析；复习时选本书 + 章节 + 选择题模式。")
+LEGACY_AI_ROOT_NAME = "AI 出题（卷式选择题）"
+SUBJECT_ROOT_DESC = ("AI 出题按课程自动归档的书籍：按来源资料/知识库识别课程（如 操作系统、计算机网络、深度学习）；"
+                     "可按本书筛选复习，或在 REVIEW 的“不复习的书籍”里跳过本课程。")
+SUBJECT_FALLBACK = "综合"
+# 课程名 -> 可识别关键词（按优先级；先匹配更具体的课程）。
+COURSE_ALIASES = [
+    ("操作系统", ["操作系统"]),
+    ("计算机网络", ["计算机网络", "计网"]),
+    ("计算机组成原理", ["计算机组成原理", "计算机组成", "计组"]),
+    ("数据结构", ["数据结构"]),
+    ("数据库", ["数据库"]),
+    ("软件工程", ["软件工程"]),
+    ("编译原理", ["编译原理"]),
+    ("离散数学", ["离散数学"]),
+    ("高等数学", ["高等数学", "高数"]),
+    ("线性代数", ["线性代数"]),
+    ("概率论与数理统计", ["概率论与数理统计", "概率论", "概率统计"]),
+    ("机器学习", ["机器学习"]),
+    ("深度学习", ["深度学习"]),
+    ("人工智能", ["人工智能"]),
+    ("数据分析与可视化", ["数据分析与可视化", "数据分析"]),
+    ("计算机图形学", ["计算机图形学"]),
+    ("网络安全", ["网络安全"]),
+    ("计算机系统结构", ["计算机系统结构", "计算机体系结构"]),
+    ("数字逻辑", ["数字逻辑", "数字电路"]),
+    ("微机原理", ["微机原理"]),
+    ("算法设计与分析", ["算法设计与分析", "算法设计"]),
+]
+GENERIC_SUBJECTS = {"资料", "文档", "知识库", "文件", "讲义", "精讲", "教材", "课件", "试卷", "题目", "综合", "AI 出题"}
 BUDGET = 11000          # 送入模型的资料字数上限
 MAX_TOPIC_CHARS = 40
 GEN_LOCK = threading.Lock()
@@ -788,8 +814,90 @@ def ensure_deck(parent_id, name, description):
     return mem("POST", "/decks", {"name": name, "description": description, "parentId": parent_id})
 
 
+def _norm_subject_text(text):
+    return re.sub(r"\s+", "", str(text or "")).lower()
+
+
+def match_course(text):
+    """Return canonical course name contained in text, or ''."""
+    t = _norm_subject_text(text)
+    if not t:
+        return ""
+    for subject, aliases in COURSE_ALIASES:
+        if _norm_subject_text(subject) in t:
+            return subject
+        for alias in aliases:
+            if _norm_subject_text(alias) in t:
+                return subject
+    return ""
+
+
+def _clean_subject_name(raw):
+    """Best-effort book name for unknown sources: strip path/ext/chapter/suffixes."""
+    t = str(raw or "").strip()
+    t = re.sub(r"\.(pdf|docx?|pptx?|txt|md)$", "", t, flags=re.I)
+    t = t.replace("\\", "/").split("/")[-1].strip()
+    t = re.sub(r"^(知识库|资料|文件)\s*[「『\"]?", "", t).strip()
+    t = t.strip(" 「」『』\"'")
+    t = re.sub(r"(第\s*\d+\s*章.*)$", "", t).strip(" -_·|:：")
+    if not t:
+        return ""
+    parts = re.split(r"[-–—_·|（(]", t)
+    if parts:
+        t = parts[0].strip()
+    t = re.sub(r"(精讲|讲义|复习|重构|题库|资料|笔记|教材|课件|完整版|考试版|必背|速记|基础|强化|冲刺)+$", "", t)
+    t = t.strip(" -_·:：")
+    return t[:24].strip()
+
+
+def subject_for_source(source):
+    """Identify the course book (e.g. 操作系统 / 计算机网络) for a generation source."""
+    source = source or {}
+    for cand in (source.get("source_name"), source.get("file"), source.get("label")):
+        s = match_course(cand)
+        if s:
+            return s
+    for cand in (source.get("source_name"), source.get("file")):
+        s = _clean_subject_name(cand)
+        if s and s not in GENERIC_SUBJECTS:
+            return s
+    return SUBJECT_FALLBACK
+
+
+def subject_from_description(desc):
+    """Recover a course book for legacy AI children from their saved description.
+
+    Match the explicit 课程/来源 first, never the topic/考点 text: a 深度学习
+    chapter about 张量、线性代数 must stay under 深度学习, not 线性代数.
+    """
+    desc = str(desc or "")
+    m_course = re.search(r"课程：([^｜|]+)", desc)
+    if m_course:
+        s = match_course(m_course.group(1)) or _clean_subject_name(m_course.group(1))
+        if s and s not in GENERIC_SUBJECTS:
+            return s
+    m = re.search(r"来源：([^｜|]+)", desc)
+    raw = m.group(1) if m else desc
+    s = match_course(raw)
+    if s:
+        return s
+    m2 = re.search(r"「([^」]+)」", raw)
+    if m2:
+        s = match_course(m2.group(1)) or _clean_subject_name(m2.group(1))
+        if s and s not in GENERIC_SUBJECTS:
+            return s
+    s = _clean_subject_name(raw)
+    if s and s not in GENERIC_SUBJECTS:
+        return s
+    s = match_course(desc)
+    if s:
+        return s
+    return SUBJECT_FALLBACK
+
+
 def save_cards(source, topic, kps, qs, count):
-    root = ensure_deck(0, ROOT_DECK_NAME, ROOT_DECK_DESC)
+    subject = subject_for_source(source)
+    root = ensure_deck(0, subject, SUBJECT_ROOT_DESC)
     now = time.localtime()
     stamp = time.strftime("%m-%d %H:%M", now)
     scope = (source.get("scope") or "").strip()
@@ -798,11 +906,11 @@ def save_cards(source, topic, kps, qs, count):
     if scope_short:
         theme = (theme + " " + scope_short).strip() if theme else scope_short
     theme = theme or "综合"
-    child_name = ("%s · %s · %d题" % (stamp, theme[:46], len(qs)))[:80]
+    child_name = ("AI 出题 · %s · %s · %d题" % (stamp, theme[:40], len(qs)))[:80]
     kp_text = "；".join(k["point"] for k in kps[:6])
     scope_desc = ("｜范围：" + scope) if scope else ""
-    desc = ("AI 出题｜来源：%s%s｜主题：%s｜%d 题｜考点：%s｜生成：%s" % (
-        source["label"], scope_desc, theme, len(qs), kp_text, time.strftime("%Y-%m-%d %H:%M")))
+    desc = ("AI 出题｜课程：%s｜来源：%s%s｜主题：%s｜%d 题｜考点：%s｜生成：%s" % (
+        subject, source["label"], scope_desc, theme, len(qs), kp_text, time.strftime("%Y-%m-%d %H:%M")))
     child = ensure_deck(root["id"], child_name, desc[:900])
     card_ids = []
     for q in qs:
@@ -816,6 +924,77 @@ def save_cards(source, topic, kps, qs, count):
         if isinstance(r, dict) and r.get("id"):
             card_ids.append(r["id"])
     return root, child, card_ids
+
+
+# ---------------------------------------------------------------- 旧数据迁移 / 课程书籍
+_MIGRATION_LOCK = threading.Lock()
+_MIGRATION_DONE = False
+
+
+def migrate_legacy_ai_decks():
+    """Move legacy 'AI 出题（卷式选择题）' children under per-course books.
+
+    Version 1.0.23 and older stored every AI quiz chapter under one root book.
+    This one-time migration reparents each chapter to its subject book
+    (操作系统 / 计算机网络 / 深度学习 / ...), adds the 'AI 出题 · ' prefix and
+    removes the empty legacy root. It is idempotent and safe to retry.
+    """
+    decks = mem("GET", "/decks") or []
+    legacy = next((d for d in decks
+                   if (d.get("name") or "").strip() == LEGACY_AI_ROOT_NAME
+                   and int(d.get("parentId") or 0) == 0), None)
+    if not legacy:
+        return {"moved": 0, "removed": False}
+    children = [d for d in decks if int(d.get("parentId") or 0) == int(legacy["id"])]
+    moved = 0
+    for d in children:
+        desc = d.get("description") or ""
+        subject = subject_from_description(desc)
+        root = ensure_deck(0, subject, SUBJECT_ROOT_DESC)
+        name = (d.get("name") or "").strip()
+        if not name.startswith("AI 出题"):
+            name = ("AI 出题 · " + name)[:80]
+        mem("PUT", "/decks/%d" % int(d["id"]), {
+            "name": name,
+            "description": desc[:900],
+            "parentId": int(root["id"]),
+        })
+        moved += 1
+    removed = False
+    try:
+        decks2 = mem("GET", "/decks") or []
+        left = [d for d in decks2 if int(d.get("parentId") or 0) == int(legacy["id"])]
+        if not left:
+            mem("DELETE", "/decks/%d" % int(legacy["id"]))
+            removed = True
+    except Exception as e:
+        log("legacy AI root cleanup skipped: %r" % (e,))
+    return {"moved": moved, "removed": removed, "legacy": legacy.get("id")}
+
+
+def ensure_migrated():
+    """Run the legacy migration at most once after the backend is reachable."""
+    global _MIGRATION_DONE
+    if _MIGRATION_DONE:
+        return
+    with _MIGRATION_LOCK:
+        if _MIGRATION_DONE:
+            return
+        try:
+            res = migrate_legacy_ai_decks()
+            if res.get("moved") or res.get("removed"):
+                log("legacy AI decks migrated: moved=%s removed=%s" % (res.get("moved"), res.get("removed")))
+            _MIGRATION_DONE = True
+        except Exception as e:
+            log("legacy AI migration pending: %r" % (e,))
+
+
+def _migration_worker():
+    for _ in range(60):
+        ensure_migrated()
+        if _MIGRATION_DONE:
+            return
+        time.sleep(3)
 
 
 # ---------------------------------------------------------------- 主流程
@@ -893,9 +1072,11 @@ def generate(req):
             "requested": count,
         }
         if save:
+            ensure_migrated()
             root, child, card_ids = save_cards(source, topic, kps, qs, count)
             result["book"] = {"id": root["id"], "name": root["name"]}
             result["deck"] = {"id": child["id"], "name": child["name"]}
+            result["course"] = root["name"]
             result["saved"] = len(card_ids)
             result["card_ids"] = card_ids
         else:
@@ -947,6 +1128,7 @@ class Handler(BaseHTTPRequestHandler):
                                  "model": model, "llm_configured": bool(key and base),
                                  "docs_db": DOCS_DB.exists(), "memory_api": MEMORY_API})
             elif u.path == "/api/sources":
+                ensure_migrated()
                 docs = list_docs()
                 kbs = list_kbs()
                 self._send(200, {"ok": True, "docs": docs, "kbs": kbs,
@@ -1000,6 +1182,7 @@ def main():
     except Exception:
         pass
     log("exam-ai starting on %s:%d (pid=%d)" % (HOST, PORT, os.getpid()))
+    threading.Thread(target=_migration_worker, daemon=True).start()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     srv.daemon_threads = True
     try:

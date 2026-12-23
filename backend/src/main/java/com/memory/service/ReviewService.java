@@ -48,7 +48,7 @@ public class ReviewService {
     private final FsrsService fsrsService;
     private final SettingsService settingsService;
 
-    public List<Views.QueueItem> queue(int limit, String mode, Long deckId,
+    public List<Views.QueueItem> queue(int limit, String mode, Long deckId, Long excludeBookId,
                                        LocalDateTime createdAfter, LocalDateTime createdBefore,
                                        boolean createdOnly) {
         SysUser user = settingsService.user();
@@ -58,9 +58,14 @@ public class ReviewService {
         if (deckIds != null && deckIds.isEmpty()) {
             return List.of();
         }
+        // "Skip this course": exclude a whole book (root + chapters) from the queue.
+        List<Long> excludeIds = resolveDeckIds(excludeBookId);
+        if (excludeIds != null && excludeIds.isEmpty()) {
+            excludeIds = null;
+        }
 
         if (createdOnly) {
-            return toItems(createdCards(deckIds, createdAfter, createdBefore, want));
+            return toItems(createdCards(deckIds, excludeIds, createdAfter, createdBefore, want));
         }
 
         LambdaQueryWrapper<Card> dueQuery = new LambdaQueryWrapper<Card>()
@@ -70,6 +75,9 @@ public class ReviewService {
                 .le(Card::getDueDate, now);
         if (deckIds != null) {
             dueQuery.in(Card::getDeckId, deckIds);
+        }
+        if (excludeIds != null) {
+            dueQuery.notIn(Card::getDeckId, excludeIds);
         }
         if (createdAfter != null) {
             dueQuery.ge(Card::getCreatedAt, createdAfter);
@@ -86,7 +94,7 @@ public class ReviewService {
 
         List<Card> fresh = "due".equalsIgnoreCase(mode)
                 ? List.of()
-                : newCards(user, want, deckIds, createdAfter, createdBefore);
+                : newCards(user, want, deckIds, excludeIds, createdAfter, createdBefore);
 
         Map<Long, Deque<Card>> byDeck = new LinkedHashMap<>();
         for (Card c : due) {
@@ -169,8 +177,8 @@ public class ReviewService {
         return new Views.ReviewChoices(cardId, options, options.indexOf(correct));
     }
 
-    private List<Card> createdCards(List<Long> deckIds, LocalDateTime after,
-                                    LocalDateTime before, int want) {
+    private List<Card> createdCards(List<Long> deckIds, List<Long> excludeIds,
+                                    LocalDateTime after, LocalDateTime before, int want) {
         if (deckIds != null && deckIds.isEmpty()) {
             return List.of();
         }
@@ -184,6 +192,9 @@ public class ReviewService {
         }
         if (deckIds != null) {
             q.in(Card::getDeckId, deckIds);
+        }
+        if (excludeIds != null) {
+            q.notIn(Card::getDeckId, excludeIds);
         }
         q.orderByDesc(Card::getCreatedAt).last("limit " + want);
         return cardMapper.selectList(q);
@@ -249,7 +260,7 @@ public class ReviewService {
         return out;
     }
 
-    private List<Card> newCards(SysUser user, int want, List<Long> deckIds,
+    private List<Card> newCards(SysUser user, int want, List<Long> deckIds, List<Long> excludeIds,
                                 LocalDateTime createdAfter, LocalDateTime createdBefore) {
         LocalDateTime todayStart = LocalDate.now().atStartOfDay();
         long learnedToday = reviewLogMapper.selectCount(new LambdaQueryWrapper<ReviewLog>()
@@ -274,12 +285,15 @@ public class ReviewService {
             if (deckIds != null && !deckIds.contains(d.getId())) {
                 continue;
             }
+            if (excludeIds != null && excludeIds.contains(d.getId())) {
+                continue;
+            }
             byDeck.put(d.getId(), new ArrayDeque<>());
         }
 
         // One window-function query replaces the old one-query-per-deck loop.
         List<Card> cards = cardMapper.selectNewCardsByDeck(
-                createdAfter, createdBefore, deckIds, n);
+                createdAfter, createdBefore, deckIds, excludeIds, n);
         for (Card c : cards) {
             Deque<Card> dq = byDeck.get(c.getDeckId());
             if (dq != null) {

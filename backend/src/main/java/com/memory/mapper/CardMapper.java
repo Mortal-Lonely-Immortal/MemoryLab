@@ -26,6 +26,9 @@ public interface CardMapper extends BaseMapper<Card> {
             "  <if test='deckIds != null'> AND c.deck_id IN",
             "    <foreach collection='deckIds' item='deckId' open='(' separator=',' close=')'>#{deckId}</foreach>",
             "  </if>",
+            "  <if test='excludeDeckIds != null'> AND c.deck_id NOT IN",
+            "    <foreach collection='excludeDeckIds' item='excludeDeckId' open='(' separator=',' close=')'>#{excludeDeckId}</foreach>",
+            "  </if>",
             ") t WHERE t.rn &lt;= #{perDeck}",
             "ORDER BY t.deck_id, t.id",
             "</script>"
@@ -33,5 +36,6 @@ public interface CardMapper extends BaseMapper<Card> {
     List<Card> selectNewCardsByDeck(@Param("createdAfter") LocalDateTime createdAfter,
                                     @Param("createdBefore") LocalDateTime createdBefore,
                                     @Param("deckIds") List<Long> deckIds,
+                                    @Param("excludeDeckIds") List<Long> excludeDeckIds,
                                     @Param("perDeck") int perDeck);
 }

@@ -3854,7 +3854,7 @@ async function saveConfig() {
 // Memory Lab — Review / Cards / Stats
 // ================================================================
 const MEM = '/api/v1';
-let reviewState = { queue: [], idx: 0, phase: 'recall', entered: '', result: null, startedAt: 0, decks: [], bookId: '', deckId: '', range: 'all', mode: (localStorage.getItem('reviewMode') || 'recall'), choices: null, choicesFor: null, choicesLoading: false, choiceError: '', choiceSelected: null };
+let reviewState = { queue: [], idx: 0, phase: 'recall', entered: '', result: null, startedAt: 0, decks: [], bookId: '', deckId: '', excludeBookId: '', range: 'all', mode: (localStorage.getItem('reviewMode') || 'recall'), choices: null, choicesFor: null, choicesLoading: false, choiceError: '', choiceSelected: null };
 let cardsState = { page: 1, total: 0, size: 20, q: '', deckId: '', bookId: '', state: '', collection: '', records: [], decks: [], selected: {} };
 
 function escapeHtml(value) {
@@ -3936,6 +3936,10 @@ function reviewScopeName() {
     var p = (reviewState.decks || []).filter(function(x) { return String(x.id) === String(d.parentId); })[0];
     return p ? p.name + ' / ' + d.name : d.name;
   })()) : '全部资料';
+  if (reviewState.excludeBookId) {
+    var ex = (reviewState.decks || []).filter(function(x) { return String(x.id) === String(reviewState.excludeBookId); })[0];
+    if (ex) base += ' · 跳过 ' + ex.name;
+  }
   if (reviewState.range === 'yesterday') return base + ' · 昨日新增';
   if (reviewState.range === 'week') return base + ' · 近7天新增';
   return base;
@@ -3945,6 +3949,7 @@ function reviewQueueUrl() {
   var params = ['limit=30'];
   var deck = reviewState.deckId || reviewState.bookId;
   if (deck) params.push('deckId=' + encodeURIComponent(deck));
+  if (reviewState.excludeBookId) params.push('excludeBookId=' + encodeURIComponent(reviewState.excludeBookId));
   if (reviewState.range !== 'all') {
     var win = reviewRangeWindow(reviewState.range);
     if (win) {
@@ -3974,8 +3979,15 @@ async function reviewScopeChanged(kind, value) {
   if (kind === 'book') {
     reviewState.bookId = value;
     reviewState.deckId = '';
+    if (value && String(value) === String(reviewState.excludeBookId)) reviewState.excludeBookId = '';
   } else if (kind === 'chapter') {
     reviewState.deckId = value;
+  } else if (kind === 'exclude') {
+    reviewState.excludeBookId = value;
+    if (value && String(value) === String(reviewState.bookId)) {
+      reviewState.bookId = '';
+      reviewState.deckId = '';
+    }
   } else if (kind === 'range') {
     reviewState.range = value;
   }
@@ -3987,6 +3999,14 @@ async function reviewScopeChanged(kind, value) {
   }
 }
 
+function resetReviewScope() {
+  reviewState.bookId = '';
+  reviewState.deckId = '';
+  reviewState.excludeBookId = '';
+  reviewState.range = 'all';
+  reviewScopeChanged('range', 'all');
+}
+
 function reviewScopeHtml() {
   var books = (reviewState.decks || []).filter(function(d) { return Number(d.parentId) === 0; });
   var chapters = (reviewState.decks || []).filter(function(d) { return String(d.parentId) === String(reviewState.bookId); });
@@ -3996,19 +4016,24 @@ function reviewScopeHtml() {
   var chapterOptions = '<option value="">ALL CHAPTERS 全部章节</option>' + chapters.map(function(d) {
     return '<option value="' + d.id + '"' + (String(reviewState.deckId) === String(d.id) ? ' selected' : '') + '>' + escapeHtml(d.name) + '</option>';
   }).join('');
+  var excludeOptions = '<option value="">NONE 不跳过</option>' + books.map(function(d) {
+    return '<option value="' + d.id + '"' + (String(reviewState.excludeBookId) === String(d.id) ? ' selected' : '') + '>' + escapeHtml(d.name) + '</option>';
+  }).join('');
   return '<div class="review-scope">' +
     '<div class="review-scope-head"><b>REVIEW SCOPE 复习范围</b><span>' + escapeHtml(reviewScopeName()) + '</span></div>' +
     '<label for="review-book">书籍 / 卡组</label>' +
     '<select id="review-book" onchange="reviewScopeChanged(\'book\',this.value)">' + bookOptions + '</select>' +
     '<label for="review-chapter">章节</label>' +
     '<select id="review-chapter" onchange="reviewScopeChanged(\'chapter\',this.value)"' + (reviewState.bookId ? '' : ' disabled') + '>' + chapterOptions + '</select>' +
+    '<label for="review-exclude">不复习的书籍（可选，跳过该课程）</label>' +
+    '<select id="review-exclude" onchange="reviewScopeChanged(\'exclude\',this.value)">' + excludeOptions + '</select>' +
     '<div class="review-preset-row">' +
       '<button class="review-preset ' + (reviewState.range === 'all' ? 'is-active' : '') + '" onclick="reviewScopeChanged(\'range\',\'all\')">ALL 全部</button>' +
       '<button class="review-preset ' + (reviewState.range === 'yesterday' ? 'is-active' : '') + '" onclick="reviewScopeChanged(\'range\',\'yesterday\')">昨日新增</button>' +
       '<button class="review-preset ' + (reviewState.range === 'week' ? 'is-active' : '') + '" onclick="reviewScopeChanged(\'range\',\'week\')">近7天新增</button>' +
-      '<button class="review-preset" onclick="reviewScopeChanged(\'range\',\'all\')">重置范围</button>' +
+      '<button class="review-preset" onclick="resetReviewScope()">重置范围</button>' +
     '</div>' +
-    '<div class="review-scope-note">先选书/章，再选“昨日新增”或“近7天新增”；快速范围按卡片创建时间筛选，不受 FSRS 到期日限制。</div>' +
+    '<div class="review-scope-note">选书籍 = 只复习该书；选“不复习的书籍” = 在 ALL/当前范围里跳过该课程。可与“昨日新增/近7天新增”叠加；重置范围会清空书/章节/跳过。</div>' +
     '</div>';
 }
 
@@ -4174,7 +4199,7 @@ async function openExamAI() {
       '<div class="examai-field" style="flex:2"><label>主题 / 关键词（可选，在所选章节/页码内再筛）</label><input id="examai-topic" maxlength="40" placeholder="如：死锁、页面置换；留空 = 所选范围全部"></div>' +
     '</div>' +
     '<div class="examai-actions"><button class="btn btn-primary" id="examai-go" onclick="runExamAI()">开始出题</button>' +
-      '<span class="examai-hint" style="margin:0">只依据所选资料；10 题约 40–100 秒；生成后自动存入「AI 出题（卷式选择题）」</span></div>' +
+      '<span class="examai-hint" style="margin:0">只依据所选资料；10 题约 40–100 秒；生成后自动存入对应课程书籍（如 操作系统 / 计算机网络）</span></div>' +
     '<div class="examai-hint">可按 章节 / 页码 / 主题 缩小范围（都留空 = 整本综合卷）。章节与页码来自资料目录（docx 按目录页码）或 PDF 实际页；在所选范围内再让模型提炼考点、按考试卷的选择题形式命制「题干（ ）+ A/B/C/D + 答案 + 解析」。生成后点「去刷题」直接切到「选择题模式」。</div>' +
     '<div id="examai-result"></div></div>';
   mask.addEventListener('click', function(e) { if (e.target === mask && !examAiState.busy) closeExamAI(); });
@@ -4377,6 +4402,7 @@ function examAiGoReview() {
   if (!d || !d.book || !d.deck) return;
   reviewState.bookId = String(d.book.id);
   reviewState.deckId = String(d.deck.id);
+  reviewState.excludeBookId = '';
   reviewState.range = 'all';
   reviewState.mode = 'choice';
   try { localStorage.setItem('reviewMode', 'choice'); } catch (e) {}

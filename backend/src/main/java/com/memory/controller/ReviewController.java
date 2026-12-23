@@ -30,12 +30,13 @@ public class ReviewController {
             @RequestParam(defaultValue = "20") int limit,
             @RequestParam(defaultValue = "mixed") String mode,
             @RequestParam(required = false) Long deckId,
+            @RequestParam(required = false) Long excludeBookId,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime createdAfter,
             @RequestParam(required = false)
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime createdBefore,
             @RequestParam(defaultValue = "false") boolean createdOnly) {
-        return Result.ok(reviewService.queue(limit, mode, deckId, createdAfter, createdBefore, createdOnly));
+        return Result.ok(reviewService.queue(limit, mode, deckId, excludeBookId, createdAfter, createdBefore, createdOnly));
     }
 
     @GetMapping("/{cardId}/choices")
