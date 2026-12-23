@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -312,7 +312,7 @@ namespace MemoryLabPortable
                     }
                     else
                     {
-                        SetStatus("服务已就绪", "浏览器未自动弹出：请点 OPEN 打开，或访问 http://127.0.0.1:18082");
+                        SetStatus("服务已就绪", "请点 OPEN，或在浏览器访问 127.0.0.1:18082");
                     }
                 }
             }
@@ -837,36 +837,34 @@ namespace MemoryLabPortable
 
         private bool OpenApp()
         {
-            // Ask the running Explorer shell to open the local URL. Launching
-            // msedge / explorer.exe directly from this WinForms process proved
-            // unreliable on Windows 11 (Edge exit code 21, blank "Microsoft Edge"
-            // window, renderer crash, or the elevated-instance restart dialog).
-            // Shell.Application runs out-of-process in Explorer, so the URL opens
-            // through the user's normal default browser/profile (P3/P5 theme and
-            // existing tabs preserved) and the app window comes to the front.
+            // Launch Windows PowerShell (hidden) which asks Explorer's
+            // Shell.Application to open the URL. This is the only route that
+            // worked reliably on this Windows 11 setup: launching msedge or
+            // explorer.exe directly from this WinForms process (or calling COM
+            // via C# reflection) gave exit code 21, a blank/crashed Edge window,
+            // or did nothing at all. PowerShell + Shell.Application goes through
+            // the user's normal Explorer/default-browser profile and brings up
+            // the app window (P3/P5 theme preserved).
             try
             {
-                Type shellType = Type.GetTypeFromProgID("Shell.Application");
-                if (shellType != null)
-                {
-                    object shell = Activator.CreateInstance(shellType);
-                    try
-                    {
-                        shellType.InvokeMember("ShellExecute",
-                            System.Reflection.BindingFlags.InvokeMethod, null, shell,
-                            new object[] { Url, "", "", "open", 1 });
-                        Log("OpenApp Shell.Application url=" + Url);
-                        return true;
-                    }
-                    finally
-                    {
-                        try { System.Runtime.InteropServices.Marshal.ReleaseComObject(shell); } catch { }
-                    }
-                }
+                string ps = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "WindowsPowerShell", "v1.0", "powershell.exe");
+                if (!File.Exists(ps)) ps = "powershell.exe";
+                string script = "$s=New-Object -ComObject Shell.Application; $s.ShellExecute('" +
+                                Url + "','','','open',1)";
+                ProcessStartInfo info = new ProcessStartInfo(ps,
+                    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"" + script + "\"");
+                info.UseShellExecute = false;
+                info.CreateNoWindow = true;
+                info.WindowStyle = ProcessWindowStyle.Hidden;
+                Process p = Process.Start(info);
+                Log("OpenApp powershell shell url=" + Url + " pid=" + (p == null ? "null" : p.Id.ToString()));
+                if (p != null) return true;
             }
             catch (Exception ex)
             {
-                Log("OpenApp Shell.Application failed: " + ex.Message);
+                Log("OpenApp powershell shell failed: " + ex.Message);
             }
             try
             {
