@@ -305,13 +305,14 @@ namespace MemoryLabPortable
                 open.Enabled = true;
                 if (!noUi)
                 {
-                    if (OpenApp())
+                    bool opened = OpenApp();
+                    if (opened && WaitForAppWindow(4500))
                     {
                         WindowState = FormWindowState.Minimized;
                     }
                     else
                     {
-                        SetStatus("服务已就绪", "未能自动打开浏览器，请点 OPEN 打开");
+                        SetStatus("服务已就绪", "浏览器未自动弹出：请点 OPEN 打开，或访问 http://127.0.0.1:18082");
                     }
                 }
             }
@@ -836,23 +837,36 @@ namespace MemoryLabPortable
 
         private bool OpenApp()
         {
-            // Open the local app through the shell (explorer.exe) in the user's default
-            // browser instead of Edge --app. Direct Edge --app launches from this
-            // WinForms process proved unreliable on Windows 11: cold starts could exit
-            // with code 21 ("Lock file can not be created") or open a blank "Microsoft
-            // Edge" window. Delegating to explorer.exe uses the normal browser window,
-            // the user's existing Edge profile/theme and never blocks the app.
+            // Ask the running Explorer shell to open the local URL. Launching
+            // msedge / explorer.exe directly from this WinForms process proved
+            // unreliable on Windows 11 (Edge exit code 21, blank "Microsoft Edge"
+            // window, renderer crash, or the elevated-instance restart dialog).
+            // Shell.Application runs out-of-process in Explorer, so the URL opens
+            // through the user's normal default browser/profile (P3/P5 theme and
+            // existing tabs preserved) and the app window comes to the front.
             try
             {
-                ProcessStartInfo info = new ProcessStartInfo("explorer.exe", "\"" + Url + "\"");
-                info.UseShellExecute = false;
-                Process p = Process.Start(info);
-                Log("OpenApp explorer url pid=" + (p == null ? "null" : p.Id.ToString()));
-                if (p != null) return true;
+                Type shellType = Type.GetTypeFromProgID("Shell.Application");
+                if (shellType != null)
+                {
+                    object shell = Activator.CreateInstance(shellType);
+                    try
+                    {
+                        shellType.InvokeMember("ShellExecute",
+                            System.Reflection.BindingFlags.InvokeMethod, null, shell,
+                            new object[] { Url, "", "", "open", 1 });
+                        Log("OpenApp Shell.Application url=" + Url);
+                        return true;
+                    }
+                    finally
+                    {
+                        try { System.Runtime.InteropServices.Marshal.ReleaseComObject(shell); } catch { }
+                    }
+                }
             }
             catch (Exception ex)
             {
-                Log("OpenApp explorer failed: " + ex.Message);
+                Log("OpenApp Shell.Application failed: " + ex.Message);
             }
             try
             {
@@ -865,6 +879,33 @@ namespace MemoryLabPortable
                 Log("OpenApp browser fallback failed: " + ex.Message);
                 return false;
             }
+        }
+
+        private static bool WaitForAppWindow(int timeoutMs)
+        {
+            DateTime deadline = DateTime.Now.AddMilliseconds(timeoutMs);
+            do
+            {
+                try
+                {
+                    foreach (Process p in Process.GetProcesses())
+                    {
+                        if (p.Id == Process.GetCurrentProcess().Id) continue;
+                        string name = p.ProcessName.ToLowerInvariant();
+                        if (name != "msedge" && name != "chrome" && name != "firefox" &&
+                            name != "brave" && name != "opera") continue;
+                        string title = p.MainWindowTitle ?? "";
+                        if (title.IndexOf("记忆实验室", StringComparison.Ordinal) >= 0 ||
+                            title.IndexOf("Memory Lab", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                            title.IndexOf("127.0.0.1", StringComparison.Ordinal) >= 0)
+                            return true;
+                    }
+                }
+                catch { }
+                if (DateTime.Now >= deadline) break;
+                Thread.Sleep(250);
+            } while (true);
+            return false;
         }
 
         private static string FindEdge()
