@@ -305,8 +305,14 @@ namespace MemoryLabPortable
                 open.Enabled = true;
                 if (!noUi)
                 {
-                    OpenApp();
-                    WindowState = FormWindowState.Minimized;
+                    if (OpenApp())
+                    {
+                        WindowState = FormWindowState.Minimized;
+                    }
+                    else
+                    {
+                        SetStatus("服务已就绪", "未能自动打开浏览器，请点 OPEN 打开");
+                    }
                 }
             }
             catch (Exception ex)
@@ -828,26 +834,36 @@ namespace MemoryLabPortable
             }
         }
 
-        private void OpenApp()
+        private bool OpenApp()
         {
+            // Open the local app through the shell (explorer.exe) in the user's default
+            // browser instead of Edge --app. Direct Edge --app launches from this
+            // WinForms process proved unreliable on Windows 11: cold starts could exit
+            // with code 21 ("Lock file can not be created") or open a blank "Microsoft
+            // Edge" window. Delegating to explorer.exe uses the normal browser window,
+            // the user's existing Edge profile/theme and never blocks the app.
             try
             {
-                string edge = FindEdge();
-                if (edge != null)
-                {
-                    ProcessStartInfo info = new ProcessStartInfo(edge,
-                        "--app=" + Url + " --window-size=1440,1000");
-                    info.UseShellExecute = true;
-                    Process.Start(info);
-                }
-                else
-                {
-                    Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true });
-                }
+                ProcessStartInfo info = new ProcessStartInfo("explorer.exe", "\"" + Url + "\"");
+                info.UseShellExecute = false;
+                Process p = Process.Start(info);
+                Log("OpenApp explorer url pid=" + (p == null ? "null" : p.Id.ToString()));
+                if (p != null) return true;
             }
-            catch
+            catch (Exception ex)
             {
-                try { Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true }); } catch { }
+                Log("OpenApp explorer failed: " + ex.Message);
+            }
+            try
+            {
+                Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true });
+                Log("OpenApp default browser fallback");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log("OpenApp browser fallback failed: " + ex.Message);
+                return false;
             }
         }
 
