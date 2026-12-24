@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -76,6 +76,7 @@ namespace MemoryLabPortable
         private readonly Button update;
         private readonly ProgressBar progress;
         private readonly bool noUi;
+        private readonly bool noAutoOpen;
         private readonly string autoUpdatePackage;
         private readonly bool assumeYes;
 
@@ -100,6 +101,7 @@ namespace MemoryLabPortable
         {
             baseDir = Path.GetDirectoryName(Application.ExecutablePath) ?? ".";
             noUi = Array.IndexOf(Environment.GetCommandLineArgs(), "--no-ui") >= 0;
+            noAutoOpen = Array.IndexOf(Environment.GetCommandLineArgs(), "--no-open") >= 0;
             string[] launchArgs = Environment.GetCommandLineArgs();
             assumeYes = Array.IndexOf(launchArgs, "--yes") >= 0;
             for (int i = 0; i + 1 < launchArgs.Length; i++)
@@ -303,7 +305,7 @@ namespace MemoryLabPortable
                 progress.Style = ProgressBarStyle.Continuous;
                 progress.Value = 100;
                 open.Enabled = true;
-                if (!noUi)
+                if (!noUi && !noAutoOpen)
                 {
                     bool opened = OpenApp();
                     if (opened && WaitForAppWindow(4500))

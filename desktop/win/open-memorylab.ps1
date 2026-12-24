@@ -21,6 +21,15 @@ function Test-PortUp {
     }
 }
 
+function Test-ApiReady {
+    try {
+        $response = Invoke-WebRequest -Uri ($url + 'api/v1/settings') -UseBasicParsing -TimeoutSec 2
+        return ($response.StatusCode -eq 200)
+    } catch {
+        return $false
+    }
+}
+
 Log ("launch OpenOnly={0} ForceOpen={1}" -f $OpenOnly, $ForceOpen)
 
 $freshStart = $false
@@ -29,20 +38,34 @@ if (-not $OpenOnly) {
     if ($launcher.Count -eq 0) {
         $freshStart = $true
         Log 'starting launcher'
-        Start-Process -FilePath (Join-Path $root 'MemoryLabNext10.exe') -WorkingDirectory $root
+        Start-Process -FilePath (Join-Path $root 'MemoryLabNext10.exe') -ArgumentList '--no-open' -WorkingDirectory $root
     } else {
         Log ("launcher already running pid={0}" -f $launcher[0].Id)
     }
 
     $deadline = (Get-Date).AddSeconds(110)
+    # The static page can answer while the backend is still starting; wait for
+    # the real API (/api/v1/settings) and two consecutive healthy checks, so the
+    # first page load does not show "请求失败".
     while (-not (Test-PortUp) -and (Get-Date) -lt $deadline) {
         Start-Sleep -Milliseconds 500
     }
-    if (-not (Test-PortUp)) {
-        Log 'services did not become ready'
+    $apiOk = $false
+    while ((Get-Date) -lt $deadline) {
+        if ((Test-PortUp) -and (Test-ApiReady)) {
+            Start-Sleep -Milliseconds 800
+            if ((Test-PortUp) -and (Test-ApiReady)) {
+                $apiOk = $true
+                break
+            }
+        }
+        Start-Sleep -Milliseconds 500
+    }
+    if (-not $apiOk) {
+        Log 'services/API did not become ready'
         exit 1
     }
-    Log 'services ready'
+    Log 'services and API ready'
     # Give the launcher's own auto-open a moment; if it worked we skip below.
     Start-Sleep -Seconds 2
 }
