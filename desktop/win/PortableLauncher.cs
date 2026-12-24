@@ -452,7 +452,12 @@ namespace MemoryLabPortable
                     new Dictionary<string, string>
                     {
                         { "DEEPTUTOR_HOME", Path.Combine(baseDir, "data", "deeptutor") },
-                        { "PATH", path }
+                        { "PATH", path },
+                        // Provider endpoint works directly with the bundled
+                        // Windows truststore. Never let a system/local proxy
+                        // be cached at startup and later go stale.
+                        { "NO_PROXY", "*" },
+                        { "no_proxy", "*" }
                     });
                 ownDeepTutor = true;
             }
