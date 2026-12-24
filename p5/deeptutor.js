@@ -797,12 +797,18 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       setTimeout(function () {
         try {
           var ms = state.chat.messages || [];
+          var target = null;
           for (var i = ms.length - 1; i >= 0; i--) {
-            if (ms[i].role === 'assistant' && String(ms[i].text || '').trim()) {
-              requestTutorRewrite(ms[i], { notifyError: true });
-              requestTutorFigures(ms[i]);
-              break;
+            if (ms[i].role === 'assistant' && /\[\[FIGURE:\d+/.test(String(ms[i].text || ''))) { target = ms[i]; break; }
+          }
+          if (!target) {
+            for (var j = ms.length - 1; j >= 0; j--) {
+              if (ms[j].role === 'assistant' && shouldPlanTutorFigures(ms[j].text)) { target = ms[j]; break; }
             }
+          }
+          if (target) {
+            requestTutorRewrite(target, { notifyError: true });
+            requestTutorFigures(target);
           }
         } catch (e) {}
       }, 700);
