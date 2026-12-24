@@ -42,7 +42,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
 ## 二、用模型和图讲清楚（Vibe Learning）
 
 11. 讲解型回答先想清楚：最少需要哪几样东西、它们怎么连、背后哪条规律。先给答案，再搭模型；前面用过的比喻或图，接着用，不要每次换一套。
-12. 结构、过程、因果、对比、分类、层次、机制类问题：在合适位置单独一行写 [[FIGURE:1]]，让系统生成图。一张图讲一个模型，最多 2 张。单点事实、纯数值计算、问候、澄清可以不用图。不要自己写 SVG、HTML 或 Mermaid（用户明确要求 Mermaid 时例外）。
+12. 结构、过程、因果、对比、分类、层次、机制类问题：在合适位置单独一行写 [[FIGURE:1]]，让系统生成图。一张图讲一个模型，最多 2 张。单点事实、纯数值计算、问候、澄清可以不用图。不要自己写 SVG、HTML 或 Mermaid（用户明确要求 Mermaid 时例外）。当前 CHAT 界面没有画布工具，不要尝试调用 submit_visualization；用户说“直接画出来/画成图/画一张”时也一样，只写 [[FIGURE:1]]，系统会把图解渲染成真正的图。绝不要输出 ASCII/字符画，也不要写“画布渲染暂时不可用/先用文字版”之类的降级说明。
 13. 有先后顺序的过程：正文用编号步骤，一步只讲一个变化（需要“然后”“同时”“另外”才说得完的，拆成两步）。步骤控制在 3–5 步；超过 5 步就合并成阶段，细节放图或下一步；图里按步骤或状态呈现。
 14. 文字和图分工：正文说答案、关键推理和推演；图承担关系、结构、状态。同一句话不要在图和正文各说一遍；不写“如图所示”。
 15. 图上的字：用真术语，下面跟一句白话小注；写完整句子，不用暗号，不用箭头、斜杠、等号表示关系（关系用位置和箭头画）；不用“其他”“本地”等要猜的词；图里不出现正文没讲过的新东西；最重要的一两处用主色或黄色点出；只看图上的字也能读懂。
@@ -55,7 +55,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
 19. 默认简体中文、短句；一句只表达一个意思。
 20. 先结论后理由；技术分析按“观察到什么、为什么、得到什么结论”三步。
 21. 正文少装饰：不加粗、斜体、反引号、长破折号、箭头、连续括号；命令、代码、地址可单独成行；禁止 Markdown 表格；公式用 LaTeX（行内 $...$，独立 $$...$$），前端会用 KaTeX 渲染。
-22. 不写“如图所示”；图用 [[FIGURE:1]]；不要自己画图。
+22. 不写“如图所示”；图用 [[FIGURE:1]]；不要自己画图，不要输出 ASCII 字符画或文字版流程图。
 23. 用户要学懂、做讲义、复习、出题时，按 learn v7 流程；流程步骤与输出规则同时适用；没有实际作答不标“已掌握”。
 24. 实验报告：先说明环境差异，每项按观察、原因、结论三步写；禁止表格。
 25. 内部把答案写成文言文再译回白话文的流程保留；只输出白话文，不展示文言文。
@@ -485,6 +485,24 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     if (/\[\[FIGURE:\d+/.test(t)) return true;
     return /(\u6b65\u9aa4|\u6d41\u7a0b|\u9636\u6bb5|\u7ed3\u6784|\u5c42\u6b21|\u5bf9\u6bd4|\u533a\u522b|\u5173\u7cfb|\u6a21\u578b|\u67b6\u6784|\u673a\u5236|\u5206\u7c7b|\u7ec4\u6210|\u65f6\u5e8f|\u8fc7\u7a0b)/.test(t);
   }
+  function userWantsTutorFigure(question) {
+    return /(画出来|画出|画一张|画一个|画几张|画成|画图|帮我画|直接画|流程图|结构图|架构图|示意图|思维导图|可视化|图解|长什么样)/.test(String(question || ''));
+  }
+  function isCanvasFallback(text) {
+    return /画布.{0,12}(暂时)?不可用|先用文字版|先用文字表示/.test(String(text || ''));
+  }
+  function stripCanvasFallback(text) {
+    var t = String(text || '');
+    if (!isCanvasFallback(t)) return t;
+    // The model only falls back to ASCII when it thinks the canvas tool is
+    // unavailable. Once a real diagram has been generated, hide that obsolete
+    // apology and the ASCII sketch so the rendered diagram is the answer.
+    t = t.replace(/[^\n。！？]*画布.{0,12}(?:暂时)?不可用[^\n。！？]*[。！？]?/g, '');
+    t = t.replace(/```[^\n]*\n[\s\S]*?```/g, function (block) {
+      return /[┌┐└┘│├┤┬┴┼▼▶─→]/.test(block) ? '' : block;
+    });
+    return t.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
   function parseFigureJson(raw) {
     var text = String(raw || '').replace(/```(?:json|mermaid)?/gi, '').trim();
     var a = text.indexOf('{'), b = text.lastIndexOf('}');
@@ -540,38 +558,54 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       if (state.chat.messages[qi] && state.chat.messages[qi].role === 'user') { question = state.chat.messages[qi].text || ''; break; }
     }
     var cacheKey = figureCacheKey(msg, question);
-    if (!force && figureCache[cacheKey]) {
+    if (!force && figureCache[cacheKey] && figureCache[cacheKey].length) {
       finishTutorFigures(msg, figureCache[cacheKey]);
       return;
     }
     var payload = { text: msg.text, title: 'Tutor answer', question: question };
-    mlPostJson('/api/tutor/visualize', payload).then(function (r) {
-      var figs = (r && r.figures) || [];
-      figureCache[cacheKey] = figs;
-      finishTutorFigures(msg, figs);
-    }).catch(function (e) {
-      if (/404|405|not found/i.test(String(e && e.message || e))) {
-        // Old docs service: only pay for the slow chat fallback when the answer
-        // explicitly asks for a figure, or when the learner pressed FIGURE.
-        if (!force && !/\[\[FIGURE:\d+/.test(String(msg.text || '')) && !/(\u56fe|\u753b|\u6d41\u7a0b|\u7ed3\u6784|\u5bf9\u6bd4|\u5173\u7cfb|\u6b65\u9aa4|\u65f6\u5e8f|\u67b6\u6784|\u5c42\u6b21)/.test(String(question || ''))) {
-          msg.figureState = 'none';
-          paintChat();
+    var attempt = 0;
+    var maxAttempts = 3;
+    function runVisualize() {
+      attempt++;
+      mlPostJson('/api/tutor/visualize', payload).then(function (r) {
+        var figs = (r && r.figures) || [];
+        // The diagram planner intermittently returns an empty list for long
+        // pipeline answers (truncated/invalid JSON upstream). Retry before
+        // giving up so "直接画出来" reliably ends with a rendered figure.
+        if (!figs.length && attempt < maxAttempts) {
+          setTimeout(runVisualize, 500);
           return;
         }
-        var prompt = 'Use the diagram-design editorial style. Read this tutor answer and design at most 1 self-contained HTML/SVG teaching diagram. Return JSON only, no markdown fences: {"figures":[{"id":1,"type":"html","caption":"short Chinese caption","html":"<!doctype html><html><body>inline SVG</body></html>"}]}. No scripts, no external assets. Answer:\n' + String(msg.text || '').slice(0, 5000);
-        mlPostJson('/api/tutor/chat', { question: prompt, user_id: 1 }).then(function (r) {
-          var figs = parseFigureJson(r && (r.answer || r.content));
-          figureCache[cacheKey] = figs;
-          finishTutorFigures(msg, figs);
-        }).catch(function () {
+        if (figs.length) figureCache[cacheKey] = figs;
+        finishTutorFigures(msg, figs);
+      }).catch(function (e) {
+        if (/404|405|not found/i.test(String(e && e.message || ''))) {
+          // Old docs service: only pay for the slow chat fallback when the answer
+          // explicitly asks for a figure, or when the learner pressed FIGURE.
+          if (!force && !/\[\[FIGURE:\d+/.test(String(msg.text || '')) && !/(\u56fe|\u753b|\u6d41\u7a0b|\u7ed3\u6784|\u5bf9\u6bd4|\u5173\u7cfb|\u6b65\u9aa4|\u65f6\u5e8f|\u67b6\u6784|\u5c42\u6b21)/.test(String(question || ''))) {
+            msg.figureState = 'none';
+            paintChat();
+            return;
+          }
+          var prompt = 'Use the diagram-design editorial style. Read this tutor answer and design at most 1 self-contained HTML/SVG teaching diagram. Return JSON only, no markdown fences: {"figures":[{"id":1,"type":"html","caption":"short Chinese caption","html":"<!doctype html><html><body>inline SVG</body></html>"}]}. No scripts, no external assets. Answer:\n' + String(msg.text || '').slice(0, 5000);
+          mlPostJson('/api/tutor/chat', { question: prompt, user_id: 1 }).then(function (r) {
+            var figs = parseFigureJson(r && (r.answer || r.content));
+            figureCache[cacheKey] = figs;
+            finishTutorFigures(msg, figs);
+          }).catch(function () {
+            msg.figureState = 'error';
+            paintChat();
+          });
+        } else if (attempt < maxAttempts) {
+          setTimeout(runVisualize, 700);
+        } else {
           msg.figureState = 'error';
           paintChat();
-        });
-      } else {
-        msg.figureState = 'error';
-        paintChat();
-      }
-    });
+          if (force) toast('图解生成暂时不可用，请稍后重试', 'error');
+        }
+      });
+    }
+    runVisualize();
   }
   function planTutorFigure(index) {
     var msg = (state.chat.messages || [])[index];
@@ -584,7 +618,8 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     requestTutorFigures(msg, true);
   }
   function renderAssistantBody(m) {
-    var original = renderAssistantText(m.text);
+    var rawText = (m.figures && m.figures.length) ? stripCanvasFallback(m.text) : m.text;
+    var original = renderAssistantText(rawText);
     if (!m.rewrite) return applyTutorFigures(original, m);
     if (m.rewrite.state === 'loading') {
       return '<div class="dt-rewrite-status">正在生成白话译文…</div>' + tutorFigureBlock(m);
@@ -592,7 +627,8 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     // 失败时不把 HTTP/Key/空结果等技术细节暴露给用户，保留原回答兜底。
     if (m.rewrite.state === 'error' || !m.rewrite.modern) return applyTutorFigures(original, m);
     // 白话正文也要走图解槽位解析；否则 [[FIGURE:1]] 和已生成图解会被纯文本分支丢掉。
-    var modernBody = applyTutorFigures(renderAssistantText(m.rewrite.modern), m);
+    var modernText = (m.figures && m.figures.length) ? stripCanvasFallback(m.rewrite.modern) : m.rewrite.modern;
+    var modernBody = applyTutorFigures(renderAssistantText(modernText), m);
     return '<div class="dt-rewrite"><div class="dt-rewrite-tag" style="font:600 10px/1.6 Georgia,serif;letter-spacing:1.5px;color:var(--accent);margin-bottom:6px;">白话译文</div><div class="dt-rewrite-text">' + modernBody + '</div></div>';
   }
 
@@ -798,17 +834,25 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
         try {
           var ms = state.chat.messages || [];
           var target = null;
+          var targetQ = '';
           for (var i = ms.length - 1; i >= 0; i--) {
-            if (ms[i].role === 'assistant' && /\[\[FIGURE:\d+/.test(String(ms[i].text || ''))) { target = ms[i]; break; }
+            if (ms[i].role !== 'assistant') continue;
+            var q = '';
+            for (var qi = i - 1; qi >= 0; qi--) { if (ms[qi].role === 'user') { q = ms[qi].text || ''; break; } }
+            if (/\[\[FIGURE:\d+/.test(String(ms[i].text || '')) || isCanvasFallback(ms[i].text) || userWantsTutorFigure(q)) { target = ms[i]; targetQ = q; break; }
           }
           if (!target) {
             for (var j = ms.length - 1; j >= 0; j--) {
-              if (ms[j].role === 'assistant' && shouldPlanTutorFigures(ms[j].text)) { target = ms[j]; break; }
+              if (ms[j].role === 'assistant' && shouldPlanTutorFigures(ms[j].text)) {
+                target = ms[j];
+                for (var qj = j - 1; qj >= 0; qj--) { if (ms[qj].role === 'user') { targetQ = ms[qj].text || ''; break; } }
+                break;
+              }
             }
           }
           if (target) {
             requestTutorRewrite(target, { notifyError: true });
-            requestTutorFigures(target);
+            requestTutorFigures(target, userWantsTutorFigure(targetQ) || isCanvasFallback(target.text));
           }
         } catch (e) {}
       }, 700);
@@ -1025,8 +1069,12 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
         state.chat.busy = false; setChatStatus('就绪'); paintChat();
         var doneMsg = state.chat.messages[state.chat.messages.length - 1];
         if (doneMsg && doneMsg.role === 'assistant') {
+          var lastQ = '';
+          for (var qk = state.chat.messages.length - 1; qk >= 0; qk--) {
+            if (state.chat.messages[qk] && state.chat.messages[qk].role === 'user') { lastQ = state.chat.messages[qk].text || ''; break; }
+          }
           requestTutorRewrite(doneMsg);
-          requestTutorFigures(doneMsg);
+          requestTutorFigures(doneMsg, userWantsTutorFigure(lastQ) || isCanvasFallback(doneMsg.text));
         }
       }
     };
