@@ -1,5 +1,13 @@
-﻿@echo off
+@echo off
 setlocal
+rem Keep model provider connections direct. A system/local proxy is only
+rem discovered when the backend starts; if that local proxy later stops,
+rem the cached endpoint makes every chat request fail with ConnectError.
+set "NO_PROXY=*"
+set "no_proxy=*"
+set "HTTP_PROXY="
+set "HTTPS_PROXY="
+set "ALL_PROXY="
 set "HERE=%~dp0"
 cd /d "%HERE%"
 set "DT_VENV_CFG=%HERE%.venv\pyvenv.cfg"
