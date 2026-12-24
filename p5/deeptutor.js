@@ -518,6 +518,8 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     msg.figureState = 'done';
     msg.figures.forEach(function (f) { registerFigure(f); f.__source = String(msg.text || '').slice(0, 8000); });
     if (msg.figures.length && typeof awardAction === 'function') awardAction('diagram');
+    if (!msg.figures.length && msg._manualFigure) toast('这次没有生成图解，可点 FIGURE 重试', 'error');
+    msg._manualFigure = false;
     paintChat();
   }
   function figureCacheKey(msg, question) {
@@ -574,6 +576,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
   function planTutorFigure(index) {
     var msg = (state.chat.messages || [])[index];
     if (!msg || msg.role !== 'assistant') return;
+    msg._manualFigure = true;
     msg.figureRequested = false;
     msg.figureState = 'loading';
     msg.figures = null;
@@ -590,7 +593,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     if (m.rewrite.state === 'error' || !m.rewrite.modern) return applyTutorFigures(original, m);
     // 白话正文也要走图解槽位解析；否则 [[FIGURE:1]] 和已生成图解会被纯文本分支丢掉。
     var modernBody = applyTutorFigures(renderAssistantText(m.rewrite.modern), m);
-    return '<div class="dt-rewrite"><div class="dt-rewrite-text">' + modernBody + '</div></div>';
+    return '<div class="dt-rewrite"><div class="dt-rewrite-tag" style="font:600 10px/1.6 Georgia,serif;letter-spacing:1.5px;color:var(--accent);margin-bottom:6px;">白话译文</div><div class="dt-rewrite-text">' + modernBody + '</div></div>';
   }
 
   function preserveVisualTokens(original, modern) {
@@ -604,8 +607,10 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     return out;
   }
 
-  function requestTutorRewrite(msg) {
-    if (!msg || msg.role !== 'assistant' || !String(msg.text || '').trim() || msg.rewrite) return;
+  function requestTutorRewrite(msg, opts) {
+    opts = opts || {};
+    if (!msg || msg.role !== 'assistant' || !String(msg.text || '').trim()) return;
+    if (!opts.force && msg.rewrite) return;
     msg.rewrite = { state: 'loading' };
     paintChat();
     mlPostJson('/api/tutor/rewrite', { text: msg.text })
@@ -618,7 +623,16 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       .catch(function (e) {
         msg.rewrite = { state: 'error' };
         paintChat();
+        if (opts.notifyError) toast('白话翻译暂时不可用：' + (e && e.message || '请稍后重试'), 'error');
       });
+  }
+
+  function rewriteTutorAnswer(index) {
+    var msg = (state.chat.messages || [])[index];
+    if (!msg || msg.role !== 'assistant') return;
+    if (msg.rewrite && msg.rewrite.state === 'loading') return;
+    msg.rewrite = null;
+    requestTutorRewrite(msg, { force: true, manual: true, notifyError: true });
   }
 
   var _mermaidPromise = null;
@@ -716,7 +730,8 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       var cls = m.role === 'user' ? 'user' : (m.role === 'sys' ? 'sys' : '');
       var actions = m.role === 'assistant' && m.text
         ? '<div class="dt-msg-actions"><button class="dt-mini-btn" onclick="DTWorkspace.saveChatToNotebook(' + i + ')">SAVE TO NOTEBOOK 保存</button>' +
-          '<button class="dt-mini-btn" onclick="DTWorkspace.planTutorFigure(' + i + ')">FIGURE 图解</button>' +
+          '<button class="dt-mini-btn" onclick="DTWorkspace.rewriteTutorAnswer(' + i + ')">' + (m.rewrite && m.rewrite.state === 'done' ? '白话译文 ✓' : (m.rewrite && m.rewrite.state === 'loading' ? '白话翻译中…' : '白话翻译')) + '</button>' +
+          '<button class="dt-mini-btn" onclick="DTWorkspace.planTutorFigure(' + i + ')">' + (m.figureState === 'loading' ? 'FIGURE 图解中…' : (m.figureState === 'error' ? 'FIGURE 重试图解' : 'FIGURE 图解')) + '</button>' +
           (m.saved ? '<button class="dt-mini-btn" onclick="DTWorkspace.makeCardsFromMessage(' + i + ')">MAKE CARDS 生成卡片</button>' : '') + '</div>'
         : '';
       var atts = m.attachments || [];
@@ -776,6 +791,21 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       state.chat.status = '已恢复 · ' + (s.title || id);
       if (location.hash !== '#dt-tutor') location.hash = '#dt-tutor';
       setTimeout(function () { var c = document.getElementById('dt-content'); if (c) tutor(c); }, 80);
+      // Restored history loses the transient figure/plain-language layers.
+      // Rebuild them for the latest answer so an old session also gets its
+      // 图解 and 白话译文 without re-asking the question.
+      setTimeout(function () {
+        try {
+          var ms = state.chat.messages || [];
+          for (var i = ms.length - 1; i >= 0; i--) {
+            if (ms[i].role === 'assistant' && String(ms[i].text || '').trim()) {
+              requestTutorRewrite(ms[i], { notifyError: true });
+              requestTutorFigures(ms[i]);
+              break;
+            }
+          }
+        } catch (e) {}
+      }, 700);
     } catch (e) { toast('恢复会话失败：' + e.message, 'error'); }
   }
   function renameSession(id, oldTitle) {
@@ -4787,7 +4817,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     render: render, renderGroup: renderGroup, renderSection: renderSection, navigate: navigate, go: go, renderTutor: tutor, closeModal: closeModal,
     newKb: newKb, createKb: createKb, uploadKb: uploadKb, deleteKb: deleteKb,
     openSessionHistory: openSessionHistory, openRecycleBin: openRecycleBin, openSession: openSession, renameSession: renameSession, saveSessionTitle: saveSessionTitle, deleteSession: deleteSession, restoreSession: restoreSession,
-    saveChatToNotebook: saveChatToNotebook, planTutorFigure: planTutorFigure, makeCardsFromMessage: makeCardsFromMessage, confirmSaveChat: confirmSaveChat, confirmTutorCards: confirmTutorCards, saveTextToNotebook: saveTextToNotebook, confirmSaveText: confirmSaveText,
+    saveChatToNotebook: saveChatToNotebook, planTutorFigure: planTutorFigure, rewriteTutorAnswer: rewriteTutorAnswer, makeCardsFromMessage: makeCardsFromMessage, confirmSaveChat: confirmSaveChat, confirmTutorCards: confirmTutorCards, saveTextToNotebook: saveTextToNotebook, confirmSaveText: confirmSaveText,
     newNotebook: newNotebook, createNotebook: createNotebook, openNotebook: openNotebook, openNotebookRecord: openNotebookRecord,
     saveFigure: saveFigure, openSavedFigure: openSavedFigure, deleteSavedFigure: deleteSavedFigure,
     newNotebookRecord: newNotebookRecord, createNotebookRecord: createNotebookRecord, deleteNotebookRecord: deleteNotebookRecord, exportNotebook: exportNotebook,

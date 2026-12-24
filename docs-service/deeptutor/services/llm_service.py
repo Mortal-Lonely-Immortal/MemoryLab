@@ -164,7 +164,15 @@ class LLMService:
         return {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
-            "x-opencode-session": self.session_id
+            "x-opencode-session": self.session_id,
+            # The OpenCode Go endpoint sits behind a Cloudflare rule that
+            # rejects requests without a recognised User-Agent with
+            # "error code: 1010". requests' default UA changes with its
+            # version, so pin the UA that exam-ai/existing builds use.
+            # Without this, /api/tutor/rewrite returns 502 and
+            # /api/tutor/visualize silently returns an empty figure list.
+            "User-Agent": "python-requests/2.32.3",
+            "Accept": "application/json",
         }
 
     # ========== Agent 工具函数 ==========

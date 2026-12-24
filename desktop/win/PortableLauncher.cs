@@ -404,7 +404,13 @@ namespace MemoryLabPortable
                         { "DOCS_UPLOAD_FOLDER", Path.Combine(baseDir, "data", "docs", "uploads") },
                         { "MEMORY_API_URL", "http://127.0.0.1:18081/api/v1" },
                         { "DOCS_PORT", "15002" },
-                        { "UMI_OCR_DIR", Path.Combine(baseDir, "docs", "umi-ocr") }
+                        { "UMI_OCR_DIR", Path.Combine(baseDir, "docs", "umi-ocr") },
+                        // The packaged requests CA store does not include the
+                        // Windows roots needed by the configured LLM gateway
+                        // (TLS otherwise fails and rewrite/visualize silently
+                        // degrade). The bundle is extracted from this
+                        // machine's trust store into user data by setup.
+                        { "REQUESTS_CA_BUNDLE", Path.Combine(baseDir, "data", "docs", "windows-roots.pem") }
                     });
                 ownDocs = true;
             }

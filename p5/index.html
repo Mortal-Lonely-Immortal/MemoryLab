@@ -2828,7 +2828,7 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 
 </style>
 <link rel="stylesheet" href="ui-refresh.css">
-<link rel="stylesheet" href="intro-film.css?v=20261217c">
+<link rel="stylesheet" href="intro-film.css?v=20261223b">
 <link rel="stylesheet" href="music-player.css?v=20261215a">
 <script>
 /* Opening film: preload the full-frame film poster (frame 0 of the new
@@ -2849,7 +2849,7 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
     var bucket = aspect < 0.85 ? 'mobile' : (aspect < 1.32 ? 'tablet' : 'desktop');
     var l = document.createElement('link');
     l.rel = 'preload'; l.as = 'image';
-    l.href = 'assets/film/film-' + theme + '-' + bucket + '-poster.webp?v=20261217c';
+    l.href = 'assets/film/film-' + theme + '-' + bucket + '-poster.webp?v=20261223b';
     document.head.appendChild(l);
   } catch (e) {}
 })();
@@ -2927,7 +2927,7 @@ html[data-theme="black"] .review-recall-answer { background:#0c0c0c; color:#f7f4
 <button class="tutor-bubble" onclick="openTutorWindow()" title="AI 导师浮窗（可置顶）"><b>T</b><span>导师</span></button>
 
 <script src="teach.js?v=20261126a"></script>
-<script src="tutor-image-viewer.js?v=20261217c"></script>
+<script src="tutor-image-viewer.js?v=20261223b"></script>
 <script src="new-learning-monitor.js?v=20261220a"></script>
 <script>
 /* ================================================================
@@ -3129,7 +3129,7 @@ function ensureDeepTutor() {
     ].map(function (href) { return _loadAsset('css', href); });
     var js = _loadAsset('js', 'vendor/katex/katex.min.js?v=20261203a')
       .then(function () { return _loadAsset('js', 'vendor/katex/contrib/auto-render.min.js?v=20261203a'); })
-      .then(function () { return _loadAsset('js', 'deeptutor.js?v=20261220f'); });
+      .then(function () { return _loadAsset('js', 'deeptutor.js?v=20261224a'); });
     Promise.all([Promise.all(css), js]).then(function () {
       if (window.DTWorkspace) resolve(window.DTWorkspace);
       else reject(new Error('DeepTutor 初始化失败'));
@@ -6340,7 +6340,7 @@ window.addEventListener('beforeunload', function() {
 })();
 </script>
 <!-- Opening film: shattered marble bust + blue brain (3D) with drawn 2D orbits and colour field (art only, no app state) -->
-<script src="intro-film.js?v=20261217c"></script>
+<script src="intro-film.js?v=20261223b"></script>
 <script src="music-player.js?v=20261215a"></script>
 <!-- db-status probing removed: packaged backend predates this endpoint -->
 </body>
