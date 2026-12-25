@@ -374,10 +374,15 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
   }
   function renderAssistantText(text) {
     var raw = stripMarkdownTables(String(text || ''));
-    var out = '', last = 0, re = /```mermaid\s*\n([\s\S]*?)```/gi, m;
+    var out = '', last = 0, re = /```(mermaid|svg)\s*\n([\s\S]*?)```/gi, m;
     while ((m = re.exec(raw))) {
       out += renderChatTextSegment(raw.slice(last, m.index));
-      out += '<div class="dt-mermaid" data-mermaid="' + esc(m[1]) + '"><pre class="dt-mermaid-src">' + esc(m[1]) + '</pre></div>';
+      if (m[1].toLowerCase() === 'svg') {
+        var rawFig = rawSvgFigureHtml(m[2]);
+        out += rawFig || renderChatTextSegment(m[0]);
+      } else {
+        out += '<div class="dt-mermaid" data-mermaid="' + esc(m[2]) + '"><pre class="dt-mermaid-src">' + esc(m[2]) + '</pre></div>';
+      }
       last = re.lastIndex;
     }
     out += renderChatTextSegment(raw.slice(last));
@@ -480,6 +485,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
   }
   function shouldPlanTutorFigures(text) {
     var t = String(text || '');
+    if (isRawSvgAnswer(t)) return false;
     if (t.length < 160) return false;
     if (/```mermaid/i.test(t)) return false;
     if (/\[\[FIGURE:\d+/.test(t)) return true;
@@ -490,6 +496,24 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
   }
   function isCanvasFallback(text) {
     return /画布.{0,12}(暂时)?不可用|先用文字版|先用文字表示/.test(String(text || ''));
+  }
+  function isRawSvgAnswer(text) {
+    return /```svg\s*\n\s*<svg[\s>]/i.test(String(text || ''));
+  }
+  function rawSvgFigureHtml(svg) {
+    var body = String(svg || '').trim();
+    if (!/^<svg[\s>]/i.test(body) || /<script/i.test(body)) return '';
+    var m = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    var cap = m ? m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 100) : 'SVG 图解';
+    if (!cap) cap = 'SVG 图解';
+    var b64 = '';
+    try { b64 = btoa(unescape(encodeURIComponent(body))); } catch (e) { return ''; }
+    return '<figure class="dt-figure dt-figure-rawsvg" data-figure-id="rawsvg" data-caption="' + esc(cap) + '">' +
+      '<div style="background:#f5f5f5;border-radius:8px;overflow:hidden;">' +
+        '<img src="data:image/svg+xml;base64,' + b64 + '" alt="' + esc(cap) + '" style="display:block;width:100%;height:auto;">' +
+      '</div>' +
+      '<figcaption>' + esc(cap) + '</figcaption>' +
+      '</figure>';
   }
   function stripCanvasFallback(text) {
     var t = String(text || '');
@@ -839,7 +863,7 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
             if (ms[i].role !== 'assistant') continue;
             var q = '';
             for (var qi = i - 1; qi >= 0; qi--) { if (ms[qi].role === 'user') { q = ms[qi].text || ''; break; } }
-            if (/\[\[FIGURE:\d+/.test(String(ms[i].text || '')) || isCanvasFallback(ms[i].text) || userWantsTutorFigure(q)) { target = ms[i]; targetQ = q; break; }
+            if (!isRawSvgAnswer(ms[i].text) && (/\[\[FIGURE:\d+/.test(String(ms[i].text || '')) || isCanvasFallback(ms[i].text) || userWantsTutorFigure(q))) { target = ms[i]; targetQ = q; break; }
           }
           if (!target) {
             for (var j = ms.length - 1; j >= 0; j--) {
@@ -1073,8 +1097,13 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
           for (var qk = state.chat.messages.length - 1; qk >= 0; qk--) {
             if (state.chat.messages[qk] && state.chat.messages[qk].role === 'user') { lastQ = state.chat.messages[qk].text || ''; break; }
           }
-          requestTutorRewrite(doneMsg);
-          requestTutorFigures(doneMsg, userWantsTutorFigure(lastQ) || isCanvasFallback(doneMsg.text));
+          // Native DeepTutor visualizations arrive as a fenced <svg> block and
+          // render directly; rewriting or sending them to the docs planner
+          // would duplicate/damage the diagram.
+          if (!isRawSvgAnswer(doneMsg.text)) {
+            requestTutorRewrite(doneMsg);
+            requestTutorFigures(doneMsg, userWantsTutorFigure(lastQ) || isCanvasFallback(doneMsg.text));
+          }
         }
       }
     };
