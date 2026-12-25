@@ -506,8 +506,27 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     var m = body.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     var cap = m ? m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 100) : 'SVG 图解';
     if (!cap) cap = 'SVG 图解';
+    // DeepTutor's native SVG renderer supplies its theme classes (t/th/ts,
+    // box/arr, c-blue…) from the host stylesheet. A standalone SVG in an
+    // <img>/sandboxed history view does not inherit that sheet, which left
+    // boxes black. Inline the same light-theme rules with the SVG.
+    var themeCss = 'svg text{font-family:"Segoe UI","Microsoft YaHei",sans-serif;dominant-baseline:central}' +
+      'svg text.t,svg text.th{font-size:14px;fill:#1f2937}svg text.th{font-weight:500}svg text.ts{font-size:12px;fill:#5b6572}' +
+      'svg .box{fill:#eef1f4;stroke:#cbd5df;stroke-width:.5}svg .arr{stroke:#6b7280;stroke-width:1.5;fill:none}' +
+      'svg .leader{stroke:#6b7280;stroke-width:.5;stroke-dasharray:3 3;fill:none}' +
+      'svg .c-gray{--fill:#f1efe8;--stroke:#5f5e5a;--text:#2c2c2a}svg .c-blue{--fill:#e6f1fb;--stroke:#185fa5;--text:#0c447c}' +
+      'svg .c-teal{--fill:#e1f5ee;--stroke:#0f6e56;--text:#085041}svg .c-coral{--fill:#faece7;--stroke:#993c1d;--text:#712b13}' +
+      'svg .c-pink{--fill:#fbeaf0;--stroke:#993556;--text:#72243e}svg .c-purple{--fill:#eeedfe;--stroke:#534ab7;--text:#3c3489}' +
+      'svg .c-green{--fill:#eaf3de;--stroke:#3b6d11;--text:#27500a}svg .c-amber{--fill:#faeeda;--stroke:#854f0b;--text:#633806}' +
+      'svg .c-red{--fill:#fcebeb;--stroke:#a32d2d;--text:#791f1f}' +
+      'svg :is(.c-gray,.c-blue,.c-teal,.c-coral,.c-pink,.c-purple,.c-green,.c-amber,.c-red)>:is(rect,circle,ellipse,polygon),' +
+      'svg :is(rect,circle,ellipse,polygon):is(.c-gray,.c-blue,.c-teal,.c-coral,.c-pink,.c-purple,.c-green,.c-amber,.c-red){fill:var(--fill);stroke:var(--stroke)}' +
+      'svg :is(.c-gray,.c-blue,.c-teal,.c-coral,.c-pink,.c-purple,.c-green,.c-amber,.c-red) text{fill:var(--text)}';
+    var styled = body.replace(/^<svg([^>]*)>/i, function (all, attrs) {
+      return '<svg' + attrs + '><style>' + themeCss + '</style>';
+    });
     var b64 = '';
-    try { b64 = btoa(unescape(encodeURIComponent(body))); } catch (e) { return ''; }
+    try { b64 = btoa(unescape(encodeURIComponent(styled))); } catch (e) { return ''; }
     return '<figure class="dt-figure dt-figure-rawsvg" data-figure-id="rawsvg" data-caption="' + esc(cap) + '">' +
       '<div style="background:#f5f5f5;border-radius:8px;overflow:hidden;">' +
         '<img src="data:image/svg+xml;base64,' + b64 + '" alt="' + esc(cap) + '" style="display:block;width:100%;height:auto;">' +
