@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "lstm-cell-gates",
+  "title": "LSTM 单元：三个门如何改写细胞状态",
+  "subtitle": "分步动态图解 · 从骨架到三个门的写入 / 保留 / 读出",
+  "canvas": { "width": 1200, "height": 620 },
+  "theme": "mint-lab",
+  "steps": [
+    {
+      "id": "overview",
+      "badge": "01 / 骨架",
+      "title": "一条细胞状态主线 + 三个门",
+      "body": "LSTM 在隐藏状态 h 之外，再加一条细胞状态 C 当“长期记忆传送带”。底部 hₜ₋₁ 和输入 xₜ 一起决定三个门怎么写、留、读 C。",
+      "formula": "",
+      "show": ["label-cprev", "label-hprev", "label-xt", "legend-cprev", "legend-hprev", "legend-xt"],
+      "focus": ["cell", "label-cprev", "label-hprev", "label-xt"],
+      "holdMs": 4200
+    },
+    {
+      "id": "forget",
+      "badge": "02 / 遗忘门",
+      "title": "fₜ：旧记忆先过一道闸",
+      "body": "hₜ₋₁ 与 xₜ 先算出遗忘门。σ 把输出压到 0～1：越接近 0，旧记忆 Cₜ₋₁ 被丢得越多；越接近 1，保留越多。顶部 × 号就是这道闸。",
+      "formula": "fₜ = σ(W_f·[hₜ₋₁, xₜ] + b_f)     Cₜ ← fₜ ⊙ Cₜ₋₁",
+      "show": ["label-ft", "legend-ft"],
+      "focus": ["gate-f", "op-f", "legend-ft"],
+      "holdMs": 4400
+    },
+    {
+      "id": "input",
+      "badge": "03 / 输入门 × 候选",
+      "title": "iₜ 和 c̃ₜ：决定写入多少新内容",
+      "body": "输入门 iₜ 也是 σ，控制写入比例；候选 c̃ₜ 用 tanh 生成 −1～1 的新内容。两者先在下面的 × 号相乘，再经 + 号加到旧记忆上。",
+      "formula": "iₜ = σ(W_i·[hₜ₋₁, xₜ] + b_i)     c̃ₜ = tanh(W_c·[hₜ₋₁, xₜ] + b_c)",
+      "show": ["label-it", "label-ctilde", "legend-it", "legend-ctilde"],
+      "focus": ["gate-i", "gate-c", "op-in", "legend-it", "legend-ctilde"],
+      "holdMs": 4600
+    },
+    {
+      "id": "output",
+      "badge": "04 / 输出门",
+      "title": "oₜ：决定这一轮读出多少",
+      "body": "Cₜ 一路向右成为新的细胞状态，另一路向下经过 tanh 压到 −1～1；输出门 oₜ（σ）再用 × 号控制放行量，得到这一时刻的隐藏状态 hₜ。",
+      "formula": "oₜ = σ(W_o·[hₜ₋₁, xₜ] + b_o)     hₜ = oₜ ⊙ tanh(Cₜ)",
+      "show": ["label-ot", "label-tanhC", "label-ct", "label-ht", "legend-ot", "legend-ct", "legend-ht"],
+      "focus": ["gate-o", "gate-tanhC", "op-out", "legend-ot", "legend-ct", "legend-ht"],
+      "holdMs": 4600
+    },
+    {
+      "id": "summary",
+      "badge": "05 / 汇总",
+      "title": "三个门，各管一件事",
+      "body": "遗忘门 fₜ 决定旧记忆留多少；输入门 iₜ 与候选 c̃ₜ 决定加入多少新内容；输出门 oₜ 决定把哪一部分 Cₜ 读成 hₜ。主线只做乘法和加法，梯度可以沿 C 更稳定地向前传。",
+      "formula": "Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ c̃ₜ          hₜ = oₜ ⊙ tanh(Cₜ)",
+      "show": [],
+      "focus": ["gate-f", "gate-i", "gate-c", "gate-o", "gate-tanhC", "op-f", "op-in", "op-out"],
+      "holdMs": 5400
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><!--__TITLE__--> · 动态图解</title>
+  <style>
+/*__CSS__*/
+  </style>
+</head>
+<body>
+  <main id="app" class="app">
+    <section class="stage" aria-label="分步动态图解">
+<!--__DIAGRAM__-->
+      <div class="brand"><span class="mark" aria-hidden="true"></span>MEMORY LAB <b>· 动态图解</b></div>
+      <div class="counter"><b id="stepNow">01</b> / <span id="stepTotal">05</span></div>
+    </section>
+
+    <div class="controlbar" aria-label="播放控制">
+      <button id="btnPlay" class="primary" type="button" aria-label="暂停播放">暂停</button>
+      <button id="btnPrev" type="button" aria-label="上一步">← 上一步</button>
+      <button id="btnNext" type="button" aria-label="下一步">下一步 →</button>
+      <button id="btnReplay" type="button" aria-label="从头重播">↺ 重播</button>
+      <span class="spacer"></span>
+      <div class="dots" id="dots" role="group" aria-label="步骤"></div>
+    </div>
+
+    <section class="caption" aria-live="polite" aria-atomic="true">
+      <span class="badge" id="stepBadge"></span>
+      <h1 id="stepTitle"></h1>
+      <p id="stepBody"></p>
+      <div class="formula" id="stepFormula"></div>
+    </section>
+  </main>
+
+  <script>
+    window.STORYBOARD = /*__STORYBOARD__*/;
+  </script>
+  <script>
+/*__JS__*/
+  </script>
+</body>
+</html>

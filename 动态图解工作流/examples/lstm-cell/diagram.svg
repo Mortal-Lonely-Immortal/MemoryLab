@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="lstmTitle lstmDesc">
+  <title id="lstmTitle">LSTM 单元：三个门如何改写细胞状态</title>
+  <desc id="lstmDesc">绿色圆角矩形表示 LSTM 单元。顶部是细胞状态 C 的传送带，经过遗忘门 f 的乘法和输入门 i 与候选 c 的加法；底部输入 h 和 x 分叉进入三个门，输出门 o 控制 h 的读出。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+  <style>
+    .bg { fill: #f4f7f9; }
+    .cell { fill: #b9e3d8; stroke: #7dc6b4; stroke-width: 3; }
+    .wire { fill: none; stroke: #0f172a; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
+    .gate-red { fill: #ef4444; stroke: #dc2626; stroke-width: 1.5; }
+    .gate-blue { fill: #3b82f6; stroke: #2563eb; stroke-width: 1.5; }
+    .gate-curve { fill: none; stroke: #ffffff; stroke-width: 3.3; stroke-linecap: round; }
+    .op-box { fill: #0f172a; }
+    .op-glyph { fill: none; stroke: #ffffff; stroke-width: 3.2; stroke-linecap: round; }
+    .wire-label { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .gate-label { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 17px; font-weight: 700; fill: #0f172a; }
+    .small-label { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 600; fill: #334155; }
+    .legend-head { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 2.2px; fill: #64748b; }
+    .legend-chip { fill: #0f172a; }
+    .legend-sym { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #ffffff; }
+    .legend-en { font-family: "Segoe UI", sans-serif; font-size: 13px; font-weight: 600; fill: #334155; }
+    .legend-zh { font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif; font-size: 12px; fill: #64748b; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1200" height="620"/>
+
+  <!-- Cell body (behind the wires) -->
+  <g data-part="cell">
+    <rect class="cell" x="100" y="60" width="790" height="460" rx="24"/>
+  </g>
+
+  <!-- Wires: top cell-state bus, bottom input bus, gate branches, output bus -->
+  <g fill="none">
+    <path class="wire" d="M 28 135 H 910" marker-end="url(#arrow)"/>
+    <path class="wire" d="M 28 450 H 650"/>
+    <path class="wire" d="M 145 600 V 450"/>
+    <path class="wire" d="M 230 450 V 135"/>
+    <path class="wire" d="M 355 450 V 300 H 430"/>
+    <path class="wire" d="M 485 450 V 300 H 430"/>
+    <path class="wire" d="M 430 300 V 135"/>
+    <path class="wire" d="M 650 450 V 370 H 800"/>
+    <path class="wire" d="M 800 135 V 370"/>
+    <path class="wire" d="M 800 370 V 495 H 910" marker-end="url(#arrow)"/>
+  </g>
+
+  <!-- Gates -->
+  <g data-part="gate-f" transform="translate(230 370)">
+    <circle class="gate-red" r="27"/>
+    <path class="gate-curve" d="M -13 8 C -7 8 -7 -7 0 -7 C 7 -7 6 -1 13 -1"/>
+  </g>
+  <g data-part="gate-i" transform="translate(355 370)">
+    <circle class="gate-red" r="27"/>
+    <path class="gate-curve" d="M -13 8 C -7 8 -7 -7 0 -7 C 7 -7 6 -1 13 -1"/>
+  </g>
+  <g data-part="gate-c" transform="translate(485 370)">
+    <circle class="gate-blue" r="27"/>
+    <path class="gate-curve" d="M -12 8 C -5 8 -8 -8 1 -8 C 8 -8 7 -1 12 -1"/>
+  </g>
+  <g data-part="gate-o" transform="translate(650 370)">
+    <circle class="gate-red" r="27"/>
+    <path class="gate-curve" d="M -13 8 C -7 8 -7 -7 0 -7 C 7 -7 6 -1 13 -1"/>
+  </g>
+  <g data-part="gate-tanhC" transform="translate(800 270)">
+    <circle class="gate-blue" r="27"/>
+    <path class="gate-curve" d="M -12 8 C -5 8 -8 -8 1 -8 C 8 -8 7 -1 12 -1"/>
+  </g>
+
+  <!-- Operators -->
+  <g data-part="op-f" transform="translate(230 135)">
+    <rect class="op-box" x="-15" y="-15" width="30" height="30" rx="7"/>
+    <path class="op-glyph" d="M -7 -7 L 7 7 M 7 -7 L -7 7"/>
+  </g>
+  <g data-part="op-in" transform="translate(430 300)">
+    <rect class="op-box" x="-15" y="-15" width="30" height="30" rx="7"/>
+    <path class="op-glyph" d="M -7 -7 L 7 7 M 7 -7 L -7 7"/>
+  </g>
+  <g data-part="op-plus" transform="translate(430 135)">
+    <rect class="op-box" x="-15" y="-15" width="30" height="30" rx="7"/>
+    <path class="op-glyph" d="M 0 -7 L 0 7 M -7 0 L 7 0"/>
+  </g>
+  <g data-part="op-out" transform="translate(800 370)">
+    <rect class="op-box" x="-15" y="-15" width="30" height="30" rx="7"/>
+    <path class="op-glyph" d="M -7 -7 L 7 7 M 7 -7 L -7 7"/>
+  </g>
+
+  <!-- Endpoint labels (revealed as the storyboard unfolds) -->
+  <g data-part="label-cprev"><text class="wire-label" x="92" y="112" text-anchor="end">Cₜ₋₁</text></g>
+  <g data-part="label-hprev"><text class="wire-label" x="92" y="430" text-anchor="end">hₜ₋₁</text></g>
+  <g data-part="label-xt"><text class="wire-label" x="145" y="616" text-anchor="middle">xₜ</text></g>
+  <g data-part="label-ct"><text class="wire-label" x="936" y="112" text-anchor="end">Cₜ</text></g>
+  <g data-part="label-ht"><text class="wire-label" x="936" y="519" text-anchor="end">hₜ</text></g>
+
+  <!-- Inline gate labels -->
+  <g data-part="label-ft"><text class="gate-label" x="194" y="379" text-anchor="end">fₜ</text></g>
+  <g data-part="label-it"><text class="gate-label" x="319" y="379" text-anchor="end">iₜ</text></g>
+  <g data-part="label-ctilde"><text class="gate-label" x="521" y="379" text-anchor="start">c̃ₜ</text></g>
+  <g data-part="label-ot"><text class="gate-label" x="613" y="379" text-anchor="end">oₜ</text></g>
+  <g data-part="label-tanhC"><text class="small-label" x="838" y="302" text-anchor="start">tanh(Cₜ)</text></g>
+
+  <!-- Legend -->
+  <text class="legend-head" x="950" y="98">图例 · LEGEND</text>
+
+  <g class="part" data-part="legend-cprev" transform="translate(950 128)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">Cₜ₋₁</text>
+    <text class="legend-en" x="58" y="-4">previous cell state</text>
+    <text class="legend-zh" x="58" y="12">上一时刻细胞状态</text>
+  </g>
+  <g class="part" data-part="legend-hprev" transform="translate(950 166)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">hₜ₋₁</text>
+    <text class="legend-en" x="58" y="-4">previous hidden state</text>
+    <text class="legend-zh" x="58" y="12">上一时刻隐藏状态</text>
+  </g>
+  <g class="part" data-part="legend-xt" transform="translate(950 204)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">xₜ</text>
+    <text class="legend-en" x="58" y="-4">input</text>
+    <text class="legend-zh" x="58" y="12">当前输入</text>
+  </g>
+  <g class="part" data-part="legend-ft" transform="translate(950 242)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">fₜ</text>
+    <text class="legend-en" x="58" y="-4">forget gate output</text>
+    <text class="legend-zh" x="58" y="12">遗忘门输出</text>
+  </g>
+  <g class="part" data-part="legend-it" transform="translate(950 280)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">iₜ</text>
+    <text class="legend-en" x="58" y="-4">input gate output</text>
+    <text class="legend-zh" x="58" y="12">输入门输出</text>
+  </g>
+  <g class="part" data-part="legend-ctilde" transform="translate(950 318)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">c̃ₜ</text>
+    <text class="legend-en" x="58" y="-4">candidate</text>
+    <text class="legend-zh" x="58" y="12">候选记忆</text>
+  </g>
+  <g class="part" data-part="legend-ot" transform="translate(950 356)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">oₜ</text>
+    <text class="legend-en" x="58" y="-4">output gate output</text>
+    <text class="legend-zh" x="58" y="12">输出门输出</text>
+  </g>
+  <g class="part" data-part="legend-ct" transform="translate(950 394)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">Cₜ</text>
+    <text class="legend-en" x="58" y="-4">new cell state</text>
+    <text class="legend-zh" x="58" y="12">新细胞状态</text>
+  </g>
+  <g class="part" data-part="legend-ht" transform="translate(950 432)">
+    <rect class="legend-chip" x="0" y="-18" width="48" height="28" rx="8"/>
+    <text class="legend-sym" x="24" y="1" text-anchor="middle">hₜ</text>
+    <text class="legend-en" x="58" y="-4">hidden state</text>
+    <text class="legend-zh" x="58" y="12">隐藏状态</text>
+  </g>
+</svg>

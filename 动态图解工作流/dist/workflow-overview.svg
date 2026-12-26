@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 640" width="1440" height="640" role="img" aria-labelledby="wfTitle wfDesc">
+  <title id="wfTitle">动态图解工作流总览</title>
+  <desc id="wfDesc">八个阶段：目标卡、分镜、底图、组装校验、播放器、捕获导出、质检门、发布接入；校验与质检失败会回流修改分镜或底图。</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+      .h1 { font-size: 30px; font-weight: 700; fill: #0f172a; letter-spacing: -.4px; }
+      .h2 { font-size: 13px; font-weight: 600; fill: #64748b; }
+      .kicker { font-size: 11px; font-weight: 700; fill: #0f6b5c; letter-spacing: 2.4px; }
+      .box { fill: #ffffff; stroke: #d9e4ea; stroke-width: 1.4; }
+      .num { font-size: 11px; font-weight: 700; fill: #64748b; letter-spacing: 1.2px; }
+      .bt { font-size: 15.5px; font-weight: 700; fill: #0f172a; }
+      .bd { font-size: 11.2px; font-weight: 500; fill: #475569; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; stroke-linecap: round; }
+      .arrowhead { fill: #64748b; }
+      .band { fill: #fffaf3; stroke: #efd7b8; stroke-width: 1.2; stroke-dasharray: 5 4; }
+      .band-t { font-size: 12px; font-weight: 700; fill: #9a5b10; letter-spacing: 1.2px; }
+      .band-x { font-size: 12.6px; font-weight: 500; fill: #5a4630; }
+      .chip { fill: #ffffff; stroke: #cfdde3; stroke-width: 1.2; }
+      .chip-t { font-size: 12px; font-weight: 600; fill: #334155; }
+      .foot { font-size: 11.5px; fill: #64748b; }
+    </style>
+    <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect width="1440" height="640" fill="#f4f7f9"/>
+  <rect x="48" y="38" width="20" height="20" rx="5" fill="#0f6b5c"/>
+  <text class="kicker" x="80" y="53">MEMORY LAB · STEPWISE ANIMATED DIAGRAM · V1.0</text>
+  <text class="h1" x="48" y="101">动态图解工作流</text>
+  <text class="h2" x="48" y="127">从一个知识点到分步动画：底图几何不动，概念逐拍出现，字幕/图例同步，最后自动质检。</text>
+  <text x="1392" y="58" text-anchor="end" font-size="12" font-weight="600" fill="#64748b">动态图解工作流 / workflow-overview</text>
+
+  <!-- Stage cards: 8 across -->
+  <g>
+    <rect class="box" x="48" y="160" width="152" height="188" rx="14"/>
+    <rect x="48" y="160" width="152" height="6" rx="3" fill="#0f6b5c"/>
+    <text class="num" x="64" y="190">01 / CONTENT</text>
+    <text class="bt" x="64" y="219">目标卡</text>
+    <text class="bd" x="64" y="247">受众 · 一句模型</text>
+    <text class="bd" x="64" y="267">4–6 拍提纲</text>
+    <text class="bd" x="64" y="287">公式必须准确清单</text>
+    <text class="bd" x="64" y="316" fill="#94a3b8">只讲一个模型</text>
+  </g>
+  <path class="arrow" d="M 204 254 H 214" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="222" y="160" width="152" height="188" rx="14"/>
+    <rect x="222" y="160" width="152" height="6" rx="3" fill="#0f6b5c"/>
+    <text class="num" x="238" y="190">02 / STORYBOARD</text>
+    <text class="bt" x="238" y="219">分镜 JSON</text>
+    <text class="bd" x="238" y="247">show / focus 图层</text>
+    <text class="bd" x="238" y="267">字幕 · 公式 · 时长</text>
+    <text class="bd" x="238" y="287">每拍只加 1 件事</text>
+    <text class="bd" x="238" y="316" fill="#94a3b8">4–6 拍 / 18–28s</text>
+  </g>
+  <path class="arrow" d="M 378 254 H 388" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="396" y="160" width="152" height="188" rx="14"/>
+    <rect x="396" y="160" width="152" height="6" rx="3" fill="#2563eb"/>
+    <text class="num" x="412" y="190">03 / DIAGRAM</text>
+    <text class="bt" x="412" y="219">底图 SVG</text>
+    <text class="bd" x="412" y="247">结构层常驻不动</text>
+    <text class="bd" x="412" y="267">data-part 标签层</text>
+    <text class="bd" x="412" y="287">label / legend 分组</text>
+    <text class="bd" x="412" y="316" fill="#94a3b8">无 script / 外链</text>
+  </g>
+  <path class="arrow" d="M 552 254 H 562" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="570" y="160" width="152" height="188" rx="14"/>
+    <rect x="570" y="160" width="152" height="6" rx="3" fill="#2563eb"/>
+    <text class="num" x="586" y="190">04 / BUILD</text>
+    <text class="bt" x="586" y="219">组装校验</text>
+    <text class="bd" x="586" y="247">id 引用 · 重复检查</text>
+    <text class="bd" x="586" y="267">未揭示图例 → 阻断</text>
+    <text class="bd" x="586" y="287">通过才打包 HTML</text>
+    <text class="bd" x="586" y="316" fill="#94a3b8">build_player.py</text>
+  </g>
+  <path class="arrow" d="M 726 254 H 736" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="744" y="160" width="152" height="188" rx="14"/>
+    <rect x="744" y="160" width="152" height="6" rx="3" fill="#7c3aed"/>
+    <text class="num" x="760" y="190">05 / PLAY</text>
+    <text class="bt" x="760" y="219">播放器</text>
+    <text class="bd" x="760" y="247">自动播放 · 暂停</text>
+    <text class="bd" x="760" y="267">淡入 · 聚焦 · 字幕</text>
+    <text class="bd" x="760" y="287">← → / 空格 / 重播</text>
+    <text class="bd" x="760" y="316" fill="#94a3b8">?export=1 确定性</text>
+  </g>
+  <path class="arrow" d="M 900 254 H 910" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="918" y="160" width="152" height="188" rx="14"/>
+    <rect x="918" y="160" width="152" height="6" rx="3" fill="#7c3aed"/>
+    <text class="num" x="934" y="190">06 / EXPORT</text>
+    <text class="bt" x="934" y="219">捕获导出</text>
+    <text class="bd" x="934" y="247">Edge 无头 10fps</text>
+    <text class="bd" x="934" y="267">Pillow 共享调色板</text>
+    <text class="bd" x="934" y="287">GIF · 最终帧 PNG</text>
+    <text class="bd" x="934" y="316" fill="#94a3b8">233 帧 → 33 帧</text>
+  </g>
+  <path class="arrow" d="M 1074 254 H 1084" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="1092" y="160" width="152" height="188" rx="14"/>
+    <rect x="1092" y="160" width="152" height="6" rx="3" fill="#b45309"/>
+    <text class="num" x="1108" y="190">07 / QA GATE</text>
+    <text class="bt" x="1108" y="219">质检门</text>
+    <text class="bd" x="1108" y="247">时长 / 帧 / loop 检查</text>
+    <text class="bd" x="1108" y="267">内容准确 + 版式</text>
+    <text class="bd" x="1108" y="287">blocking issues = 0</text>
+    <text class="bd" x="1108" y="316" fill="#94a3b8">qa_check + Prompt 03</text>
+  </g>
+  <path class="arrow" d="M 1248 254 H 1258" marker-end="url(#ah)"/>
+
+  <g>
+    <rect class="box" x="1266" y="160" width="126" height="188" rx="14"/>
+    <rect x="1266" y="160" width="126" height="6" rx="3" fill="#0f172a"/>
+    <text class="num" x="1282" y="190">08 / SHIP</text>
+    <text class="bt" x="1282" y="219">发布 / 接入</text>
+    <text class="bd" x="1282" y="247">GIF · 交互 HTML</text>
+    <text class="bd" x="1282" y="267">课件 / 分享 / 存档</text>
+    <text class="bd" x="1282" y="287">MemoryLab</text>
+    <text class="bd" x="1282" y="307">动态图解入口</text>
+    <text class="bd" x="1282" y="336" fill="#94a3b8">/api/tutor/animate</text>
+  </g>
+
+  <!-- Feedback band -->
+  <rect class="band" x="48" y="376" width="1344" height="82" rx="14"/>
+  <text class="band-t" x="70" y="403">回流规则 · FAIL LOOPS</text>
+  <text class="band-x" x="70" y="426">04 组装校验失败  →  回到 02 分镜或 03 底图改写（错误列表回喂 LLM，最多重试 2 次）</text>
+  <text class="band-x" x="70" y="445">07 质检门失败：内容 / 节奏 → 02 分镜；渲染 / 版式 → 03 底图；只有 blocking_issues 清零才进入 08</text>
+
+  <!-- Deliverables -->
+  <text class="num" x="48" y="500">一次跑通的样例 · LSTM CELL GATES</text>
+  <g>
+    <rect class="chip" x="48" y="514" width="152" height="34" rx="9"/><text class="chip-t" x="64" y="536">storyboard.json · 5 拍</text>
+    <rect class="chip" x="210" y="514" width="136" height="34" rx="9"/><text class="chip-t" x="226" y="536">diagram.svg · 29 层</text>
+    <rect class="chip" x="356" y="514" width="146" height="34" rx="9"/><text class="chip-t" x="372" y="536">交互 HTML · 1000px</text>
+    <rect class="chip" x="512" y="514" width="142" height="34" rx="9"/><text class="chip-t" x="528" y="536">GIF · 0.87MB · 23.3s</text>
+    <rect class="chip" x="664" y="514" width="146" height="34" rx="9"/><text class="chip-t" x="680" y="536">最终帧 PNG · 1000×707</text>
+    <rect class="chip" x="820" y="514" width="162" height="34" rx="9"/><text class="chip-t" x="836" y="536">机械 QA · PASS（0 阻断）</text>
+    <rect class="chip" x="992" y="514" width="162" height="34" rx="9"/><text class="chip-t" x="1008" y="536">交互控制 · 6 项全通过</text>
+  </g>
+  <text class="foot" x="48" y="590">产物与提示词：D:\learn\memory-app\动态图解工作流\  ·  README.md / 工作流说明.md  ·  prompts/01_storyboard.md · 02_diagram_svg.md · 03_qa.md</text>
+  <text class="foot" x="1392" y="590" text-anchor="end">2026-12-26 · 动态图解工作流 v1.0</text>
+  <text class="foot" x="48" y="614">参考动画语法：底图几何不动 + 逐拍补标签/图例 + 聚焦当前门/路径 + 最终帧给完整公式（未做位移动画/旁白/MP4）</text>
+</svg>
