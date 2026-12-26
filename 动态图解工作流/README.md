@@ -16,6 +16,7 @@
 | 注意力分数最终帧 PNG | [`dist/attention-score-final.png`](dist/attention-score-final.png) |
 | 工作流总览图 | [`dist/workflow-overview.png`](dist/workflow-overview.png) |
 | 完整方法说明（含接入 MemoryLab 方案） | [`工作流说明.md`](工作流说明.md) |
+| 实现原理解析（每个文件/代码路径/时间轴/踩坑） | [`实现原理解析.md`](实现原理解析.md) |
 
 > GIF / HTML 均自包含，不依赖网络或 MemoryLab 主程序；直接用 Edge / Chrome 打开 HTML 即可操作。
 
@@ -89,6 +90,7 @@ node tools\capture_frames.js --html dist\lstm-cell-demo.html --out build\frames 
 动态图解工作流/
 ├─ README.md                        本文件
 ├─ 工作流说明.md                    通用流程 SOP、质检门、接入 MemoryLab 方案
+├─ 实现原理解析.md                  代码级实现拆解（分镜→SVG→播放器→GIF→QA）
 ├─ schema/storyboard.schema.json    分镜 JSON Schema（v1）
 ├─ prompts/
 │  ├─ 01_storyboard.md              LLM 生成分镜的提示词
