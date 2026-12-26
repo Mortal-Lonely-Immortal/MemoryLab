@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "attention-score",
+  "title": "注意力分数：一个 Query 如何算出权重",
+  "subtitle": "分步动态图解 · 从点积打分到加权求和",
+  "canvas": { "width": 1200, "height": 620 },
+  "theme": "mint-lab",
+  "steps": [
+    {
+      "id": "overview",
+      "badge": "01 / 骨架",
+      "title": "一次注意力：一个 q 向 3 个 K 打分",
+      "body": "同一个 Query q 分别和 3 个 Key 做点积，得到 3 个原始分数；再缩放、softmax 成权重，去加权 3 个 Value。d_k = 4。",
+      "formula": "s = qKᵀ    →    z = s / √d_k    →    α = softmax(z)    →    out = Σᵢ αᵢ Vᵢ",
+      "show": ["part-q", "head-sub-kv", "kv-1", "kv-2", "kv-3"],
+      "focus": ["part-q", "kv-1", "kv-2", "kv-3"],
+      "holdMs": 4200
+    },
+    {
+      "id": "dot",
+      "badge": "02 / 点积",
+      "title": "① 点积打分：q·Kᵢ 越大越匹配",
+      "body": "q=[1,0,1,0] 与 K₁=[1,1,1,0] 点积得 2；与 K₂ 得 1；与 K₃ 得 0。点积越大，说明 q 与这个 Key 的方向越一致。",
+      "formula": "sᵢ = q · Kᵢᵀ    →    s = [2, 1, 0]",
+      "show": ["head-sub-dot", "raw-1", "raw-2", "raw-3"],
+      "focus": ["part-q", "kv-1", "kv-2", "kv-3", "raw-1", "raw-2", "raw-3"],
+      "holdMs": 4400
+    },
+    {
+      "id": "scale",
+      "badge": "03 / 缩放",
+      "title": "② 缩放：除以 √d_k，别让 softmax 饱和",
+      "body": "d_k=4，把每个分数除以 √4=2，得到 [1, 0.5, 0]。维度越高，点积越容易变大；缩放能防止 softmax 过早饱和。",
+      "formula": "zᵢ = sᵢ / √d_k = sᵢ / 2    →    z = [1, 0.5, 0]",
+      "show": ["head-sub-scale", "scale-1", "scale-2", "scale-3"],
+      "focus": ["scale-1", "scale-2", "scale-3", "head-sub-scale"],
+      "holdMs": 4600
+    },
+    {
+      "id": "softmax",
+      "badge": "04 / softmax",
+      "title": "③ softmax：分数变成权重，和为 1",
+      "body": "softmax 把 z 变成和为 1 的权重：α ≈ [0.506, 0.307, 0.186]。权重表示每个 Value 应被关注多少；数值保留三位小数。",
+      "formula": "αᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)    →    α ≈ [0.506, 0.307, 0.186]，Σα ≈ 1.000",
+      "show": ["head-sub-softmax", "weight-1", "weight-2", "weight-3"],
+      "focus": ["weight-1", "weight-2", "weight-3", "head-sub-softmax"],
+      "holdMs": 4800
+    },
+    {
+      "id": "weighted",
+      "badge": "05 / 加权",
+      "title": "④ 加权求和：按权重混合 Value",
+      "body": "用权重对 Value 加权求和：0.506×1 + 0.307×2 + 0.186×3 ≈ 1.68。这里 V 暂用标量便于算完；实际 V 是向量，多个 Query 可并行。",
+      "formula": "out = Σᵢ αᵢ Vᵢ ≈ 0.506×1 + 0.307×2 + 0.186×3 ≈ 1.68",
+      "show": ["head-sub-weighted", "weighted-1", "weighted-2", "weighted-3", "output-box"],
+      "focus": ["weighted-1", "weighted-2", "weighted-3", "output-box"],
+      "holdMs": 5200
+    }
+  ]
+}

@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="attnTitle attnDesc">
+  <title id="attnTitle">注意力分数：一个 Query 如何算出权重</title>
+  <desc id="attnDesc">白底面板中，一个查询 q 与三个键 K 分别点积得到分数 2、1、0；除以根号 d_k（2）后得到 1、0.5、0；softmax 归一化为权重 0.506、0.307、0.186；再把权重与三个 Value 1、2、3 加权求和得到约 1.68。</desc>
+  <style>
+    .bg { fill: #f4f7f9; }
+    .board { fill: #ffffff; stroke: #dbe7eb; stroke-width: 2; }
+    .band { fill: #f7fafc; }
+    .h-main { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15.5px; font-weight: 700; fill: #0f172a; }
+    .h-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.4px; font-weight: 500; fill: #64748b; }
+    .q-card { fill: #0f172a; }
+    .q-title { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 16.5px; font-weight: 700; fill: #ffffff; }
+    .q-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 500; fill: #94a3b8; }
+    .q-chip { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+    .q-val { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #f8fafc; }
+    .q-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 500; fill: #cbd5e1; }
+    .q-hint { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #94a3b8; }
+    .kv-card { fill: #ffffff; stroke: #d8e3e9; stroke-width: 1.4; }
+    .k-pill { fill: #e0f2fe; stroke: #bae6fd; stroke-width: 1; }
+    .k-name { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #0c4a6e; }
+    .vec-chip { fill: #eef2f6; stroke: #dbe3ea; stroke-width: 1; }
+    .vec-val { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+    .v-pill { fill: #fff7ed; stroke: #fed7aa; stroke-width: 1; }
+    .v-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12.2px; font-weight: 700; fill: #9a3412; }
+    .pill-score { fill: #fff7ed; stroke: #fed7aa; stroke-width: 1.2; }
+    .score-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 18px; font-weight: 700; fill: #9a3412; }
+    .pill-scale { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1.2; }
+    .scale-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 18px; font-weight: 700; fill: #1d4ed8; }
+    .pill-weight { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1.2; }
+    .weight-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #065f46; }
+    .track { fill: #d1fae5; }
+    .bar { fill: #10b981; }
+    .pill-contrib { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.2; }
+    .contrib-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.2px; font-weight: 700; fill: #3730a3; }
+    .out { fill: #0f172a; }
+    .out-main { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15.5px; font-weight: 700; fill: #ffffff; }
+    .out-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #94a3b8; }
+    .out-pill { fill: #5eead4; }
+    .out-num { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 700; fill: #0f172a; }
+    .arrow { stroke: #94a3b8; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1200" height="620"/>
+  <rect class="board" x="24" y="48" width="1152" height="548" rx="24"/>
+
+  <!-- Row bands and stage headers (structural, always present) -->
+  <g>
+    <rect class="band" x="200" y="124" width="956" height="104" rx="16"/>
+    <rect class="band" x="200" y="244" width="956" height="104" rx="16"/>
+    <rect class="band" x="200" y="364" width="956" height="104" rx="16"/>
+  </g>
+
+  <g>
+    <text class="h-main" x="214" y="84">Kᵢ / Vᵢ 键值</text>
+    <text class="h-main" x="426" y="84">① 点积打分</text>
+    <text class="h-main" x="598" y="84">② 缩放</text>
+    <text class="h-main" x="770" y="84">③ softmax</text>
+    <text class="h-main" x="972" y="84">④ 加权求和</text>
+  </g>
+
+  <!-- Row-to-row stage arrows -->
+  <g class="arrows">
+    <path class="arrow" d="M 408 176 H 426 M 421 172 L 426 176 L 421 180"/>
+    <path class="arrow" d="M 408 296 H 426 M 421 292 L 426 296 L 421 300"/>
+    <path class="arrow" d="M 408 416 H 426 M 421 412 L 426 416 L 421 420"/>
+
+    <path class="arrow" d="M 558 176 H 598 M 592 172 L 598 176 L 592 180"/>
+    <path class="arrow" d="M 558 296 H 598 M 592 292 L 598 296 L 592 300"/>
+    <path class="arrow" d="M 558 416 H 598 M 592 412 L 598 416 L 592 420"/>
+
+    <path class="arrow" d="M 732 176 H 770 M 764 172 L 770 176 L 764 180"/>
+    <path class="arrow" d="M 732 296 H 770 M 764 292 L 770 296 L 764 300"/>
+    <path class="arrow" d="M 732 416 H 770 M 764 412 L 770 416 L 764 420"/>
+
+    <path class="arrow" d="M 922 176 H 956 M 950 172 L 956 176 L 950 180"/>
+    <path class="arrow" d="M 922 296 H 956 M 950 292 L 956 296 L 950 300"/>
+    <path class="arrow" d="M 922 416 H 956 M 950 412 L 956 416 L 950 420"/>
+  </g>
+
+  <!-- Query card -->
+  <g class="part" data-part="part-q">
+    <text class="h-main" x="40" y="84">QUERY q</text>
+    <text class="h-sub" x="40" y="102">1 个查询 · d_k = 4</text>
+    <rect class="q-card" x="40" y="216" width="152" height="160" rx="16"/>
+    <text class="q-title" x="56" y="246">Query q</text>
+    <text class="q-sub" x="56" y="266">d_k = 4</text>
+    <rect class="q-chip" x="56" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="69" y="299" text-anchor="middle">1</text>
+    <rect class="q-chip" x="87" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="100" y="299" text-anchor="middle">0</text>
+    <rect class="q-chip" x="118" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="131" y="299" text-anchor="middle">1</text>
+    <rect class="q-chip" x="149" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="162" y="299" text-anchor="middle">0</text>
+    <text class="q-text" x="56" y="334">q = [1, 0, 1, 0]</text>
+    <text class="q-hint" x="56" y="354">与每个 Kᵢ 做点积</text>
+  </g>
+
+  <g class="part" data-part="head-sub-kv">
+    <text class="h-sub" x="214" y="102">3 个键值对：K 匹配，V 取值</text>
+  </g>
+
+  <!-- Keys / Values, one row each -->
+  <g class="part" data-part="kv-1" transform="translate(0 176)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₁</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">0</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₁ = 1</text>
+  </g>
+  <g class="part" data-part="kv-2" transform="translate(0 296)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₂</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">0</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₂ = 2</text>
+  </g>
+  <g class="part" data-part="kv-3" transform="translate(0 416)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₃</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">1</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₃ = 3</text>
+  </g>
+
+  <!-- Step 2: raw dot-product scores -->
+  <g class="part" data-part="head-sub-dot">
+    <text class="h-sub" x="426" y="102">sᵢ = q · Kᵢ　原始分数</text>
+  </g>
+  <g class="part" data-part="raw-1" transform="translate(0 176)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₁ = 2</text>
+  </g>
+  <g class="part" data-part="raw-2" transform="translate(0 296)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₂ = 1</text>
+  </g>
+  <g class="part" data-part="raw-3" transform="translate(0 416)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₃ = 0</text>
+  </g>
+
+  <!-- Step 3: scaled scores -->
+  <g class="part" data-part="head-sub-scale">
+    <text class="h-sub" x="598" y="102">zᵢ = sᵢ ÷ √d_k（d_k=4 → ÷2）</text>
+  </g>
+  <g class="part" data-part="scale-1" transform="translate(0 176)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₁ = 1</text>
+  </g>
+  <g class="part" data-part="scale-2" transform="translate(0 296)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₂ = 0.5</text>
+  </g>
+  <g class="part" data-part="scale-3" transform="translate(0 416)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₃ = 0</text>
+  </g>
+
+  <!-- Step 4: softmax weights + bars -->
+  <g class="part" data-part="head-sub-softmax">
+    <text class="h-sub" x="770" y="102">αᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)</text>
+  </g>
+  <g class="part" data-part="weight-1" transform="translate(0 176)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₁ = 0.506</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="51" height="6" rx="3"/>
+  </g>
+  <g class="part" data-part="weight-2" transform="translate(0 296)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₂ = 0.307</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="31" height="6" rx="3"/>
+  </g>
+  <g class="part" data-part="weight-3" transform="translate(0 416)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₃ = 0.186</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="19" height="6" rx="3"/>
+  </g>
+
+  <!-- Step 5: weighted contributions + output -->
+  <g class="part" data-part="head-sub-weighted">
+    <text class="h-sub" x="972" y="102">αᵢ × Vᵢ → 求和</text>
+  </g>
+  <g class="part" data-part="weighted-1" transform="translate(0 176)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.506 × 1 = 0.506</text>
+  </g>
+  <g class="part" data-part="weighted-2" transform="translate(0 296)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.307 × 2 = 0.614</text>
+  </g>
+  <g class="part" data-part="weighted-3" transform="translate(0 416)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.186 × 3 = 0.558</text>
+  </g>
+
+  <g class="part" data-part="output-box">
+    <rect class="out" x="208" y="488" width="948" height="82" rx="16"/>
+    <text class="out-main" x="232" y="523">out = α₁V₁ + α₂V₂ + α₃V₃</text>
+    <text class="out-sub" x="232" y="549">上下文向量：按权重混合 3 个 V（此处 V 用标量 1 / 2 / 3 示意）</text>
+    <rect class="out-pill" x="944" y="500" width="186" height="58" rx="12"/>
+    <text class="out-num" x="1037" y="538" text-anchor="middle">≈ 1.68</text>
+  </g>
+</svg>

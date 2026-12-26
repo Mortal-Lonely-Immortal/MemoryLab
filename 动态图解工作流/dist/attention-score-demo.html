@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>注意力分数：一个 Query 如何算出权重 · 动态图解</title>
+  <style>
+:root {
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #dbe5ea;
+  --paper: #ffffff;
+  --wash: #eef4f6;
+  --mint: #0f6b5c;
+  --mint-soft: #dff3ed;
+  --blue: #2563eb;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  background: var(--wash);
+  color: var(--ink);
+  font-family: "Segoe UI", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.app {
+  width: 1000px;
+  max-width: 100%;
+  background: #f4f7f9;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, .13), 0 2px 8px rgba(15, 23, 42, .06);
+}
+.stage {
+  position: relative;
+  background: #f4f7f9;
+  line-height: 0;
+}
+.stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.brand {
+  position: absolute;
+  left: 24px;
+  top: 17px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  line-height: 1;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  color: #334155;
+  pointer-events: none;
+}
+.brand b { color: var(--mint); font-weight: 700; }
+.brand .mark {
+  width: 8px; height: 8px; border-radius: 2px;
+  background: var(--mint);
+  box-shadow: 0 0 0 3px rgba(15, 107, 92, .12);
+}
+.counter {
+  position: absolute;
+  right: 24px;
+  top: 15px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #64748b;
+  line-height: 1;
+  pointer-events: none;
+}
+.counter b { color: var(--ink); }
+
+/* Diagram parts: timed reveal + focus glow */
+.part { opacity: 0; transition: opacity .55s ease, filter .35s ease; }
+.part.is-on { opacity: 1; }
+[data-part].is-focus { filter: drop-shadow(0 0 6px rgba(37, 99, 235, .55)); }
+.export .part { transition: none !important; }
+
+/* Interactive controls (hidden in the GIF export) */
+.controlbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 9px 20px;
+  background: #ffffff;
+  border-top: 1px solid var(--line);
+}
+.controlbar button {
+  appearance: none;
+  border: 1px solid #cfdae2;
+  background: #ffffff;
+  color: #1e293b;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font: 600 12.5px/1 "Segoe UI", "Microsoft YaHei", sans-serif;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.controlbar button:hover { border-color: #8fb7cf; background: #f5fafc; }
+.controlbar button.primary { background: var(--ink); color: #ffffff; border-color: var(--ink); min-width: 76px; }
+.controlbar button.primary:hover { background: #1e293b; }
+.controlbar .spacer { flex: 1; }
+.dots { display: flex; align-items: center; gap: 6px; }
+.dot {
+  width: 30px; height: 28px;
+  padding: 0 !important;
+  border-radius: 8px !important;
+  font-size: 11px !important;
+  color: #64748b !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.dot:hover { background: #eef4f6 !important; color: var(--ink) !important; }
+.dot.active { background: var(--mint-soft) !important; color: var(--mint) !important; border-color: #b6e2d7 !important; }
+.dot.done { color: #1e293b !important; }
+
+/* Caption */
+.caption {
+  background: #ffffff;
+  padding: 17px 28px 18px;
+  height: 190px;
+  overflow: hidden;
+}
+.badge {
+  display: inline-block;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: var(--mint-soft);
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  line-height: 1.2;
+}
+.caption h1 {
+  margin: 8px 0 5px;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  color: #0f172a;
+}
+.caption p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #475569;
+}
+.formula {
+  display: inline-block;
+  margin-top: 9px;
+  padding: 5px 11px;
+  border-radius: 7px;
+  background: #f1f7f6;
+  border: 1px solid #d9ebe6;
+  color: #134e4a;
+  font-family: "Cambria Math", Georgia, "Times New Roman", "Segoe UI", "Microsoft YaHei", serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: .1px;
+  white-space: pre;
+}
+
+/* Export: only the visual + caption are captured */
+body.export { padding: 0; background: #f4f7f9; min-height: 0; display: block; }
+body.export .app { width: 1000px; max-width: none; border-radius: 0; box-shadow: none; }
+body.export .controlbar { display: none; }
+
+@media (max-width: 1040px) {
+  .app { max-width: 100%; }
+  .caption { height: auto; min-height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .part { transition: none; }
+}
+  </style>
+</head>
+<body>
+  <main id="app" class="app">
+    <section class="stage" aria-label="分步动态图解">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" role="img" aria-labelledby="attnTitle attnDesc">
+  <title id="attnTitle">注意力分数：一个 Query 如何算出权重</title>
+  <desc id="attnDesc">白底面板中，一个查询 q 与三个键 K 分别点积得到分数 2、1、0；除以根号 d_k（2）后得到 1、0.5、0；softmax 归一化为权重 0.506、0.307、0.186；再把权重与三个 Value 1、2、3 加权求和得到约 1.68。</desc>
+  <style>
+    .bg { fill: #f4f7f9; }
+    .board { fill: #ffffff; stroke: #dbe7eb; stroke-width: 2; }
+    .band { fill: #f7fafc; }
+    .h-main { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15.5px; font-weight: 700; fill: #0f172a; }
+    .h-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.4px; font-weight: 500; fill: #64748b; }
+    .q-card { fill: #0f172a; }
+    .q-title { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 16.5px; font-weight: 700; fill: #ffffff; }
+    .q-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 500; fill: #94a3b8; }
+    .q-chip { fill: #1e293b; stroke: #334155; stroke-width: 1; }
+    .q-val { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #f8fafc; }
+    .q-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 500; fill: #cbd5e1; }
+    .q-hint { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #94a3b8; }
+    .kv-card { fill: #ffffff; stroke: #d8e3e9; stroke-width: 1.4; }
+    .k-pill { fill: #e0f2fe; stroke: #bae6fd; stroke-width: 1; }
+    .k-name { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #0c4a6e; }
+    .vec-chip { fill: #eef2f6; stroke: #dbe3ea; stroke-width: 1; }
+    .vec-val { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+    .v-pill { fill: #fff7ed; stroke: #fed7aa; stroke-width: 1; }
+    .v-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 12.2px; font-weight: 700; fill: #9a3412; }
+    .pill-score { fill: #fff7ed; stroke: #fed7aa; stroke-width: 1.2; }
+    .score-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 18px; font-weight: 700; fill: #9a3412; }
+    .pill-scale { fill: #eff6ff; stroke: #bfdbfe; stroke-width: 1.2; }
+    .scale-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 18px; font-weight: 700; fill: #1d4ed8; }
+    .pill-weight { fill: #ecfdf5; stroke: #a7f3d0; stroke-width: 1.2; }
+    .weight-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #065f46; }
+    .track { fill: #d1fae5; }
+    .bar { fill: #10b981; }
+    .pill-contrib { fill: #eef2ff; stroke: #c7d2fe; stroke-width: 1.2; }
+    .contrib-text { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 13.2px; font-weight: 700; fill: #3730a3; }
+    .out { fill: #0f172a; }
+    .out-main { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 15.5px; font-weight: 700; fill: #ffffff; }
+    .out-sub { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 11.5px; fill: #94a3b8; }
+    .out-pill { fill: #5eead4; }
+    .out-num { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 26px; font-weight: 700; fill: #0f172a; }
+    .arrow { stroke: #94a3b8; stroke-width: 1.8; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  </style>
+
+  <rect class="bg" x="0" y="0" width="1200" height="620"/>
+  <rect class="board" x="24" y="48" width="1152" height="548" rx="24"/>
+
+  <!-- Row bands and stage headers (structural, always present) -->
+  <g>
+    <rect class="band" x="200" y="124" width="956" height="104" rx="16"/>
+    <rect class="band" x="200" y="244" width="956" height="104" rx="16"/>
+    <rect class="band" x="200" y="364" width="956" height="104" rx="16"/>
+  </g>
+
+  <g>
+    <text class="h-main" x="214" y="84">Kᵢ / Vᵢ 键值</text>
+    <text class="h-main" x="426" y="84">① 点积打分</text>
+    <text class="h-main" x="598" y="84">② 缩放</text>
+    <text class="h-main" x="770" y="84">③ softmax</text>
+    <text class="h-main" x="972" y="84">④ 加权求和</text>
+  </g>
+
+  <!-- Row-to-row stage arrows -->
+  <g class="arrows">
+    <path class="arrow" d="M 408 176 H 426 M 421 172 L 426 176 L 421 180"/>
+    <path class="arrow" d="M 408 296 H 426 M 421 292 L 426 296 L 421 300"/>
+    <path class="arrow" d="M 408 416 H 426 M 421 412 L 426 416 L 421 420"/>
+
+    <path class="arrow" d="M 558 176 H 598 M 592 172 L 598 176 L 592 180"/>
+    <path class="arrow" d="M 558 296 H 598 M 592 292 L 598 296 L 592 300"/>
+    <path class="arrow" d="M 558 416 H 598 M 592 412 L 598 416 L 592 420"/>
+
+    <path class="arrow" d="M 732 176 H 770 M 764 172 L 770 176 L 764 180"/>
+    <path class="arrow" d="M 732 296 H 770 M 764 292 L 770 296 L 764 300"/>
+    <path class="arrow" d="M 732 416 H 770 M 764 412 L 770 416 L 764 420"/>
+
+    <path class="arrow" d="M 922 176 H 956 M 950 172 L 956 176 L 950 180"/>
+    <path class="arrow" d="M 922 296 H 956 M 950 292 L 956 296 L 950 300"/>
+    <path class="arrow" d="M 922 416 H 956 M 950 412 L 956 416 L 950 420"/>
+  </g>
+
+  <!-- Query card -->
+  <g class="part" data-part="part-q">
+    <text class="h-main" x="40" y="84">QUERY q</text>
+    <text class="h-sub" x="40" y="102">1 个查询 · d_k = 4</text>
+    <rect class="q-card" x="40" y="216" width="152" height="160" rx="16"/>
+    <text class="q-title" x="56" y="246">Query q</text>
+    <text class="q-sub" x="56" y="266">d_k = 4</text>
+    <rect class="q-chip" x="56" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="69" y="299" text-anchor="middle">1</text>
+    <rect class="q-chip" x="87" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="100" y="299" text-anchor="middle">0</text>
+    <rect class="q-chip" x="118" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="131" y="299" text-anchor="middle">1</text>
+    <rect class="q-chip" x="149" y="280" width="26" height="28" rx="6"/>
+    <text class="q-val" x="162" y="299" text-anchor="middle">0</text>
+    <text class="q-text" x="56" y="334">q = [1, 0, 1, 0]</text>
+    <text class="q-hint" x="56" y="354">与每个 Kᵢ 做点积</text>
+  </g>
+
+  <g class="part" data-part="head-sub-kv">
+    <text class="h-sub" x="214" y="102">3 个键值对：K 匹配，V 取值</text>
+  </g>
+
+  <!-- Keys / Values, one row each -->
+  <g class="part" data-part="kv-1" transform="translate(0 176)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₁</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">0</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₁ = 1</text>
+  </g>
+  <g class="part" data-part="kv-2" transform="translate(0 296)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₂</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">0</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₂ = 2</text>
+  </g>
+  <g class="part" data-part="kv-3" transform="translate(0 416)">
+    <rect class="kv-card" x="208" y="-48" width="190" height="96" rx="13"/>
+    <rect class="k-pill" x="220" y="-36" width="36" height="26" rx="7"/>
+    <text class="k-name" x="238" y="-18" text-anchor="middle">K₃</text>
+    <rect class="vec-chip" x="264" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="276" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="293" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="305" y="-18" text-anchor="middle">1</text>
+    <rect class="vec-chip" x="322" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="334" y="-18" text-anchor="middle">0</text>
+    <rect class="vec-chip" x="351" y="-35" width="24" height="24" rx="6"/>
+    <text class="vec-val" x="363" y="-18" text-anchor="middle">1</text>
+    <rect class="v-pill" x="220" y="8" width="84" height="26" rx="7"/>
+    <text class="v-text" x="262" y="25" text-anchor="middle">V₃ = 3</text>
+  </g>
+
+  <!-- Step 2: raw dot-product scores -->
+  <g class="part" data-part="head-sub-dot">
+    <text class="h-sub" x="426" y="102">sᵢ = q · Kᵢ　原始分数</text>
+  </g>
+  <g class="part" data-part="raw-1" transform="translate(0 176)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₁ = 2</text>
+  </g>
+  <g class="part" data-part="raw-2" transform="translate(0 296)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₂ = 1</text>
+  </g>
+  <g class="part" data-part="raw-3" transform="translate(0 416)">
+    <rect class="pill-score" x="442" y="-24" width="106" height="48" rx="12"/>
+    <text class="score-text" x="495" y="6" text-anchor="middle">s₃ = 0</text>
+  </g>
+
+  <!-- Step 3: scaled scores -->
+  <g class="part" data-part="head-sub-scale">
+    <text class="h-sub" x="598" y="102">zᵢ = sᵢ ÷ √d_k（d_k=4 → ÷2）</text>
+  </g>
+  <g class="part" data-part="scale-1" transform="translate(0 176)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₁ = 1</text>
+  </g>
+  <g class="part" data-part="scale-2" transform="translate(0 296)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₂ = 0.5</text>
+  </g>
+  <g class="part" data-part="scale-3" transform="translate(0 416)">
+    <rect class="pill-scale" x="614" y="-24" width="106" height="48" rx="12"/>
+    <text class="scale-text" x="667" y="6" text-anchor="middle">z₃ = 0</text>
+  </g>
+
+  <!-- Step 4: softmax weights + bars -->
+  <g class="part" data-part="head-sub-softmax">
+    <text class="h-sub" x="770" y="102">αᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)</text>
+  </g>
+  <g class="part" data-part="weight-1" transform="translate(0 176)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₁ = 0.506</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="51" height="6" rx="3"/>
+  </g>
+  <g class="part" data-part="weight-2" transform="translate(0 296)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₂ = 0.307</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="31" height="6" rx="3"/>
+  </g>
+  <g class="part" data-part="weight-3" transform="translate(0 416)">
+    <rect class="pill-weight" x="800" y="-26" width="108" height="34" rx="10"/>
+    <text class="weight-text" x="854" y="-3" text-anchor="middle">α₃ = 0.186</text>
+    <rect class="track" x="804" y="19" width="100" height="6" rx="3"/>
+    <rect class="bar" x="804" y="19" width="19" height="6" rx="3"/>
+  </g>
+
+  <!-- Step 5: weighted contributions + output -->
+  <g class="part" data-part="head-sub-weighted">
+    <text class="h-sub" x="972" y="102">αᵢ × Vᵢ → 求和</text>
+  </g>
+  <g class="part" data-part="weighted-1" transform="translate(0 176)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.506 × 1 = 0.506</text>
+  </g>
+  <g class="part" data-part="weighted-2" transform="translate(0 296)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.307 × 2 = 0.614</text>
+  </g>
+  <g class="part" data-part="weighted-3" transform="translate(0 416)">
+    <rect class="pill-contrib" x="980" y="-22" width="160" height="44" rx="11"/>
+    <text class="contrib-text" x="1060" y="5" text-anchor="middle">0.186 × 3 = 0.558</text>
+  </g>
+
+  <g class="part" data-part="output-box">
+    <rect class="out" x="208" y="488" width="948" height="82" rx="16"/>
+    <text class="out-main" x="232" y="523">out = α₁V₁ + α₂V₂ + α₃V₃</text>
+    <text class="out-sub" x="232" y="549">上下文向量：按权重混合 3 个 V（此处 V 用标量 1 / 2 / 3 示意）</text>
+    <rect class="out-pill" x="944" y="500" width="186" height="58" rx="12"/>
+    <text class="out-num" x="1037" y="538" text-anchor="middle">≈ 1.68</text>
+  </g>
+</svg>
+      <div class="brand"><span class="mark" aria-hidden="true"></span>MEMORY LAB <b>· 动态图解</b></div>
+      <div class="counter"><b id="stepNow">01</b> / <span id="stepTotal">05</span></div>
+    </section>
+
+    <div class="controlbar" aria-label="播放控制">
+      <button id="btnPlay" class="primary" type="button" aria-label="暂停播放">暂停</button>
+      <button id="btnPrev" type="button" aria-label="上一步">← 上一步</button>
+      <button id="btnNext" type="button" aria-label="下一步">下一步 →</button>
+      <button id="btnReplay" type="button" aria-label="从头重播">↺ 重播</button>
+      <span class="spacer"></span>
+      <div class="dots" id="dots" role="group" aria-label="步骤"></div>
+    </div>
+
+    <section class="caption" aria-live="polite" aria-atomic="true">
+      <span class="badge" id="stepBadge"></span>
+      <h1 id="stepTitle"></h1>
+      <p id="stepBody"></p>
+      <div class="formula" id="stepFormula"></div>
+    </section>
+  </main>
+
+  <script>
+    window.STORYBOARD = {"schema_version": 1, "id": "attention-score", "title": "注意力分数：一个 Query 如何算出权重", "subtitle": "分步动态图解 · 从点积打分到加权求和", "canvas": {"width": 1200, "height": 620}, "theme": "mint-lab", "steps": [{"id": "overview", "badge": "01 / 骨架", "title": "一次注意力：一个 q 向 3 个 K 打分", "body": "同一个 Query q 分别和 3 个 Key 做点积，得到 3 个原始分数；再缩放、softmax 成权重，去加权 3 个 Value。d_k = 4。", "formula": "s = qKᵀ    →    z = s / √d_k    →    α = softmax(z)    →    out = Σᵢ αᵢ Vᵢ", "show": ["part-q", "head-sub-kv", "kv-1", "kv-2", "kv-3"], "focus": ["part-q", "kv-1", "kv-2", "kv-3"], "holdMs": 4200}, {"id": "dot", "badge": "02 / 点积", "title": "① 点积打分：q·Kᵢ 越大越匹配", "body": "q=[1,0,1,0] 与 K₁=[1,1,1,0] 点积得 2；与 K₂ 得 1；与 K₃ 得 0。点积越大，说明 q 与这个 Key 的方向越一致。", "formula": "sᵢ = q · Kᵢᵀ    →    s = [2, 1, 0]", "show": ["head-sub-dot", "raw-1", "raw-2", "raw-3"], "focus": ["part-q", "kv-1", "kv-2", "kv-3", "raw-1", "raw-2", "raw-3"], "holdMs": 4400}, {"id": "scale", "badge": "03 / 缩放", "title": "② 缩放：除以 √d_k，别让 softmax 饱和", "body": "d_k=4，把每个分数除以 √4=2，得到 [1, 0.5, 0]。维度越高，点积越容易变大；缩放能防止 softmax 过早饱和。", "formula": "zᵢ = sᵢ / √d_k = sᵢ / 2    →    z = [1, 0.5, 0]", "show": ["head-sub-scale", "scale-1", "scale-2", "scale-3"], "focus": ["scale-1", "scale-2", "scale-3", "head-sub-scale"], "holdMs": 4600}, {"id": "softmax", "badge": "04 / softmax", "title": "③ softmax：分数变成权重，和为 1", "body": "softmax 把 z 变成和为 1 的权重：α ≈ [0.506, 0.307, 0.186]。权重表示每个 Value 应被关注多少；数值保留三位小数。", "formula": "αᵢ = exp(zᵢ) / Σⱼ exp(zⱼ)    →    α ≈ [0.506, 0.307, 0.186]，Σα ≈ 1.000", "show": ["head-sub-softmax", "weight-1", "weight-2", "weight-3"], "focus": ["weight-1", "weight-2", "weight-3", "head-sub-softmax"], "holdMs": 4800}, {"id": "weighted", "badge": "05 / 加权", "title": "④ 加权求和：按权重混合 Value", "body": "用权重对 Value 加权求和：0.506×1 + 0.307×2 + 0.186×3 ≈ 1.68。这里 V 暂用标量便于算完；实际 V 是向量，多个 Query 可并行。", "formula": "out = Σᵢ αᵢ Vᵢ ≈ 0.506×1 + 0.307×2 + 0.186×3 ≈ 1.68", "show": ["head-sub-weighted", "weighted-1", "weighted-2", "weighted-3", "output-box"], "focus": ["weighted-1", "weighted-2", "weighted-3", "output-box"], "holdMs": 5200}]};
+  </script>
+  <script>
+/* Generic storyboard player for animated teaching diagrams.
+ * The build step injects STORYBOARD (JSON) and the diagram SVG inline.
+ * Interactive mode plays/scrubs the steps; ?export=1 freezes controls and
+ * exposes window.__seek(ms) so an automated renderer can capture GIF frames.
+ */
+(function () {
+  'use strict';
+  var S = window.STORYBOARD || {};
+  var steps = Array.isArray(S.steps) ? S.steps : [];
+  if (!steps.length) return;
+
+  var exportMode = new URLSearchParams(location.search).get('export') === '1';
+  if (exportMode) document.body.classList.add('export');
+
+  var $ = function (id) { return document.getElementById(id); };
+  var els = {
+    stepNow: $('stepNow'), stepTotal: $('stepTotal'), stepBadge: $('stepBadge'),
+    stepTitle: $('stepTitle'), stepBody: $('stepBody'), stepFormula: $('stepFormula'),
+    dots: $('dots'), btnPlay: $('btnPlay'), btnPrev: $('btnPrev'), btnNext: $('btnNext'), btnReplay: $('btnReplay')
+  };
+  var parts = Array.prototype.slice.call(document.querySelectorAll('[data-part]'));
+  var firstStep = new Map();
+  steps.forEach(function (s, i) {
+    (s.show || []).forEach(function (id) {
+      if (!firstStep.has(id)) firstStep.set(id, i);
+    });
+  });
+
+  var starts = [];
+  var total = 0;
+  steps.forEach(function (s) {
+    starts.push(total);
+    total += Math.max(1000, Number(s.holdMs) || 4000);
+  });
+
+  var idx = 0;
+  var elapsed = 0;
+  var playing = false;
+  var raf = 0;
+  var lastTs = 0;
+  var shownStep = -1;
+
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function stepAt(t) {
+    var k = 0;
+    while (k + 1 < steps.length && starts[k + 1] <= t) k++;
+    return k;
+  }
+
+  function setCaption(k) {
+    var s = steps[k] || {};
+    els.stepBadge.textContent = s.badge || '';
+    els.stepTitle.textContent = s.title || '';
+    els.stepBody.textContent = s.body || '';
+    els.stepFormula.textContent = s.formula || '';
+    els.stepFormula.style.display = s.formula ? 'inline-block' : 'none';
+    els.stepNow.textContent = String(k + 1).padStart(2, '0');
+    Array.prototype.forEach.call(els.dots.children, function (d, i) {
+      d.classList.toggle('active', i === k);
+      d.classList.toggle('done', i < k);
+      d.setAttribute('aria-current', i === k ? 'step' : 'false');
+    });
+  }
+
+  function focusSet(k) {
+    return new Set((steps[k] && steps[k].focus) || []);
+  }
+
+  // Interactive mode: CSS transitions handle opacity; classes drive state.
+  function applyStep(k) {
+    var focus = focusSet(k);
+    parts.forEach(function (p) {
+      var id = p.getAttribute('data-part');
+      var fs = firstStep.has(id) ? firstStep.get(id) : null;
+      p.classList.toggle('is-on', fs !== null && fs <= k);
+      p.classList.toggle('is-focus', focus.has(id));
+    });
+    setCaption(k);
+  }
+
+  // Export mode: determine every opacity from the timeline only, so screenshots
+  // at arbitrary timestamps are deterministic and need no CSS animation clock.
+  function renderAt(t) {
+    var k = stepAt(t);
+    var focus = focusSet(k);
+    parts.forEach(function (p) {
+      var id = p.getAttribute('data-part');
+      var fs = firstStep.has(id) ? firstStep.get(id) : null;
+      var a = 0;
+      // Structural parts (cell body, gates, operators) are not "revealed" by
+      // any step: they form the permanent diagram and must stay visible.
+      if (fs === null) a = 1;
+      else if (fs <= k) a = clamp((t - starts[fs]) / 650, 0, 1);
+      p.style.opacity = a.toFixed(3);
+      p.classList.toggle('is-focus', focus.has(id));
+    });
+    setCaption(k);
+  }
+
+  window.__duration = total;
+  window.__steps = starts;
+  window.__seek = function (t) {
+    t = Number(t) || 0;
+    renderAt(clamp(t, 0, total));
+  };
+
+  if (exportMode) {
+    renderAt(0);
+    var ready = function () { window.__ready = true; };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready); else ready();
+    return;
+  }
+
+  els.stepTotal.textContent = String(steps.length).padStart(2, '0');
+  steps.forEach(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot';
+    b.textContent = String(i + 1).padStart(2, '0');
+    b.title = s.badge || ('第 ' + (i + 1) + ' 步');
+    b.setAttribute('aria-label', '跳到第 ' + (i + 1) + ' 步：' + (s.title || ''));
+    b.addEventListener('click', function () { goToStep(i); });
+    els.dots.appendChild(b);
+  });
+
+  applyStep(0);
+
+  function updatePlayLabel() {
+    els.btnPlay.textContent = playing ? '暂停' : (elapsed >= total - 1 ? '重播' : '播放');
+    els.btnPlay.setAttribute('aria-label', playing ? '暂停播放' : '开始播放');
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    var dt = Math.min(100, ts - lastTs);
+    lastTs = ts;
+    elapsed += dt;
+    if (elapsed >= total) {
+      elapsed = total;
+      playing = false;
+      shownStep = steps.length - 1;
+      applyStep(shownStep);
+      updatePlayLabel();
+      return;
+    }
+    var k = stepAt(elapsed);
+    if (k !== shownStep) {
+      shownStep = k;
+      applyStep(k);
+    }
+    updatePlayLabel();
+    raf = requestAnimationFrame(tick);
+  }
+
+  function play() {
+    if (elapsed >= total - 1) {
+      elapsed = 0;
+      shownStep = 0;
+      applyStep(0);
+    }
+    playing = true;
+    lastTs = 0;
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(tick);
+    updatePlayLabel();
+  }
+
+  function pause() {
+    playing = false;
+    cancelAnimationFrame(raf);
+    updatePlayLabel();
+  }
+
+  function goToStep(k) {
+    pause();
+    k = clamp(k, 0, steps.length - 1);
+    elapsed = starts[k] + 1;
+    shownStep = k;
+    applyStep(k);
+    updatePlayLabel();
+  }
+
+  els.btnPlay.addEventListener('click', function () { if (playing) pause(); else play(); });
+  els.btnPrev.addEventListener('click', function () { goToStep(stepAt(elapsed) - 1); });
+  els.btnNext.addEventListener('click', function () { goToStep(stepAt(elapsed) + 1); });
+  els.btnReplay.addEventListener('click', function () {
+    elapsed = 0; shownStep = 0; applyStep(0); play();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName || '')) return;
+    if (ev.key === ' ') { ev.preventDefault(); if (playing) pause(); else play(); }
+    if (ev.key === 'ArrowRight') goToStep(stepAt(elapsed) + 1);
+    if (ev.key === 'ArrowLeft') goToStep(stepAt(elapsed) - 1);
+  });
+
+  updatePlayLabel();
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    setTimeout(function () { shownStep = 0; applyStep(0); play(); }, 320);
+  }
+})();
+  </script>
+</body>
+</html>
