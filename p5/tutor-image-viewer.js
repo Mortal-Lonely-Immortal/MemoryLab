@@ -311,12 +311,12 @@
         e.stopPropagation();
         var box = zoomBtn.closest('.dt-figure');
         var iframe = box && box.querySelector('iframe');
+        var figImg = box && box.querySelector('.dt-figure-img');
+        var figTitle = (box && box.getAttribute('data-caption')) || '导师图解';
         if (iframe) {
-          open({
-            kind: 'html',
-            html: iframe.getAttribute('srcdoc') || '',
-            title: (box.getAttribute('data-caption') || '导师图解')
-          });
+          open({ kind: 'html', html: iframe.getAttribute('srcdoc') || '', title: figTitle });
+        } else if (figImg) {
+          open({ kind: 'image', src: figImg.currentSrc || figImg.getAttribute('src') || '', title: figTitle });
         }
       }
     }, true);

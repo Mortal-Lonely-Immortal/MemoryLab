@@ -393,6 +393,52 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
     return '<div class="dt-figure-slot" data-figure-id="' + esc(id) + '">' +
       '<span class="dt-figure-loading">FIGURE ' + esc(id) + '</span> generating' + esc(cap) + '</div>';
   }
+  // Generated tutor figures are self-contained inline-SVG documents. Render the
+  // SVG as a data-URL <img> instead of a sandboxed srcdoc <iframe>: the lazy,
+  // sandboxed frame could stay blank (#f5f5f5) in Edge while its caption and
+  // buttons were already visible. An <img> paints with the message, scales
+  // losslessly to any aspect ratio, and the pan/zoom viewer already handles it.
+  // Only richer HTML figures (multiple SVGs or HTML layout around the diagram)
+  // keep the sandboxed iframe as a fallback.
+  function svgFigureFromHtml(html) {
+    var raw = String(html || '');
+    if (!raw) return null;
+    var lower = raw.toLowerCase();
+    var a = lower.indexOf('<svg'), b = lower.lastIndexOf('</svg>');
+    if (a < 0 || b <= a) return null;
+    var svg = raw.slice(a, b + 6);
+    var outside = raw.slice(0, a) + raw.slice(b + 6);
+    var rest = outside.replace(/<head\b[^>]*>[\s\S]*?<\/head>/gi, '')
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<!doctype[^>]*>/gi, '')
+      .replace(/<\/?(?:html|body|meta|title|link)\b[^>]*>/gi, '')
+      .trim();
+    // Multiple top-level SVGs, HTML around the diagram, scripts, or CSS classes
+    // styled outside the SVG need a real document -> iframe fallback.
+    if (rest || /<script\b/i.test(svg) || /<foreignObject\b/i.test(svg)) return null;
+    if (/\sclass\s*=/i.test(svg) && /<style\b/i.test(outside)) return null;
+    var aspect = 1.5;
+    var vb = svg.match(/\bviewBox\s*=\s*["']\s*([-\d.]+)[ ,]+([-\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)\s*["']/i);
+    if (vb) {
+      var vw = parseFloat(vb[3]), vh = parseFloat(vb[4]);
+      if (vw > 0 && vh > 0) {
+        aspect = vw / vh;
+        // A viewBox-only SVG defaults to a tiny 225x150 intrinsic size in <img>.
+        // Pin its logical size so the full-screen viewer opens at diagram scale.
+        var openTag = svg.match(/^<svg\b[^>]*>/i);
+        if (openTag) {
+          var newOpen = openTag[0];
+          if (!/\bwidth\s*=/i.test(newOpen)) newOpen = newOpen.replace(/^<svg\b/i, '<svg width="' + vw + '"');
+          if (!/\bheight\s*=/i.test(newOpen)) newOpen = newOpen.replace(/^<svg\b/i, '<svg height="' + vh + '"');
+          svg = newOpen + svg.slice(openTag[0].length);
+        }
+      }
+    }
+    var src = '';
+    try { src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))); } catch (e) { return null; }
+    return { src: src, aspect: aspect };
+  }
   function tutorFigureHtml(f) {
     var id = f && f.id != null ? f.id : 1;
     var cap = (f && f.caption) || ('Figure ' + id);
@@ -400,6 +446,16 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       var html = String(f.html || '').trim();
       if (!html) return '';
       if (!/<html[\s>]/i.test(html)) html = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#f5f5f5;}svg{max-width:100%;height:auto;display:block;}</style></head><body>' + html + '</body></html>';
+      var saveKey = registerFigure(f);
+      var svgFig = svgFigureFromHtml(html);
+      if (svgFig) {
+        return '<figure class="dt-figure dt-figure-html dt-figure-svg" data-figure-id="' + esc(id) + '" data-caption="' + esc(cap) + '">' +
+          '<div class="dt-figure-canvas" data-dt-figure-open="1" title="点击放大查看" style="aspect-ratio:' + esc(svgFig.aspect.toFixed(4)) + ';">' +
+            '<img class="dt-figure-img" src="' + esc(svgFig.src) + '" alt="' + esc(cap) + '" draggable="false">' +
+          '</div>' +
+          '<figcaption>' + esc(cap) + '</figcaption>' +
+          '<div class="dt-figure-actions"><button class="dt-mini-btn" type="button" data-dt-figure-open="1">ZOOM 放大查看</button><button class="dt-mini-btn" type="button" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
+      }
       if (!/Content-Security-Policy/i.test(html)) {
         var csp = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:;">';
         if (/<head[^>]*>/i.test(html)) html = html.replace(/<head[^>]*>/i, function (m) { return m + csp; });
@@ -408,13 +464,13 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       // The planner draws on a fixed 1200x800 canvas. We render that canvas at its
       // logical size and scale the iframe from the outside, so the figure never
       // clips behind an inner scrollbar. Hide any accidental overflow inside too.
+      // Load the fallback eagerly: a deferred lazy frame can miss its first paint.
       var fitCss = '<style>html,body{overflow:hidden!important;}</style>';
       if (/<\/head>/i.test(html)) html = html.replace(/<\/head>/i, fitCss + '</head>');
       else if (/<html[^>]*>/i.test(html)) html = html.replace(/<html[^>]*>/i, function (m) { return m + '<head>' + fitCss + '</head>'; });
-      var saveKey = registerFigure(f);
       return '<figure class="dt-figure dt-figure-html" data-figure-id="' + esc(id) + '" data-caption="' + esc(cap) + '">' +
         '<div class="dt-figure-canvas" data-dt-figure-open="1" title="点击放大查看">' +
-          '<iframe class="dt-figure-frame" width="1200" height="800" sandbox="" loading="lazy" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
+          '<iframe class="dt-figure-frame" width="1200" height="800" sandbox="" title="' + esc(cap) + '" srcdoc="' + esc(html) + '"></iframe>' +
         '</div>' +
         '<figcaption>' + esc(cap) + '</figcaption>' +
         '<div class="dt-figure-actions"><button class="dt-mini-btn" type="button" data-dt-figure-open="1">ZOOM 放大查看</button><button class="dt-mini-btn" type="button" onclick="DTWorkspace.saveFigure(\'' + esc(saveKey) + '\')">SAVE TO NOTEBOOK 保存到笔记</button></div></figure>';
@@ -481,6 +537,12 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       var html = tutorFigureHtml(f);
       if (html) body += html;
     });
+    // A single planner response can leave extra [[FIGURE:n]] slots behind (for
+    // example a two-marker answer with only one returned figure). Once planning
+    // is finished, drop any unfilled slots instead of showing "generating" forever.
+    if (m && (m.figureState === 'done' || m.figureState === 'error')) {
+      body = body.replace(/<div class="dt-figure-slot"[^>]*>[\s\S]*?<\/div>/g, '');
+    }
     return body;
   }
   function shouldPlanTutorFigures(text) {
@@ -864,7 +926,11 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       state.chat.attachments = [];
       state.chat.generated = [];
       state.chat.messages = (s.messages || []).map(function (m) {
-        return { role: (m.role === 'assistant' ? 'assistant' : (m.role === 'system' ? 'sys' : 'user')), text: m.content || m.text || '' };
+        // Figures are transient and are not stored with the transcript. Mark
+        // restored answers as settled so their [[FIGURE:n]] markers do not sit
+        // on "generating" forever; the target answer below is re-planned, and
+        // any other answer can still be regenerated with its FIGURE button.
+        return { role: (m.role === 'assistant' ? 'assistant' : (m.role === 'system' ? 'sys' : 'user')), text: m.content || m.text || '', figureState: 'done' };
       }).filter(function (m) { return m.text; });
       state.chat.busy = false;
       state.chat.status = '已恢复 · ' + (s.title || id);
@@ -2857,8 +2923,9 @@ description: Memory Lab 学习导师 · Vibe Learning × i-have-adhd
       }
       // Reuse the same pan/zoom viewer as inline tutor figures. It fits the whole
       // 1200x800 canvas on open; wheel zooms, drag pans, double-click/Esc resets/closes.
-      if (window.TutorImageViewer && html) {
-        window.TutorImageViewer.open({ kind: 'html', html: html, title: title });
+      var svgFig = typeof svgFigureFromHtml === 'function' ? svgFigureFromHtml(html) : null;
+      if (window.TutorImageViewer && (svgFig || html)) {
+        window.TutorImageViewer.open(svgFig ? { kind: 'image', src: svgFig.src, title: title } : { kind: 'html', html: html, title: title });
         return;
       }
       var body = '<div class="dt-saved-figure"><iframe sandbox="" src="/api/tutor/figures/' + id + '/file" title="' + esc(title) + '"></iframe></div>' +
