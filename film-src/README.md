@@ -68,3 +68,50 @@ Not shipped with the app. This directory renders the default opening film:
 - 1.0.22 verification: 1080p stills 1.10/3.25 s, 1280 black/white, brainview side
   crop, 1018x1200 black/white mobile; QA 37/37, qa3d 26/26, qa-theme 42/42,
   qa-music 44/44, deployed three themes; no new blind round (reference-directed).
+
+## 1.0.24 look (current; user direction)
+- **Brain = same marble as the bust.** `marbleMat('brain')` reuses LOOK.marble palette,
+  veining/clouds, chisel marks, pores, dust, a few chips and the same physical response;
+  vertex colour drives fold patina (sulci darkened to 0.34 + settled dust), no blue,
+  no glaze/metal/analytic highlight, no blue lights/emissive. Inner fill light warm
+  0.36, impact flash warm, halo restored. Geometry unchanged from 1.0.22 (65k verts)
+  except scaled ~6% smaller and seated lower/forward.
+- **Intact complete head:** `buildHairCrown(scanGeo)` takes the scan's own crown above
+  a wavy hairline, offsets along normals and sculpts a classical updo (centre part,
+  ~6 wavy front-to-back locks, fine strand grooves, crown swell, faded blend into the
+  temple/nape curls), using `marbleMat('hair')`. Visible pre-burst; hidden at burst.
+  `?nohair=1` compares without it.
+- **Crack:** 13 top chunks now `[marbleMat('statue'), freshStoneMat()]` (marble outside,
+  rough fresh stone inside), 0.036-0.052 thick, start upright on the dome; 7 stone
+  chips. Tear line: base 0.876, +0.032 sides, +0.100 back -> brow-open, back/side
+  skull rim stays high and cradles the brain.
+- **Brain size/position:** sx .282/sy .300/sz .430 (was .300/.315/.448), x offset
+  .186, group y .985 z .085 (was 1.00/.095), final scale ~0.99 (was 1.015), focus
+  (0.035, 1.12, 0.30).
+- Unchanged: camera/timeline, 24 fps x 112, 3-subframe blur, DoF, god rays, marble
+  bust, wet film/meniscus, pre-roll and legacy `?film3d=1`; 1.0.23 features untouched.
+- Verification 1.0.24: 1280 black 0.55/1.10/3.25 s, 1080 key frames, white desktop/
+  mobile, black mobile, `?brainview=1`; QA 37/37, qa3d 26/26, qa-theme 42/42,
+  qa-music 44/44, deployed 8080 three themes, 18082 live 0 errors / auto-close 5.10 s.
+  No new blind round (user-directed); 1.0.20 blind baseline (5/10) still recorded.
+
+## 1.0.25 look (current)
+- **Pale-blue marble brain**: `LOOK.brainMarble` (black base #acd2f4 / vein #6388ab /
+  grime #456380 / dust #d4e7f6; white #afd4f5 / #6689aa / #48627d / #d9eaf8) through
+  the same `marbleMat('brain')` (veins, tool marks, pores, dust, few chips, clearcoat
+  0.18 / roughness .46 / env .55; emissive 0, metalness 0, no blue glaze/glow).
+  Inner fill light cool-white 0.50, impact flash cool-neutral.
+- **Brain modeling**: detail 72 (≈53k verts/hemisphere, ≈106k total); gyri frequencies
+  4.4 / 7.8 / 12.6 (was 5.4 / 9.6 / 14), rounder powers, weights .62/.27/.11, plus
+  2.6-freq bigFold, a shallow central sulcus across each crown, relief ~0.055 world;
+  cerebellum detail 32, 72 sites, 58-freq folia. Size/position kept from 1.0.24.
+- **Hair crown**: 8.2-freq thinner locks, 3-level strand grooves, fine noise; added a
+  classical coiled topknot/bun (64x40 sphere, spiral coils, same hair marble) behind
+  the crown; hidden with the crown at the burst.
+- **Chunks/rim**: 13 chunks thickened to 0.040–0.062 (ring 0.038–0.058), 6x28 grid,
+  slightly smaller arcs; 7 chips 3x14 thicker; 7+3 marble/fresh-stone rim shards
+  re-enabled at sides/back only (`?norim=1` off).
+- Verified: black 0.55/1.10/3.25, white 3.25, black mobile, 1080 key frames; QA
+  37/37, qa3d 26/26, qa-theme 42/42, qa-music 44/44, deployed 8080 (film OK; old
+  Docker backend still 404s the unrelated 1.0.23 heatmap endpoint), 18082 live 0
+  errors, auto-close ~5.1 s. No new blind round.

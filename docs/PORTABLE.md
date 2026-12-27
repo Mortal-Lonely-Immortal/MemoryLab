@@ -68,7 +68,7 @@ then restarts. Zip entries must use forward slashes; build with Python
 can be verified against the installed tree by comparing hashes of `app/` and
 `backend/` before publishing.
 
-Current package: `desktop/dist/MemoryLab-Update-1.0.22.zip` (~86.9 MB, 134 entries, SHA256 `C4580AA9F2AEE2790589B9F75325B630E385FC848369CB714DF4F8023740AFE8`; 1.0.22 reference-driven brain rework: deep cobalt wet-lacquer material with analytical blue-white wet highlights, ~65k-vertex dense worm gyri from domain-warped iso-ridge noise, anatomical massing (tapered frontal pole, temporal lobes, wider longitudinal fissure, larger foliated cerebellum), pure blue with no vessels/blood/meninges; six 24 fps streams and posters re-rendered at `?v=20261217c`; 1.0.21 marble chisel marks / spalls / dust and wet waterline + meniscus retained).
+Current package: `desktop/dist/MemoryLab-Update-1.0.25.zip` (~86.1 MB, 133 entries, SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`; built from the current 1.0.23 portable app/backend/nginx + 1.0.25 opening film: refined modeling — pale-blue marble brain (#acd2f4) with finer 106k-vertex anatomical gyri/central sulcus/cerebellum, finer 8.2-freq hair crown with classical coiled topknot, thicker 6x28 stone chunks and re-enabled marble rim shards; 1.0.24 intact-updo → crack → cradled brain sequence retained; six 24 fps streams + posters re-rendered at `?v=20261223b`).
 
 ## Build
 

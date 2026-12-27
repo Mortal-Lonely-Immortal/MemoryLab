@@ -101,7 +101,7 @@
   // Cache-bust the stream files: the 1.0.21 recapture reuses the same
   // filenames, while nginx keeps `assets/` cached for a day. The query string
   // makes a refreshed page fetch the new camera-curve encode immediately.
-  var FILM_ASSET_V = '20261217c';
+  var FILM_ASSET_V = '20261223b';
   function cineSrc(theme, bucket) {
     return assetUrl('assets/film/cinema-' + theme + '-' + bucket + '.mp4') + '?v=' + FILM_ASSET_V;
   }

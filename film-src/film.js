@@ -21,7 +21,7 @@ const H = parseInt(QS.get('h') || '1080', 10);
 const IS_MOBILE = BUCKET === 'mobile';
 const IS_TABLET = BUCKET === 'tablet';
 const LOW = QUALITY === 'previs' || QUALITY === 'low';
-const DEBUG = { nofx: QS.has('nofx'), depth: QS.has('depth'), norings: QS.has('norings'), noorb: QS.has('noorb'), nodust: QS.has('nodust'), norays: QS.has('norays'), nobloom: QS.has('nobloom'), nodof: QS.has('nodof'), noshards: QS.has('noshards'), nobrain: QS.has('nobrain'), norim: QS.has('norim'), nochips: QS.has('nochips'), nocap: QS.has('nocap'), brainview: QS.has('brainview'), dbg: QS.get('dbg') || '' };
+const DEBUG = { nofx: QS.has('nofx'), depth: QS.has('depth'), norings: QS.has('norings'), noorb: QS.has('noorb'), nodust: QS.has('nodust'), norays: QS.has('norays'), nobloom: QS.has('nobloom'), nodof: QS.has('nodof'), noshards: QS.has('noshards'), nobrain: QS.has('nobrain'), norim: QS.has('norim'), nochips: QS.has('nochips'), nocap: QS.has('nocap'), brainview: QS.has('brainview'), nohair: QS.has('nohair'), dbg: QS.get('dbg') || '' };
 const MIRROR_Y = -0.64;
 const TIMELINE = { burst: 0.95, slowIn: 1.55, slowFull: 2.10, end: 4.35 };
 const SLOW_RATE = 0.34;
@@ -46,7 +46,8 @@ const LOOKS = {
     fill: { color: '#c0bdb6', intensity: 0.58, pos: [3.0, 0.5, 4.2] },
     hemi: { sky: '#3c3834', ground: '#070606', intensity: 0.25 },
     redLight: { color: '#ff9668', intensity: 11, pos: [2.6, 1.9, -2.9] },
-    brain: { color: '#2149ff', glow: '#1e48ff', light: 0.10, emissive: 0.82, key: 2.2 },
+    brain: { color: '#acd2f4', glow: '#cfe6ff', light: 0.50, emissive: 0.0 },
+    brainMarble: { base: '#acd2f4', vein: '#6388ab', grime: '#456380', dust: '#d4e7f6' },
     marble: { base: '#dcd6c7', vein: '#6c6254', grime: '#5a5246', dust: '#b9b3a6' },
     boneOuter: { base: '#e4dcc8', stain: '#c9b998', crack: '#7c6c55' },
     boneInner: { base: '#9c8068', stain: '#b39674', pore: '#5a4636' },
@@ -56,7 +57,7 @@ const LOOKS = {
     grain: 0.066, vignette: 0.35, ca: 0.00035,
     tint: [1.0, 0.992, 0.965], lift: [0.024, 0.020, 0.018], contrast: 1.0, sat: 0.94,
     shadowTint: [-0.002, 0.002, 0.008], hiTint: [0.018, 0.008, -0.006],
-    halo: '#ffc09a',
+    halo: '#ff9a5a',
   },
   white: {
     exposure: 0.99,
@@ -69,7 +70,8 @@ const LOOKS = {
     fill: { color: '#c0beb8', intensity: 0.58, pos: [3.0, 0.5, 4.2] },
     hemi: { sky: '#37464c', ground: '#070a0b', intensity: 0.26 },
     redLight: { color: '#7fb6d6', intensity: 10, pos: [2.6, 1.9, -2.9] },
-    brain: { color: '#2552ff', glow: '#1e4cff', light: 0.10, emissive: 0.78, key: 2.2 },
+    brain: { color: '#afd4f5', glow: '#d8ebff', light: 0.48, emissive: 0.0 },
+    brainMarble: { base: '#afd4f5', vein: '#6689aa', grime: '#48627d', dust: '#d9eaf8' },
     marble: { base: '#e2dfd6', vein: '#77746e', grime: '#575853', dust: '#c6c4ba' },
     boneOuter: { base: '#e8e3d5', stain: '#c6bca4', crack: '#776d5b' },
     boneInner: { base: '#9e8470', stain: '#b39c80', pore: '#5c4c3d' },
@@ -411,26 +413,30 @@ scene.add(redLight);
 const brainLight = new THREE.PointLight(new THREE.Color(LOOK.brain.glow), 0, 5.5, 2);
 brainLight.position.set(0.02, 1.12, 0.36);
 scene.add(brainLight);
-const impactLight = new THREE.PointLight(new THREE.Color(THEME === 'black' ? '#dbe4ff' : '#e8f6ff'), 0, 6, 2);
+const impactLight = new THREE.PointLight(new THREE.Color(THEME === 'black' ? '#e8efff' : '#eaf5ff'), 0, 6, 2);
 impactLight.position.set(0.02, 1.08, 0.35);
 scene.add(impactLight);
 
 /* ------------------------------------------------------------ */
 /* Materials                                                     */
 /* ------------------------------------------------------------ */
-function marbleMat() {
+function marbleMat(kind = 'statue') {
+  const isBrain = kind === 'brain', isHair = kind === 'hair';
   // aged carved marble: pale warm stone with grey-brown cloud veining, chisel / rasp
   // tool strokes, sparse fresh-pale chips with dark rims, crevice dust and a wet film
   // above the waterline (darker, glossier, drips) — scrim/grade does the rest.
-  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.40, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.46, envMapIntensity: 0.55, side: THREE.DoubleSide });
+  const mat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.40, metalness: 0.0, clearcoat: 0.18, clearcoatRoughness: 0.46, envMapIntensity: 0.55, side: THREE.DoubleSide, vertexColors: isBrain });
   const C = (hex) => new THREE.Color(hex);
-  const uBase = C(LOOK.marble.base), uVein = C(LOOK.marble.vein), uGrime = C(LOOK.marble.grime), uDust = C(LOOK.marble.dust);
+  const pal = (isBrain && LOOK.brainMarble) ? LOOK.brainMarble : LOOK.marble;
+  const uBase = C(pal.base), uVein = C(pal.vein), uGrime = C(pal.grime), uDust = C(pal.dust);
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uMBase = { value: uBase }; sh.uniforms.uMVein = { value: uVein }; sh.uniforms.uMGrime = { value: uGrime }; sh.uniforms.uMDust = { value: uDust };
     sh.uniforms.uOpen = uFilmOpen;
+    sh.uniforms.uBrain = { value: isBrain ? 1 : 0 };
+    sh.uniforms.uHair = { value: isHair ? 1 : 0 };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObjPos; varying vec3 vObjNrm;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n vObjPos = position; vObjNrm = normal;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObjPos; varying vec3 vObjNrm;\nuniform vec3 uMBase, uMVein, uMGrime, uMDust; uniform float uOpen;\n' + NOISE_GLSL)
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vObjPos; varying vec3 vObjNrm;\nuniform vec3 uMBase, uMVein, uMGrime, uMDust; uniform float uOpen, uBrain, uHair;\n' + NOISE_GLSL)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 mp = vObjPos;
         // waterline: near straight at the mirror plane with only a small capillary wobble;
@@ -441,15 +447,19 @@ function marbleMat() {
         if (uOpen > 0.03) {
           float f1 = mlFbm(mp * 6.2 + vec3(2.0, 5.0, 1.0));
           float f2 = mlFbm(mp * 17.0 + vec3(7.0, 1.0, 3.0));
-          float tear = 0.898 + 0.115 * (f1 - 0.5) + 0.050 * (f2 - 0.5);
+          // cradled opening: lower at the brow, higher at sides/back so the remaining skull
+          // rim hugs the brain instead of looking like an egg-cup
+          float tear = 0.876 + 0.108 * (f1 - 0.5) + 0.050 * (f2 - 0.5);
+          tear += 0.100 * smoothstep(0.16, -0.28, mp.z) + 0.032 * smoothstep(0.20, 0.42, abs(mp.x));
           if (mp.y > tear) discard;
         }
         // head/face mask: chisel marks, dust and chips stay off the polished face & crown;
         // they live on hair curls, shoulders, drapery and base instead.
         float mHeadMask = smoothstep(0.60, 0.72, mp.y);
         float mFace = mHeadMask * smoothstep(0.28, 0.55, mp.z) * (1.0 - smoothstep(0.34, 0.48, abs(mp.x - 0.03)));
+        if (uHair > 0.5) mFace = 0.0; // hair: carved tool marks & dust everywhere
         float notFace = 1.0 - 0.985 * mFace;
-        float notChip = 1.0 - 0.99 * mHeadMask;
+        float notChip = (1.0 - 0.99 * mHeadMask) * (1.0 - 0.97 * uHair) * (1.0 - 0.74 * uBrain);
         // ---------- marble veining / cloud ----------
         float mCloud = mlFbm(mp * 1.15 + vec3(4.1, 2.2, 8.3));
         float mVeinW = mlFbm(mp * 2.2 + vec3(0.3, 2.0, 1.1));
@@ -500,6 +510,17 @@ function marbleMat() {
         mCol *= 1.0 - 0.08 * mPores * (0.35 + 0.65 * notFace);
         mCol *= 0.93 + 0.08 * mFine;
         mCol *= mAOc;
+        // carved-stone brain: same marble, with deeper patina + settled dust in the sulci
+        // (gv comes from the brain's fold vertex colour; 1 = ridge, 0 = sulcus)
+        float gv = 1.0;
+        #ifdef USE_COLOR
+          gv = clamp(vColor.r, 0.0, 1.0);
+        #endif
+        float foldShade = mix(0.34, 1.0, smoothstep(0.03, 0.92, gv));
+        mCol *= mix(1.0, foldShade, uBrain);
+        float sulDust = (1.0 - smoothstep(0.12, 0.72, gv)) * uBrain;
+        mCol = mix(mCol, uMDust * 0.76, clamp(sulDust * (0.42 + 0.40 * mDustN), 0.0, 0.82));
+        mCol *= 1.0 - uHair * 0.10 * smoothstep(0.35, 0.85, mlFbm(mp * 14.0 + vec3(2.0, 8.0, 3.0)));
         // dust in curl/crease cavities + on top surfaces
         mCol = mix(mCol, uMDust, clamp(mDust * 0.42, 0.0, 1.0));
         mCol = mix(mCol, uMDust * 0.85, clamp((0.95 - mAOc) * 1.7, 0.0, 1.0) * 0.36);
@@ -518,7 +539,7 @@ function marbleMat() {
         }
       `)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        float mRgh = 0.36 + 0.16 * mlFbm(mp * 2.8 + vec3(2.0, 1.0, 5.0)) + 0.16 * mVein + 0.20 * mPores + 0.20 * mGrime + 0.22 * mDust + 0.12 * mFrac + 0.18 * (mTool - 0.5) * mToolAmt + 0.30 * chipAmt + 0.22 * chipRimAmt + 0.16 * mDrip;
+        float mRgh = 0.36 + 0.16 * mlFbm(mp * 2.8 + vec3(2.0, 1.0, 5.0)) + 0.16 * mVein + 0.20 * mPores + 0.20 * mGrime + 0.22 * mDust + 0.12 * mFrac + 0.18 * (mTool - 0.5) * mToolAmt + 0.30 * chipAmt + 0.22 * chipRimAmt + 0.16 * mDrip + uBrain * 0.20 * (1.0 - gv) + uHair * 0.05;
         mRgh *= 1.0 - 0.78 * wetGloss;
         roughnessFactor = gl_FrontFacing ? clamp(mRgh, 0.05, 0.96) : 0.95;
       `)
@@ -528,6 +549,30 @@ function marbleMat() {
         vec2 mToolD = vec2(dFdx(mToolA), dFdy(mToolA));
         float mChipH = chipAmt + 0.45 * chipRimAmt + 0.22 * mGroove * mToolAmt;
         normal = normalize(normal + vec3(mBumpD * 0.20 + mToolD * (0.46 * mToolAmt) - vec2(dFdx(mChipH), dFdy(mChipH)) * 0.46, 0.0));
+      `);
+  };
+  return mat;
+}
+
+function freshStoneMat() {
+  // freshly broken marble interior: pale, dry, granular, matte — no polishing, no veins
+  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color('#c9bfab'), roughness: 0.9, metalness: 0.0 });
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n vSp = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSp;\n' + NOISE_GLSL)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        float sf = mlFbm(vSp * 38.0 + vec3(2.0, 5.0, 1.0));
+        float sg = mlFbm(vSp * 6.5 + vec3(4.0, 1.0, 6.0));
+        diffuseColor.rgb *= 0.72 + 0.34 * sg + 0.26 * sf;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.25, 0.19), smoothstep(0.58, 0.86, sg) * 0.40);
+      `)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor = clamp(0.80 + 0.16 * mlFbm(vSp * 20.0 + vec3(1.0, 6.0, 2.0)), 0.65, 0.98);
+      `)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        float sh = mlFbm(vSp * 46.0 + vec3(1.0, 3.0, 2.0)) + 0.5 * mlFbm(vSp * 95.0 + vec3(5.0, 2.0, 8.0));
+        normal = normalize(normal + vec3(vec2(dFdx(sh), dFdy(sh)) * 0.7, 0.0));
       `);
   };
   return mat;
@@ -822,8 +867,9 @@ function makeRimBand() {
 /* ------------------------------------------------------------ */
 function buildBrain(cfg, detail) {
   const group = new THREE.Group();
-  const mat = brainMat(cfg);
-  const matPlain = mat.clone();
+  // carved from the same marble as the bust: no blue, no glaze, no glow
+  const mat = marbleMat('brain');
+  const matPlain = marbleMat('brain');
   const geos = [];
   function sphereSites(n, seed0) {
     const rr = mkRng(seed0), out = [];
@@ -845,40 +891,45 @@ function buildBrain(cfg, detail) {
       // Winding gyri as iso-ridges of domain-warped noise: rounded raised worms
       // separated by narrow deep sulci (continuous ridge network, unlike cell blobs).
       // Resolution-friendly: smooth fields, no per-vertex nearest-site search.
-      const wx = N.noise(ux * 2.0 + 7.0, uy * 2.0 + 2.0, uz * 2.0 + 5.0) - 0.5;
-      const wy = N.noise(ux * 2.0 + 1.0, uy * 2.0 + 9.0, uz * 2.0 + 3.0) - 0.5;
-      const wz = N.noise(ux * 2.0 + 4.0, uy * 2.0 + 6.0, uz * 2.0 + 8.0) - 0.5;
-      const px = ux + wx * 0.56, py = uy + wy * 0.56, pz = uz + wz * 0.56;
-      const n1 = N.noise(px * 5.4 + 3.0, py * 5.4 + 1.0, pz * 5.4 + 6.0);
-      const n2 = N.noise(px * 9.6 + 9.0, py * 9.6 + 5.0, pz * 9.6 + 2.0);
-      const n3 = N.noise(px * 14.0 + 2.0, py * 14.0 + 8.0, pz * 14.0 + 4.0);
+      const wx = N.noise(ux * 1.8 + 7.0, uy * 1.8 + 2.0, uz * 1.8 + 5.0) - 0.5;
+      const wy = N.noise(ux * 1.8 + 1.0, uy * 1.8 + 9.0, uz * 1.8 + 3.0) - 0.5;
+      const wz = N.noise(ux * 1.8 + 4.0, uy * 1.8 + 6.0, uz * 1.8 + 8.0) - 0.5;
+      const px = ux + wx * 0.50, py = uy + wy * 0.50, pz = uz + wz * 0.50;
+      const n1 = N.noise(px * 4.4 + 3.0, py * 4.4 + 1.0, pz * 4.4 + 6.0);
+      const n2 = N.noise(px * 7.8 + 9.0, py * 7.8 + 5.0, pz * 7.8 + 2.0);
+      const n3 = N.noise(px * 12.6 + 2.0, py * 12.6 + 8.0, pz * 12.6 + 4.0);
       // remap value-noise to full 0..1, then iso-ridges: broad rounded gyri, narrow dark sulci
-      const g1 = clamp01(1 - Math.abs(4.4 * (n1 - 0.5)));
-      const g2 = clamp01(1 - Math.abs(4.2 * (n2 - 0.5)));
-      const g3 = clamp01(1 - Math.abs(3.8 * (n3 - 0.5)));
-      const gy1 = Math.pow(g1, 0.72), gy2 = Math.pow(g2, 0.88), gy3 = Math.pow(g3, 1.05);
-      const foldH = 0.57 * gy1 + 0.31 * gy2 + 0.12 * gy3;
-      const micro = N.noise(px * 58.0 + 6.0, py * 58.0 + 3.0, pz * 58.0 + 8.0) - 0.5;
+      const g1 = clamp01(1 - Math.abs(3.9 * (n1 - 0.5)));
+      const g2 = clamp01(1 - Math.abs(4.1 * (n2 - 0.5)));
+      const g3 = clamp01(1 - Math.abs(4.0 * (n3 - 0.5)));
+      const gy1 = Math.pow(g1, 0.68), gy2 = Math.pow(g2, 0.84), gy3 = Math.pow(g3, 1.00);
+      // big lobes + finer secondary/tertiary folds: less coral, more carved anatomical gyri
+      const bigFold = N.noise(px * 2.6 + 11.0, py * 2.6 + 4.0, pz * 2.6 + 7.0) - 0.5;
+      let foldH = 0.62 * gy1 + 0.27 * gy2 + 0.11 * gy3;
+      // shallow central sulcus running across each hemisphere's crown
+      const csul = Math.exp(-Math.pow((uz - 0.10 - 0.20 * Math.abs(ux)) / 0.085, 2)) * smoothstep(0.04, 0.28, Math.abs(ux)) * smoothstep(0.12, 0.42, uy);
+      foldH *= 1.0 - 0.40 * csul;
+      const micro = N.noise(px * 46.0 + 6.0, py * 46.0 + 3.0, pz * 46.0 + 8.0) - 0.5;
       const sulcus = 1 - foldH;
-      const disp = 1 + 0.105 * (foldH - 0.46) + 0.008 * micro - 0.060 * sulcus * sulcus * sulcus;
+      const disp = 1 + 0.105 * (foldH - 0.45) + 0.032 * bigFold + 0.009 * micro - 0.062 * sulcus * sulcus * sulcus;
       // anatomical massing: tapered frontal pole, fuller parietal/occipital, temporal lobes
       // bulging low at the sides, shallow Sylvian groove above them
       const front = smoothstep(0.18, 0.95, uz);
       const back = smoothstep(0.15, 0.95, -uz);
       const tl = Math.exp(-Math.pow((uy + 0.24) / 0.22, 2)) * smoothstep(-0.55, 0.15, uz) * (1 - smoothstep(0.40, 0.72, uz));
       const sylv = Math.exp(-Math.pow((uy + 0.055 + 0.10 * uz) / 0.060, 2)) * smoothstep(0.0, 0.35, uz) * (1 - smoothstep(0.55, 0.85, uz));
-      const sx = 0.300 * (1 - 0.15 * front) * (1 - 0.06 * back) * (1 + 0.06 * tl);
-      const sy = 0.315 * (1 - 0.07 * front) * (1 - 0.03 * back);
-      const sz = 0.448 * (1 - 0.04 * back);
-      let xr = ux * sx * disp + side * 0.196 + side * 0.060 * tl * clamp01(Math.abs(ux) * 1.2);
+      const sx = 0.282 * (1 - 0.15 * front) * (1 - 0.06 * back) * (1 + 0.06 * tl);
+      const sy = 0.300 * (1 - 0.07 * front) * (1 - 0.03 * back);
+      const sz = 0.430 * (1 - 0.04 * back);
+      let xr = ux * sx * disp + side * 0.186 + side * 0.050 * tl * clamp01(Math.abs(ux) * 1.2);
       let yr = uy * sy * disp - 0.030 * tl * clamp01(1 - Math.abs(ux) * 0.5);
       let zr = uz * sz * disp + 0.020 * tl * smoothstep(-0.2, 0.5, uz);
       xr -= side * 0.048 * sylv * clamp01(Math.abs(ux) * 1.3);
-      const wall = 0.034 + 0.014 * N.noise(uy * 6.5 + side * 2.1, uz * 6.5 + 4.3, 7.1);
+      const wall = 0.030 + 0.014 * N.noise(uy * 6.5 + side * 2.1, uz * 6.5 + 4.3, 7.1);
       const m = side * xr;
       if (m < wall) xr = side * (wall + (m - wall) * 0.06);
       p.setXYZ(i, xr, yr, zr);
-      const shade = 0.03 + 0.97 * Math.pow(Math.max(0, Math.min(1, foldH * 1.38)), 1.30);
+      const shade = 0.025 + 0.975 * Math.pow(Math.max(0, Math.min(1, foldH * 1.36)), 1.28);
       col[i * 3] = shade; col[i * 3 + 1] = shade; col[i * 3 + 2] = shade;
     }
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -887,10 +938,10 @@ function buildBrain(cfg, detail) {
     group.add(new THREE.Mesh(g, mat));
   }
   // cerebellum
-  const csites = sphereSites(54, 991);
+  const csites = sphereSites(72, 991);
   for (let ci = 0; ci < 2; ci++) {
     const cside = ci === 0 ? -1 : 1;
-    let cg = new THREE.IcosahedronGeometry(1, Math.max(3, Math.min(22, detail - 34)));
+    let cg = new THREE.IcosahedronGeometry(1, Math.max(3, Math.min(32, detail - 38)));
     cg.deleteAttribute('normal'); cg.deleteAttribute('uv');
     cg = mergeVertices(cg, 1e-4);
     const cp = cg.attributes.position;
@@ -909,9 +960,9 @@ function buildBrain(cfg, detail) {
       }
       let cedge = Math.max(0, Math.min(1, (cd2 - cd1 - 0.012) / 0.07));
       cedge = cedge * cedge * (3 - 2 * cedge);
-      const fold = Math.sin(cy * 46 + N.noise(cx * 2.4, cy * 2.4, cz * 2.4) * 6 + cx * 5) * 0.5 + 0.5;
-      const cdisp = 1 + 0.12 * (cedge - 0.55) * 1.5 + 0.070 * (fold - 0.5);
-      cp.setXYZ(k, cx * 0.205 * cdisp + cside * 0.135, cy * 0.145 * cdisp - 0.335, cz * 0.185 * cdisp - 0.315);
+      const fold = Math.sin(cy * 58 + N.noise(cx * 2.8, cy * 2.8, cz * 2.8) * 6 + cx * 7) * 0.5 + 0.5;
+      const cdisp = 1 + 0.12 * (cedge - 0.55) * 1.5 + 0.060 * (fold - 0.5);
+      cp.setXYZ(k, cx * 0.192 * cdisp + cside * 0.124, cy * 0.135 * cdisp - 0.315, cz * 0.174 * cdisp - 0.300);
       const sh = 0.15 + 0.85 * fold;
       ccol[k * 3] = sh; ccol[k * 3 + 1] = sh; ccol[k * 3 + 2] = sh;
     }
@@ -928,16 +979,103 @@ function buildBrain(cfg, detail) {
   stem.position.set(0, -0.42, -0.18); stem.rotation.x = 0.25;
   group.add(stem);
 
-  group.position.set(0.04, 1.00, 0.095);
+  group.position.set(0.035, 0.985, 0.085);
   group.rotation.x = 0.11;
   group.rotation.z = 0.03;
   return { group, mats: [mat, matPlain], geos, baseMat: mat };
 }
 
 /* ------------------------------------------------------------ */
+/* Intact hair crown: a carved marble hair shell over the smooth   */
+/* crown of the scanned head, so the bust reads complete before    */
+/* the vault cracks; it is removed at the burst (fragments fly).   */
+/* ------------------------------------------------------------ */
+function buildHairCrown(srcGeo) {
+  let src = srcGeo;
+  if (!src.index) src = mergeVertices(src, 1e-4);
+  const pos = src.attributes.position, nrm = src.attributes.normal, idx = src.index;
+  const n = pos.count;
+  // wavy hairline: high on the forehead, dropping into the existing temple / nape curls
+  function hairW(x, y, z) {
+    const front = smoothstep(0.08, 0.32, z);
+    const y0 = 0.895 + 0.088 * front + 0.018 * Math.sin(x * 21.0 + z * 12.0) + 0.011 * Math.sin(z * 23.0 + x * 8.0);
+    return smoothstep(y0, y0 + 0.085, y);
+  }
+  const wArr = new Float32Array(n);
+  for (let i = 0; i < n; i++) wArr[i] = hairW(pos.getX(i), pos.getY(i), pos.getZ(i));
+  const used = new Uint8Array(n);
+  for (let f = 0; f < idx.count; f += 3) {
+    const a = idx.getX(f), b = idx.getX(f + 1), c = idx.getX(f + 2);
+    if (wArr[a] > 0.02 && wArr[b] > 0.02 && wArr[c] > 0.02) { used[a] = 1; used[b] = 1; used[c] = 1; }
+  }
+  const map = new Int32Array(n).fill(-1);
+  const np = [], nn = [];
+  for (let i = 0; i < n; i++) if (used[i]) {
+    map[i] = np.length / 3;
+    np.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+    nn.push(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
+  }
+  const ni = [];
+  for (let f = 0; f < idx.count; f += 3) {
+    const a = idx.getX(f), b = idx.getX(f + 1), c = idx.getX(f + 2);
+    if (used[a] && used[b] && used[c]) ni.push(map[a], map[b], map[c]);
+  }
+  // sculpt the hair: centre part, wavy front-to-back locks, fine strand grooves, chisel noise
+  const cx = 0.035, nv = np.length / 3;
+  for (let i = 0; i < nv; i++) {
+    const x0 = np[i * 3], y0 = np[i * 3 + 1], z0 = np[i * 3 + 2];
+    const w = hairW(x0, y0, z0);
+    if (w < 0.004) continue;
+    const u = (x0 - cx) / 0.40;
+    const part = Math.exp(-Math.pow((x0 - cx) / 0.034, 2));
+    const wav = 0.95 * Math.sin(z0 * 8.2 + y0 * 3.2 + 0.4) + 0.36 * Math.sin(z0 * 16.0 - u * 2.1 + 1.3);
+    const ph = u * 8.2 + wav * 0.80;
+    const lock = Math.pow(0.5 + 0.5 * Math.cos(ph * Math.PI), 0.74);
+    const strand = 0.5 + 0.5 * Math.cos(ph * Math.PI * 3.1 + 0.9 * Math.sin(z0 * 11.0 + u * 2.0) + 1.0);
+    const strand2 = 0.5 + 0.5 * Math.cos(ph * Math.PI * 7.0 + 0.5 * Math.sin(z0 * 24.0 + u * 3.0) + 0.7);
+    const nz = N.noise(x0 * 23.0 + 4.0, y0 * 23.0 + 9.0, z0 * 23.0 + 3.0) - 0.5;
+    // a fuller roll at the crown, swept back toward the nape
+    const swell = 0.014 * Math.exp(-Math.pow((z0 + 0.05) / 0.26, 2)) * smoothstep(1.04, 1.22, y0);
+    let h = 0.010 + 0.024 * (lock - 0.55) + 0.008 * (strand - 0.5) + 0.0035 * (strand2 - 0.5) + 0.003 * nz + swell;
+    h *= 1.0 - 0.88 * part;
+    h = 0.0022 + w * (h + 0.010);
+    np[i * 3] = x0 + nn[i * 3] * h;
+    np[i * 3 + 1] = y0 + nn[i * 3 + 1] * h;
+    np[i * 3 + 2] = z0 + nn[i * 3 + 2] * h;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(np, 3));
+  g.setIndex(ni);
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, marbleMat('hair'));
+  m.castShadow = false; m.receiveShadow = true;
+  const grp = new THREE.Group();
+  grp.add(m);
+  // classical topknot / chignon: coiled stone bun tucked at the back-top of the crown
+  const bunG = new THREE.SphereGeometry(1, 64, 40);
+  const bp = bunG.attributes.position;
+  for (let i = 0; i < bp.count; i++) {
+    const bx = bp.getX(i), by = bp.getY(i), bz = bp.getZ(i);
+    const th = Math.atan2(bz, bx), la = Math.acos(Math.max(-1, Math.min(1, by)));
+    const coil = 0.5 + 0.5 * Math.cos(th * 3.0 + la * 9.0 + 0.5 * Math.sin(th * 2.0));
+    const fine = 0.5 + 0.5 * Math.cos(th * 9.0 + la * 16.0 + 0.4);
+    const nn = N.noise(bx * 5.0 + 2.0, by * 5.0 + 7.0, bz * 5.0 + 1.0) - 0.5;
+    const hh = 1 + 0.10 * (coil - 0.5) + 0.045 * (fine - 0.5) + 0.045 * nn;
+    bp.setXYZ(i, bx * hh * 0.138, by * hh * 0.098, bz * hh * 0.150);
+  }
+  bunG.computeVertexNormals();
+  const bun = new THREE.Mesh(bunG, marbleMat('hair'));
+  bun.castShadow = false; bun.receiveShadow = true;
+  bun.position.set(0.045, 1.248, -0.21);
+  bun.rotation.x = 0.16;
+  grp.add(bun);
+  return grp;
+}
+
+/* ------------------------------------------------------------ */
 /* Build scene contents (async: GLB load)                        */
 /* ------------------------------------------------------------ */
-let statue, statueMat, brain, brainGroup, brainGlow = 0, cutConst = [];
+let statue, statueMat, brain, brainGroup, brainGlow = 0, cutConst = [], hairCrown = null;
 let capPieces = [], capMeshes = [], rimMeshes = [], rimBand = null, cavity;
 let mirrorCam, floorMesh, floorMat, sunMesh, sunHalo, windowWarm, windowCool, wallMesh, orbMesh, dustPoints, burstPoints, shaftMats = [], stoneArch = null;
 let ringGroup, brassMat, boneOuterMat, boneInnerMat;
@@ -1057,6 +1195,9 @@ async function build() {
   statue = new THREE.Mesh(geo, statueMat);
   statue.castShadow = true; statue.receiveShadow = true;
   scene.add(statue);
+  // intact, complete hair crown over the smooth scan crown (removed when the vault cracks)
+  hairCrown = buildHairCrown(geo);
+  scene.add(hairCrown);
 
   // cavity / dark interior + wet membrane ring
   cavity = new THREE.Mesh(new THREE.SphereGeometry(0.42, 32, 24), new THREE.MeshStandardMaterial({ color: 0x120908, roughness: 0.7, metalness: 0, side: THREE.BackSide }));
@@ -1064,24 +1205,26 @@ async function build() {
   scene.add(cavity);
 
   /* ---- brain ---- */
-  brain = buildBrain(LOOK.brain, 56);
+  brain = buildBrain(LOOK.brain, 72);
   brainGroup = brain.group;
   brainGroup.visible = false;
   scene.add(brainGroup);
 
-  /* ---- thin skull cap plates + chips ---- */
+  /* ---- marble skull-cap chunks + chips (same stone as the bust) ---- */
+  const capOuterMat = marbleMat('statue');
+  const capInnerMat = freshStoneMat();
   const capDefs = [];
-  for (let j = 0; j < 8; j++) capDefs.push({ a: (j / 8) * Math.PI * 2 + 0.24 + (rnd() - 0.5) * 0.22, phi: 1.05 + (rnd() - 0.5) * 0.11, arc: 0.31 + rnd() * 0.075, th: 0.0130 + rnd() * 0.004, ring: 0 });
-  for (let k = 0; k < 5; k++) capDefs.push({ a: (k / 5) * Math.PI * 2 + 0.58 + (rnd() - 0.5) * 0.20, phi: 0.46 + (rnd() - 0.5) * 0.12, arc: 0.34 + rnd() * 0.08, th: 0.0125 + rnd() * 0.0035, ring: 1 });
+  for (let j = 0; j < 8; j++) capDefs.push({ a: (j / 8) * Math.PI * 2 + 0.24 + (rnd() - 0.5) * 0.22, phi: 1.05 + (rnd() - 0.5) * 0.11, arc: 0.245 + rnd() * 0.060, th: 0.040 + rnd() * 0.022, ring: 0 });
+  for (let k = 0; k < 5; k++) capDefs.push({ a: (k / 5) * Math.PI * 2 + 0.58 + (rnd() - 0.5) * 0.20, phi: 0.46 + (rnd() - 0.5) * 0.12, arc: 0.265 + rnd() * 0.060, th: 0.038 + rnd() * 0.020, ring: 1 });
   const capRoot = new THREE.Group(); scene.add(capRoot);
   capDefs.forEach((d, idx) => {
     const dir = domeDir(d.a, d.phi);
-    const g = makePlate(dir, d.arc, d.th, 100 + idx, 5, 22);
+    const g = makePlate(dir, d.arc, d.th, 100 + idx, 6, 28);
     const center = g.userData.center;
-    const m = new THREE.Mesh(g, [boneOuterMat, boneInnerMat]);
+    const m = new THREE.Mesh(g, [capOuterMat, capInnerMat]);
     m.castShadow = false; m.receiveShadow = true;
     m.position.copy(center);
-    m.rotation.set((rnd() - 0.5) * 0.42, (rnd() - 0.5) * 0.36, (rnd() - 0.5) * 0.42);
+    m.rotation.set(0, 0, 0);
     m.visible = false;
     capRoot.add(m);
     // flight target: loose orbit around the opened head, drifting outward & up
@@ -1108,9 +1251,9 @@ async function build() {
     const a = rnd() * Math.PI * 2, phi = 0.95 + rnd() * 0.30;
     const dir = domeDir(a, phi);
     const arc = 0.07 + rnd() * 0.075;
-    const g = makePlate(dir, arc, 0.007 + rnd() * 0.004, 500 + c, 2, 10);
+    const g = makePlate(dir, arc, 0.016 + rnd() * 0.014, 500 + c, 3, 14);
     const center = g.userData.center;
-    const m = new THREE.Mesh(g, [boneOuterMat, boneInnerMat]);
+    const m = new THREE.Mesh(g, [capOuterMat, capInnerMat]);
     m.castShadow = false;
     m.position.copy(center);
     m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
@@ -1143,7 +1286,7 @@ async function build() {
     const phi = 1.245 + (rnd() - 0.5) * 0.13;
     const dir = domeDir(a, phi);
     const g = makePlate(dir, 0.06 + rnd() * 0.10, 0.010 + rnd() * 0.009, 900 + r, 3, 12);
-    const m = new THREE.Mesh(g, [boneOuterMat, boneInnerMat]);
+    const m = new THREE.Mesh(g, [capOuterMat, capInnerMat]);
     m.castShadow = false; m.receiveShadow = true;
     m.position.copy(g.userData.center).addScaledVector(domeNormal(dir), 0.010 + rnd() * 0.012);
     m.rotation.set((rnd() - 0.5) * 1.1, (rnd() - 0.5) * 0.6, (rnd() - 0.5) * 0.9);
@@ -1158,7 +1301,7 @@ async function build() {
     const phi = 1.235 + rnd() * 0.13;
     const dir = domeDir(a, phi);
     const g = makePlate(dir, 0.06 + rnd() * 0.10, 0.009 + rnd() * 0.008, 1400 + r, 3, 12);
-    const m = new THREE.Mesh(g, [boneOuterMat, boneInnerMat]);
+    const m = new THREE.Mesh(g, [capOuterMat, capInnerMat]);
     m.castShadow = false; m.receiveShadow = true;
     m.position.copy(g.userData.center).addScaledVector(domeNormal(dir), 0.012 + rnd() * 0.016);
     m.rotation.set((rnd() - 0.5) * 1.2, (rnd() - 0.5) * 0.9, (rnd() - 0.5) * 1.1);
@@ -1473,7 +1616,7 @@ function updateWorld(t) {
 
   // focus: eyes -> brain (soft rack during burst -> slow-mo)
   const fEyes = new THREE.Vector3(0.04, 0.88, 0.58);
-  const fBrain = new THREE.Vector3(0.04, 1.16, 0.32);
+  const fBrain = new THREE.Vector3(0.035, 1.12, 0.30);
   const fu = smoothstep(0.82, 1.80, t);
   const fp = fEyes.clone().lerp(fBrain, fu);
   curCamState.focus = DEBUG.brainview ? camera.position.distanceTo(new THREE.Vector3(0.04, 1.03, 0.10)) : camera.position.distanceTo(fp);
@@ -1494,28 +1637,29 @@ function updateWorld(t) {
   // brain
   const showBrain = burstT >= 0;
   brainGroup.visible = showBrain && !DEBUG.nobrain;
+  if (hairCrown) hairCrown.visible = burstT < 0 && !DEBUG.nohair;
   cavity.visible = false;
   if (showBrain) {
     const reveal = smoothstep(0, 0.36, burstT);
     const slowPulse = Math.sin(warp * 1.25) * 0.5 + 0.5;
-    brainGroup.scale.setScalar(0.955 + 0.06 * easeOutCubic(reveal) + 0.014 * slowPulse * reveal);
+    brainGroup.scale.setScalar(0.925 + 0.065 * easeOutCubic(reveal) + 0.010 * slowPulse * reveal);
     brainGroup.rotation.y = 0.04 + Math.sin(warp * 0.42) * 0.075;
     brainGroup.rotation.x = 0.10 + Math.sin(warp * 0.36 + 0.6) * 0.04;
     brainGroup.rotation.z = 0.03 + Math.sin(warp * 0.29) * 0.022;
     const pulse = 0.72 + 0.42 * slowPulse;
-    const emi = LOOK.brain.emissive * (0.28 + 0.80 * reveal + 0.95 * slow * (0.55 + 0.45 * slowPulse));
+    const emi = 0; // carved-stone brain: no glow
     for (const m of brain.mats) m.emissiveIntensity = emi;
     brainLight.intensity = LOOK.brain.light * (0.06 + 0.92 * reveal) * (0.82 + 0.34 * slowPulse);
-    brainLight.position.set(0.04 + Math.sin(warp * 0.55) * 0.10, 1.15 + Math.sin(warp * 0.4) * 0.03, 0.20 + Math.cos(warp * 0.5) * 0.05);
+    brainLight.position.set(0.035 + Math.sin(warp * 0.55) * 0.08, 1.12 + Math.sin(warp * 0.4) * 0.03, 0.22 + Math.cos(warp * 0.5) * 0.05);
   } else {
     brainLight.intensity = 0;
   }
   // impact flash light
   impactLight.intensity = burstT >= 0 ? 2.0 * Math.exp(-burstT / 0.11) : 0;
-  impactLight.position.set(0.04 + Math.sin(burstT * 40) * 0.12 * shake, 1.20, 0.64 + Math.cos(burstT * 30) * 0.08 * shake);
+  impactLight.position.set(0.04 + Math.sin(burstT * 40) * 0.12 * shake, 1.18, 0.64 + Math.cos(burstT * 30) * 0.08 * shake);
 
   // torn rim appears as the vault opens
-  for (const m of rimMeshes) m.visible = false; // rim shards dropped: pale flakes sat visually on the blue brain; torn marble edge carries the break
+  for (const m of rimMeshes) m.visible = burstT >= 0 && !DEBUG.noshards && !DEBUG.norim; // stone rim shards hug the opened edge (sides/back only)
   if (rimBand) rimBand.visible = burstT >= 0 && !DEBUG.noshards;
   // skull plates + chips
   for (const p of capPieces) {
