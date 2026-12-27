@@ -1,4 +1,4 @@
-#requires -Version 5.1
+﻿#requires -Version 5.1
 <#
 .SYNOPSIS
   Install the MSI into a throwaway directory, verify shortcuts/registry, then
@@ -7,7 +7,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$Msi,
     [string]$InstallDir = 'D:\learn\.os_update\msi-test-install',
-    [switch]$KeepInstalled
+    [switch]$KeepInstalled,
+    [switch]$IncludeDeepTutor
 )
 $ErrorActionPreference = 'Stop'
 $Msi = (Resolve-Path $Msi).Path
@@ -34,10 +35,17 @@ if (-not (Test-Path $InstallDir)) { throw "Install dir not created: $InstallDir"
 $files = Get-ChildItem $InstallDir -Recurse -File
 $sum = ($files | Measure-Object Length -Sum).Sum
 Write-Host "installed files=$($files.Count) size=$([math]::Round($sum/1MB,1)) MB"
-foreach ($rel in @('MemoryLabNext10.exe', 'MemoryLab.ico', 'app\index.html', 'backend\memory-app.jar', 'docs-next\MemoryLabDocs.exe', 'docs\umi-ocr\RapidOCR-json.exe', 'nginx\nginx.exe', 'runtime\bin\java.exe', 'VERSION.txt', 'INSTALL-README.txt', 'LICENSE', 'NOTICE')) {
+foreach ($rel in @('MemoryLabNext10.exe', 'MemoryLab.ico', 'app\index.html', 'backend\memory-app.jar', 'docs-next\MemoryLabDocs.exe', 'docs\umi-ocr\RapidOCR-json.exe', 'nginx\nginx.exe', 'runtime\bin\java.exe', 'VERSION.txt', 'INSTALL-README.txt', '说明-1.0.25.txt', 'LICENSE', 'NOTICE')) {
     $ok = Test-Path (Join-Path $InstallDir $rel)
     Write-Host ("  {0} {1}" -f $(if ($ok) { 'OK  ' } else { 'MISS' }), $rel)
     if (-not $ok) { throw "Missing installed file: $rel" }
+}
+if ($IncludeDeepTutor) {
+    foreach ($rel in @('deep-tutor\start-deeptutor.cmd', 'deep-tutor\.venv\Scripts\python.exe', 'deep-tutor\python\python.exe', 'deep-tutor\node\node.exe')) {
+        $ok = Test-Path (Join-Path $InstallDir $rel)
+        Write-Host ("  {0} {1}" -f $(if ($ok) { 'OK  ' } else { 'MISS' }), $rel)
+        if (-not $ok) { throw "Missing installed DeepTutor file: $rel" }
+    }
 }
 
 # 3) Shortcuts
@@ -60,6 +68,7 @@ foreach ($lnk in @($smLnk, $deskLnk)) {
 $reg = Get-ItemProperty 'HKCU:\Software\MemoryLab' -ErrorAction SilentlyContinue
 if (-not $reg) { throw 'HKCU Software\MemoryLab missing' }
 Write-Host "registry InstallDir=$($reg.InstallDir) Version=$($reg.Version) StartMenu=$($reg.StartMenuShortcut) Desktop=$($reg.DesktopShortcut)"
+if ($reg.Version -ne '1.0.25') { throw "registry Version mismatch: $($reg.Version)" }
 if ($reg.InstallDir.TrimEnd('\') -ne $InstallDir.TrimEnd('\')) { throw "registry InstallDir mismatch: $($reg.InstallDir)" }
 
 # 5) Add/Remove Programs entry (per-user MSI is surfaced by the Installer provider

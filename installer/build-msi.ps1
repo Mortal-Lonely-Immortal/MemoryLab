@@ -72,7 +72,7 @@ foreach ($tool in @($candle, $light, $heat, $uiExt)) {
 }
 
 if (-not $OutputMsi) {
-    $name = if ($IncludeDeepTutor) { 'MemoryLab-1.0.23-win64.msi' } else { 'MemoryLab-1.0.23-win64-core.msi' }
+    $name = if ($IncludeDeepTutor) { 'MemoryLab-1.0.25-win64.msi' } else { 'MemoryLab-1.0.25-win64-core.msi' }
     $OutputMsi = Join-Path $root "desktop\dist\$name"
 }
 $OutputMsi = [System.IO.Path]::GetFullPath($OutputMsi)
@@ -106,7 +106,7 @@ New-Item -ItemType Directory -Force -Path (Join-Path $payload 'nginx\logs'), (Jo
 # Curated root files (current launcher + docs/notices; no old exes or portable.log).
 $rootFiles = @(
     'MemoryLabNext10.exe', 'MemoryLab.ico', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md',
-    'VERSION.txt', '新手使用手册.docx', '新手使用手册.pdf', '说明-1.0.23.txt'
+    'VERSION.txt', '新手使用手册.docx', '新手使用手册.pdf', '说明-1.0.25.txt'
 )
 foreach ($f in $rootFiles) {
     $src = Join-Path $PortableDir $f

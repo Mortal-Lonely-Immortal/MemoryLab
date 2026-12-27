@@ -1,4 +1,4 @@
-﻿# Portable Windows build
+# Portable Windows build
 
 The portable distribution runs without Docker, Java, Python, Node.js, or WebView2.
 It needs Windows 10/11 x64 and Microsoft Edge.
@@ -68,7 +68,7 @@ then restarts. Zip entries must use forward slashes; build with Python
 can be verified against the installed tree by comparing hashes of `app/` and
 `backend/` before publishing.
 
-Current package: `desktop/dist/MemoryLab-Update-1.0.25.zip` (~86.1 MB, 133 entries, SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`; built from the current 1.0.23 portable app/backend/nginx + 1.0.25 opening film: refined modeling — pale-blue marble brain (#acd2f4) with finer 106k-vertex anatomical gyri/central sulcus/cerebellum, finer 8.2-freq hair crown with classical coiled topknot, thicker 6x28 stone chunks and re-enabled marble rim shards; 1.0.24 intact-updo → crack → cradled brain sequence retained; six 24 fps streams + posters re-rendered at `?v=20261223b`).
+Current package: `desktop/dist/MemoryLab-Update-1.0.25.zip` (~86.1 MB, 133 entries, SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`; built from the current 1.0.23 portable app/backend/nginx + 1.0.25 opening film: refined modeling — pale-blue marble brain (#acd2f4) with finer 106k-vertex anatomical gyri/central sulcus/cerebellum, finer 8.2-freq hair crown with classical coiled topknot, thicker 6x28 stone chunks and re-enabled marble rim shards; 1.0.24 intact-updo → crack → cradled brain sequence retained; six 24 fps streams + posters re-rendered at `?v=20261223b`). This update zip remains for portable in-place upgrades; the 1.0.25 MSI installers were rebuilt on 2026-12-27 (`docs/安装包MSI-1.0.25-20261227.md`).
 
 ## Build
 
