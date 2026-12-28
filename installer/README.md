@@ -36,8 +36,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 
 输出：
 
-- 核心版：`desktop\dist\MemoryLab-1.0.25-win64-core.msi`（已构建并验证，477.8 MB；SHA256 `7A3BB5E3DC8D4247332AE3BE6FBF62A2C2B251E2FCA53FEBB51FE3FFEDD3297F`）
-- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.25-win64.msi`（已构建并验证，859.9 MB；安装后约 1.96 GB / 55k 文件；SHA256 `C46706F9C8673955F485B30678329E334B8515B3D072297ED9429463FC5FE099`；见 `docs/开源发布与SHA256-1.0.25.md`）
+- 核心版：`desktop\dist\MemoryLab-1.0.26-win64-core.msi`（已构建并验证，476.4 MB；SHA256 `D81FBF5E39253CC4629D68A29CC318EE86A1EC71B39282485F8466501DD3631A`）
+- 完整版（含 DeepTutor）：`desktop\dist\MemoryLab-1.0.26-win64.msi`（已构建并验证，858.6 MB；安装后约 1.96 GB / 55k 文件；SHA256 `0A03E13C5535394744AA452902FE97E2AFA9024F3E7C2CBF18F09A313FFED4BB`；见 `docs/开源发布与SHA256-1.0.26.md`）
 
 构建脚本会自动：
 
@@ -46,7 +46,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 3. 用 `candle.exe` + `light.exe` 编译并嵌入 cabinet；
 4. 把 `%TEMP%` 重定向到 `installer\build\wix-temp`，避免系统临时目录被锁/被杀软占用时 `light` 失败（本机曾遇到 `UnauthorizedAccessException`）。
 
-> **PowerShell 5.1 编码注意**：`build-msi.ps1` / `test-msi.ps1` 含中文文件名和中文安装说明，必须保存为 **UTF-8 with BOM**。若保存为无 BOM 的 UTF-8，Windows PowerShell 5.1 会按 ANSI 读取，导致 `新手使用手册.docx`、`说明-1.0.25.txt` 被静默跳过、`INSTALL-README.txt` 乱码。当前脚本已带 BOM；编辑后请保持。
+> **PowerShell 5.1 编码注意**：`build-msi.ps1` / `test-msi.ps1` 含中文文件名和中文安装说明，必须保存为 **UTF-8 with BOM**。若保存为无 BOM 的 UTF-8，Windows PowerShell 5.1 会按 ANSI 读取，导致 `新手使用手册.docx`、`说明-1.0.26.txt` 被静默跳过、`INSTALL-README.txt` 乱码。当前脚本已带 BOM；编辑后请保持。
 
 `installer\assets\` 下的 `banner.bmp`、`dialog.bmp`、`License.rtf` 由 `installer\make-assets.py` 生成；修改配色/文案后重新运行即可。
 
@@ -54,16 +54,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File installer\build-msi.ps1 `
 
 ```powershell
 # 安装到默认按用户目录（测试用；无需管理员）
-msiexec.exe /i "desktop\dist\MemoryLab-1.0.25-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-install.log"
+msiexec.exe /i "desktop\dist\MemoryLab-1.0.26-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-install.log"
 
 # 卸载（使用产品码或“设置 → 应用”）
-msiexec.exe /x "desktop\dist\MemoryLab-1.0.25-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-uninstall.log"
+msiexec.exe /x "desktop\dist\MemoryLab-1.0.26-win64-core.msi" /qn /l*v "D:\learn\.os_update\msi-uninstall.log"
 
 # 安装向导（人工）
-start "" "desktop\dist\MemoryLab-1.0.25-win64-core.msi"
+start "" "desktop\dist\MemoryLab-1.0.26-win64-core.msi"
 ```
 
-测试验证安装文件（含 exam-ai / 中文手册 / INSTALL-README / `说明-1.0.25.txt`）、快捷方式、注册表项（Version=1.0.25）、卸载清理与 `data/` 保留。`installer\test-msi.ps1 -Msi <msi> [-IncludeDeepTutor]` 会在一次性目录静默安装 → 校验 → 卸载；1.0.25 的记录见 `docs/安装包MSI-1.0.25-20261227.md`（1.0.23 的完整启动/AI 出题验证见 `docs/安装包MSI-1.0.23-20261221.md`）。
+测试验证安装文件（含 exam-ai / 中文手册 / INSTALL-README / `说明-1.0.26.txt`）、快捷方式、注册表项（Version=1.0.26）、卸载清理与 `data/` 保留。`installer\test-msi.ps1 -Msi <msi> [-IncludeDeepTutor]` 会在一次性目录静默安装 → 校验 → 卸载；1.0.26 的记录见 `docs/安装包MSI-1.0.26-20261228.md`（1.0.25 的记录见 `docs/安装包MSI-1.0.25-20261227.md`）。
 
 ## 范围与已知限制
 
@@ -72,7 +72,7 @@ start "" "desktop\dist\MemoryLab-1.0.25-win64-core.msi"
 - **已包含 `exam-ai` 出题服务**：`exam-ai\ExamAI.exe`（PyInstaller onedir，约 22 MB）随安装包安装；启动器启动后端、文档服务、Nginx 时一并启动它，等待 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。18083 被占用或启动失败时启动器弹出提示（其他功能可用），日志在 `data\exam-ai\exam-ai.log`。已移除旧的 HKCU 开机自启项 `MemoryLabExamAI`，避免与启动器重复拉起。
 - **DeepTutor 为可选组件**：默认核心 MSI 不含（约 1 GB）；加 `-IncludeDeepTutor` 生成完整版；便携包中 DeepTutor 本来也是“检测到 `.venv` 才启动”的可选目录。
 - **exam-ai 模型 Key 不随包分发**：读取用户在 CONFIG 中填写的模型配置（`data\docs\tutor.db` 的 `app_settings`）；未配置 Key 时 AI 出题会提示“未配置模型”。
-- **自 1.0.23 起移除 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均不再进入安装包；替换为原创靶心/纸框/ML 徽章、星纹、波浪，并更新 `NOTICE`、`p5/assets/CREDITS.md`、安装许可页与文案（`KEEP YOUR MEMORY` 等）。保留 P5/P3 风格语言。1.0.25 另含淡蓝石雕脑开场的 1.0.25 成片/海报（`?v=20261223b`）。
+- **自 1.0.23 起移除 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均不再进入安装包；替换为原创靶心/纸框/ML 徽章、星纹、波浪，并更新 `NOTICE`、`p5/assets/CREDITS.md`、安装许可页与文案（`KEEP YOUR MEMORY` 等）。保留 P5/P3 风格语言。1.0.25 另含淡蓝石雕脑开场的 1.0.25 成片/海报（`?v=20261223b`）；1.0.26 另含独立 Edge 启动、UTF-8 种子与旧乱码库修复、DeepTutor 图解空白修复。
 - **未做代码签名**：SmartScreen 会提示未知发布者；正式分发前建议用 EV/OV 代码签名证书签名 MSI 和 exe。
 - **卸载不删除 `data/`**：默认保留用户数据；彻底清理需手动删除安装目录的 `data/`。
 - **升级**：使用固定 `UpgradeCode` 和 `MajorUpgrade`；同版本/更高版本 MSI 可覆盖安装程序文件，`data/` 保留。当前 `heat` 生成的组件 GUID 在每次重新构建时可能变化，正式长期升级建议固定组件 GUID 或改为确定性 GUID 生成。
@@ -89,5 +89,5 @@ start "" "desktop\dist\MemoryLab-1.0.25-win64-core.msi"
 - `installer\test-msi.ps1`：静默安装 → 校验文件/快捷方式/HKCU/`Get-Package` → 卸载 → 校验清理与 `data/` 保留。
 - `installer\assets\`：生成的安装向导素材。
 - `installer\build\`：构建中间产物（已在 `.gitignore` 忽略）。
-- 详细构建过程与验证记录：[docs/安装包MSI-1.0.25-20261227.md](../docs/安装包MSI-1.0.25-20261227.md)；历史记录：[docs/安装包MSI-1.0.23-20261221.md](../docs/安装包MSI-1.0.23-20261221.md)、[docs/安装包MSI-20261220.md](../docs/安装包MSI-20261220.md)。
-- 发布校验与开源合规：[docs/开源发布与SHA256-1.0.25.md](../docs/开源发布与SHA256-1.0.25.md)；上一版：[docs/开源发布与SHA256-1.0.23.md](../docs/开源发布与SHA256-1.0.23.md)。
+- 详细构建过程与验证记录：[docs/安装包MSI-1.0.26-20261228.md](../docs/安装包MSI-1.0.26-20261228.md)；历史记录：[docs/安装包MSI-1.0.25-20261227.md](../docs/安装包MSI-1.0.25-20261227.md)、[docs/安装包MSI-1.0.23-20261221.md](../docs/安装包MSI-1.0.23-20261221.md)、[docs/安装包MSI-20261220.md](../docs/安装包MSI-20261220.md)。
+- 发布校验与开源合规：[docs/开源发布与SHA256-1.0.26.md](../docs/开源发布与SHA256-1.0.26.md)；上一版：[docs/开源发布与SHA256-1.0.25.md](../docs/开源发布与SHA256-1.0.25.md)、[docs/开源发布与SHA256-1.0.23.md](../docs/开源发布与SHA256-1.0.23.md)。

@@ -9,29 +9,31 @@
 - **便携版不依赖 Docker / Java / Python，解压双击即可运行**；
 - **1.0.23 起 AI 出题服务（exam-ai）随安装包/启动器自动启停**。
 
-## 最新发布（1.0.25）
+## 最新发布（1.0.26）
 
-已发布到 GitHub Releases：[v1.0.25](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.25)。下载：
+已发布到 GitHub Releases：[v1.0.26](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.26)。下载：
 
 ```text
-MemoryLab-1.0.25-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（859.9 MB，安装后约 1.96 GB）
-MemoryLab-1.0.25-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（477.8 MB）
+MemoryLab-1.0.26-win64.msi          完整版：含 DeepTutor 全科工作台 + exam-ai（858.6 MB，安装后约 1.96 GB）
+MemoryLab-1.0.26-win64-core.msi     核心版：含 exam-ai，不含 DeepTutor（476.4 MB）
 SHA256SUMS.txt                      校验值
 ```
 
 ```text
-7A3BB5E3DC8D4247332AE3BE6FBF62A2C2B251E2FCA53FEBB51FE3FFEDD3297F  MemoryLab-1.0.25-win64-core.msi
-C46706F9C8673955F485B30678329E334B8515B3D072297ED9429463FC5FE099  MemoryLab-1.0.25-win64.msi
+D81FBF5E39253CC4629D68A29CC318EE86A1EC71B39282485F8466501DD3631A  MemoryLab-1.0.26-win64-core.msi
+0A03E13C5535394744AA452902FE97E2AFA9024F3E7C2CBF18F09A313FFED4BB  MemoryLab-1.0.26-win64.msi
 ```
 
-- **1.0.25 的重点**：开场影像精细化整体建模 + 淡蓝石雕脑（10.6 万顶点脑回、完整盘发发冠与盘发髻、加厚石块与石质颅缘）；首次提供 1.0.25 MSI，并带入 1.0.24 起的 AI 出题按课程归档 / REVIEW 不复习书籍筛选、启动器直达、DeepTutor 翻译图解与 SVG/SQLite 修复。详细说明见 [docs/RELEASE_NOTES-1.0.25.md](docs/RELEASE_NOTES-1.0.25.md)、[docs/安装包MSI-1.0.25-20261227.md](docs/安装包MSI-1.0.25-20261227.md) 与 [Release v1.0.25](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.25)。
+- **1.0.26 的重点**：修复安装版从快捷方式启动时打开普通 Edge 窗口（现为独立应用窗口）、新装电脑 Method Lab 等内置中文乱码（UTF-8 种子 SQL + 启动自动修复旧乱码库）、DeepTutor 图解灰底空白（含 ZOOM 与已保存图解修复）；同时带入 1.0.25 的淡蓝石雕脑开场影像与 1.0.24 的 AI 出题按课程归档 / REVIEW 不复习书籍筛选、启动器直达、DeepTutor 翻译图解与 SVG/SQLite 修复。详细说明见 [docs/RELEASE_NOTES-1.0.26.md](docs/RELEASE_NOTES-1.0.26.md)、[docs/安装包MSI-1.0.26-20261228.md](docs/安装包MSI-1.0.26-20261228.md)、[docs/开源发布与SHA256-1.0.26.md](docs/开源发布与SHA256-1.0.26.md) 与 [Release v1.0.26](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.26)。
+- 专项修复记录：[Edge 独立窗口与中文乱码 · 2026-12-28](docs/修复-Edge窗口与中文乱码-20261228.md)、[DeepTutor 图解空白 · 2026-12-27](docs/DeepTutor-图解空白修复-20261227.md)。
 - 配套文档：[需求规格说明书 V1.2](docs/MemoryLab_软件需求规格说明书_V1.2.docx)（[PDF](docs/MemoryLab_软件需求规格说明书_V1.2.pdf)）、[软件设计说明书 V1.1](docs/MemoryLab_软件设计说明书_实验七_V1.1.docx)（[PDF](docs/MemoryLab_软件设计说明书_实验七_V1.1.pdf)）。
 - **1.0.25 便携更新包（2026-12-23）**：开场影像精细化整体建模——脑改淡蓝石材（石雕质感，无蓝釉/蓝光）、脑网格/脑回/小脑更细、完整盘发发冠更细密并加盘发髻、石块加厚细化并恢复石质颅缘；详细内容见 `DESIGN.md` 与 `说明-1.0.25.txt`。1.0.25 MSI 已于 2026-12-27 重建发布；已有便携版仍可用该更新包原地升级。
+- 上一版 1.0.25（2026-12-27）：首次提供 1.0.25 MSI，带入 1.0.24 的 AI 出题/DeepTutor 改进与淡蓝石雕脑开场影像。
 - 上一版 1.0.23（2026-12-21）重点：exam-ai 用 PyInstaller 打包并随启动器自动启停（18083 端口，健康检查、端口占用/失败提示、退出释放）；Notebook / Saved Figures 阅读体验重做；Persona 第三方素材移除并替换为原创视觉；见 [docs/开源发布与SHA256-1.0.23.md](docs/开源发布与SHA256-1.0.23.md) 与 [Release v1.0.23](https://github.com/Mortal-Lonely-Immortal/MemoryLab/releases/tag/v1.0.23)。
 - SHA256 用于校验下载完整性，**不是代码签名**；安装包暂未签名，SmartScreen 可能提示未知发布者。
 - **1.0.23 已移除全部 Persona 第三方素材**：P5R 呼叫卡底图/边框/Logo、KoreanKRSM 字体、P3RE 波浪、P5 风格星纹/纸张纹理均已移除，替换为原创靶心/纸框/ML 徽章/星纹/波浪（见 `p5/assets/CREDITS.md`）；保留黑红纸片与蓝白波浪的**风格语言**。P5/P3 仅作黑/白主题的风格代号；Persona 5 / Persona 3 为 ATLUS / SEGA 商标，本项目独立、无关联、未获背书。
   ![原创回忆卡组件（1.0.23）](docs/screenshots/memory-card-original-1.0.23.png)
-- **1.0.25 以 MSI 为当前发布形态**；下面的 1.0.15 便携包是上一版基线，尚未重建为 1.0.25 便携 zip。
+- **1.0.26 以 MSI 为当前发布形态**；下面的 1.0.15 便携包是上一版基线，尚未重建为 1.0.26 便携 zip。
 
 ## 快速开始（便携版 1.0.15 基线）
 
@@ -74,26 +76,28 @@ data/        db / docs / uploads（用户数据，备份这个目录）
 > 便携版 exe 目前没有代码签名。若 Windows 弹出 “Windows 已保护你的电脑”，
 > 右键 exe → 属性 → 勾选“解除锁定”，或点“更多信息” → “仍要运行”。
 
-## MSI 安装版（1.0.25）
+## MSI 安装版（1.0.26）
 
 不习惯便携版可以下载 MSI（带安装向导）：
 
 ```text
-desktop\dist\MemoryLab-1.0.25-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（477.8 MB，已构建并验证）
-desktop\dist\MemoryLab-1.0.25-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（859.9 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.26-win64-core.msi   核心版：含 exam-ai；不含 DeepTutor（476.4 MB，已构建并验证）
+desktop\dist\MemoryLab-1.0.26-win64.msi        完整版：含 DeepTutor 全科工作台 + exam-ai（858.6 MB，已构建并验证）
 ```
 
 - 双击进入**中文安装向导**：欢迎 → 许可协议 → 目标文件夹 → 准备安装 → 进度 → 完成。
 - 默认按当前用户安装到 `%LocalAppData%\Programs\MemoryLab`，**无需管理员权限**；可在向导里改到其他可写目录（不要选 `Program Files`，数据要写入安装目录）。
 - 自动创建开始菜单 `Memory Lab` 文件夹和桌面快捷方式；写入 `HKCU\Software\MemoryLab`；可正常在“设置 → 应用”中卸载。
-- **从 1.0.23 升级**：直接运行 1.0.25 MSI 即可（同一 UpgradeCode + MajorUpgrade，注册表 Version=1.0.25）；安装目录的 `data/` 保留，建议升级前自行备份。
+- **从 1.0.23 / 1.0.25 升级**：直接运行 1.0.26 MSI 即可（同一 UpgradeCode + MajorUpgrade，注册表 Version=1.0.26）；安装目录的 `data/` 保留，升级时旧版乱码的内置方法/默认牌组/昵称会自动修复，建议升级前自行备份。
+- **从快捷方式启动为独立 Edge 窗口**：1.0.26 起启动器优先用 Edge `--app` 模式；只有找不到 Edge 时才回退默认浏览器。
+- **安装耗时**：完整版首次安装约数分钟（约 5.5 万个小文件，DeepTutor 的 Python 环境占 4.4 万）；核心版约 1 万文件，明显更快。卸载同理。
 - **不包含个人 `data/`**；首次启动创建空数据；卸载默认保留 `data/`。已有便携版数据请先备份并复制到安装目录的 `data/`。
 - 不向系统目录写 DLL、不写 `HKLM`、不注册服务、不自动开机启动。
 - **已包含 exam-ai**：启动器启动后端、文档服务、Nginx 时一并启动 `exam-ai\ExamAI.exe`，等 `18083/api/health` 正常后打开应用；关闭启动器会一并停止并释放 18083。不需要手动运行 `start-exam-ai.cmd`；18083 被占用时启动器会提示“AI 出题不可用”。
 - 核心版不含 DeepTutor（便携包中它也是可选目录）；完整版含 DeepTutor（首次启动约 90–120 秒，启动器日志可能先出现 `DeepTutor not ready; tab will retry`，随后可用）。
 - 未做代码签名，SmartScreen 可能提示未知发布者；请按 `SHA256SUMS.txt` 核对。
 
-构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版；PowerShell 5.1 下脚本需 UTF-8 BOM，已保存）。构建、验证与限制见 [installer/README.md](installer/README.md)、[docs/安装包MSI-1.0.25-20261227.md](docs/安装包MSI-1.0.25-20261227.md) 和 [docs/开源发布与SHA256-1.0.25.md](docs/开源发布与SHA256-1.0.25.md)。
+构建脚本在 `installer\`：`installer\build-msi.ps1`（`-IncludeDeepTutor` 生成完整版；PowerShell 5.1 下脚本需 UTF-8 BOM，已保存）。构建、验证与限制见 [installer/README.md](installer/README.md)、[docs/安装包MSI-1.0.26-20261228.md](docs/安装包MSI-1.0.26-20261228.md) 和 [docs/开源发布与SHA256-1.0.26.md](docs/开源发布与SHA256-1.0.26.md)。
 
 ## Docker 开发版
 
@@ -377,4 +381,3 @@ Memory Lab 能走到今天，离不开这些开源项目的作者与维护者。
 另有 Flask-CORS、python-docx、python-pptx、Pillow、lxml、requests 等传递依赖，许可证与说明见 [NOTICE](NOTICE)。
 
 再次感谢所有作者与维护者。若名单有遗漏，或署名方式 / 链接需要调整，欢迎提 issue 或 PR 指正。
-

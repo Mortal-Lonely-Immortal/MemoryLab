@@ -149,7 +149,7 @@
 ### 验证与部署（1.0.20）
 - `.tmp/pw/qa.js` **37/37**（全幅海报预滚、切层与 0.24 s 溶入、不请求 three/GLB、原生标题/控件、自动关闭 5.13 s、会话一次、长预滚+跳过、hold 末帧、重播/Esc/点击/Enter、reduced-motion、`intro=0`、白主题 P3、六档视口、三档 `?filmt`、视频失败全幅海报回退、`?film3d=1`/`?filmposter=1`）；`.tmp/pw/qa3d.js` **26/26**；`qa-theme.js` **42/42**；`qa-music.js` **44/44**；`deployed.js` 三主题（8080 Docker）。`.tmp/pw/previews.js` 重出 `docs/screenshots/intro-film-{intact,burst,slowmo,white,mobile}.jpg`（1600×1000 / 780×1688，含原生 DOM 标题）。
 - 部署：便携版 `desktop/dist/MemoryLab-1.0.15-win64/app/` 同步 `index.html / intro-film.js / intro-film.css / assets/film/*`，18082 实测 200；Docker 8080 重建并 `--force-recreate frontend`；**本轮 Docker Hub 拉取 `nginxinc/nginx-unprivileged:1.27-alpine` 触发限流**，改为基于本地既有 `memory-app-frontend:latest` 镜像层叠加本轮变更文件（`.tmp/Dockerfile.deploy`）重建，运行内容与 Dockerfile 等价；网络恢复后应能正常 `docker compose build frontend`。
-- 打包：`MemoryLab-Update-1.0.25.zip`（86.1 MB，133 项，SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`；基于当前 1.0.23 便携版 app/后端/nginx 配置 + 1.0.25 开场影像；便携版 `VERSION.txt=1.0.25`、`使用说明.txt`、`说明-1.0.25.txt` 已更新）。MSI 1.0.25 已于 2026-12-27 重建发布（核心版 + 完整版，见 `docs/安装包MSI-1.0.25-20261227.md`）。
+- 打包：`MemoryLab-Update-1.0.25.zip`（86.1 MB，133 项，SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`；基于当前 1.0.23 便携版 app/后端/nginx 配置 + 1.0.25 开场影像；便携版 `VERSION.txt=1.0.25`、`使用说明.txt`、`说明-1.0.25.txt` 已更新）。MSI 1.0.25 已于 2026-12-27 重建发布（核心版 + 完整版，见 `docs/安装包MSI-1.0.25-20261227.md`）。 1.0.26 于 2026-12-28 重建发布（含独立 Edge 窗口、UTF-8 种子与旧乱码库修复、DeepTutor 图解修复；见 `docs/安装包MSI-1.0.26-20261228.md`）。
 - 性能说明：本轮未重跑完整 FPS 矩阵；新片 24 fps、码率更低（1.2–2.9 MB/套，1.0.19 为 1.7–2.5 MB/套 @60 fps），预滚自适应与 `.is-armed` 逻辑未改；`qa.js` 实测起播后自动关闭 5.13 s，暖窗口总时长约 6.5–6.8 s。
 
 ### 素材署名

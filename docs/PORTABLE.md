@@ -70,6 +70,8 @@ can be verified against the installed tree by comparing hashes of `app/` and
 
 Current package: `desktop/dist/MemoryLab-Update-1.0.25.zip` (~86.1 MB, 133 entries, SHA256 `C10858B0538CBB6D7FA5C9DB59E2E86AFAE6B9294F9DB583AE570738CC5FC626`; built from the current 1.0.23 portable app/backend/nginx + 1.0.25 opening film: refined modeling — pale-blue marble brain (#acd2f4) with finer 106k-vertex anatomical gyri/central sulcus/cerebellum, finer 8.2-freq hair crown with classical coiled topknot, thicker 6x28 stone chunks and re-enabled marble rim shards; 1.0.24 intact-updo → crack → cradled brain sequence retained; six 24 fps streams + posters re-rendered at `?v=20261223b`). This update zip remains for portable in-place upgrades; the 1.0.25 MSI installers were rebuilt on 2026-12-27 (`docs/安装包MSI-1.0.25-20261227.md`).
 
+> **MSI 1.0.26**（2026-12-28）：已重新打包 core/full MSI，包含独立 Edge 应用窗口、UTF-8 SQL 种子与旧乱码库修复、DeepTutor 图解空白修复；记录见 [`docs/安装包MSI-1.0.26-20261228.md`](安装包MSI-1.0.26-20261228.md)。
+
 ## Build
 
 Prerequisites: Windows, JDK 17, Maven, Python 3.12, PowerShell 7, curl.
