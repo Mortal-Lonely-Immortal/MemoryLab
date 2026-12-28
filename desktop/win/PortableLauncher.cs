@@ -381,7 +381,7 @@ namespace MemoryLabPortable
             {
                 Directory.CreateDirectory(Path.Combine(baseDir, "data", "sqlite"));
                 backend = StartProcess(Path.Combine(baseDir, "runtime", "bin", "java.exe"),
-                    "-Xms128m -Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Djava.io.tmpdir=\"" + Path.Combine(baseDir, "data", "tmp") +
+                    "-Xms128m -Xmx512m -XX:TieredStopAtLevel=1 -XX:+UseSerialGC -Dfile.encoding=UTF-8 -Djava.io.tmpdir=\"" + Path.Combine(baseDir, "data", "tmp") +
                     "\" -jar \"" + Path.Combine(baseDir, "backend", "memory-app.jar") +
                     "\" --spring.profiles.active=sqlite --server.port=18081",
                     baseDir,
@@ -848,16 +848,62 @@ namespace MemoryLabPortable
             }
         }
 
+        private bool TryOpenEdgeApp()
+        {
+            // Edge --app= gives a standalone window without tabs or the address
+            // bar. Start-Process from a hidden PowerShell matches the route
+            // used by open-memorylab.ps1; starting msedge directly from this
+            // WinForms process has been unreliable (exit code 21 / blank Edge).
+            string edge = FindEdge();
+            if (string.IsNullOrEmpty(edge))
+            {
+                Log("OpenApp edge app mode skipped: Edge not found");
+                return false;
+            }
+            try
+            {
+                string ps = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.System),
+                    "WindowsPowerShell", "v1.0", "powershell.exe");
+                if (!File.Exists(ps)) ps = "powershell.exe";
+                string escEdge = edge.Replace("'", "''");
+                string script = "$ErrorActionPreference='Stop'; try { Start-Process -FilePath '" + escEdge +
+                    "' -ArgumentList '--app=" + Url + "','--window-size=1440,1000' -ErrorAction Stop } catch { exit 1 }";
+                ProcessStartInfo info = new ProcessStartInfo(ps,
+                    "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command \"" + script + "\"");
+                info.UseShellExecute = false;
+                info.CreateNoWindow = true;
+                info.WindowStyle = ProcessWindowStyle.Hidden;
+                Process p = Process.Start(info);
+                if (p == null)
+                {
+                    Log("OpenApp edge app mode: powershell start returned null");
+                    return false;
+                }
+                bool exited = p.WaitForExit(6000);
+                int code = exited ? p.ExitCode : 0;
+                int pid = p.Id;
+                p.Dispose();
+                Log("OpenApp edge app mode pid=" + pid.ToString() + " exited=" + exited.ToString() + " exit=" + code.ToString());
+                return !exited || code == 0;
+            }
+            catch (Exception ex)
+            {
+                Log("OpenApp edge app mode failed: " + ex.Message);
+                return false;
+            }
+        }
+
         private bool OpenApp()
         {
-            // Launch Windows PowerShell (hidden) which asks Explorer's
-            // Shell.Application to open the URL. This is the only route that
-            // worked reliably on this Windows 11 setup: launching msedge or
-            // explorer.exe directly from this WinForms process (or calling COM
-            // via C# reflection) gave exit code 21, a blank/crashed Edge window,
-            // or did nothing at all. PowerShell + Shell.Application goes through
-            // the user's normal Explorer/default-browser profile and brings up
-            // the app window (P3/P5 theme preserved).
+            // Preferred: standalone Edge app window (no tabs/address bar).
+            if (TryOpenEdgeApp())
+            {
+                return true;
+            }
+            // Fallback when Edge is unavailable or app-mode launch failed:
+            // open the URL through Explorer/default browser so the app remains
+            // usable (may appear as a normal browser tab/window).
             try
             {
                 string ps = Path.Combine(
